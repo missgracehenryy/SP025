@@ -361,7 +361,7 @@ const FIG = {
   line3b: svg(360, 90, `<line x1="30" y1="40" x2="330" y2="40" stroke="#c9c5b9" stroke-dasharray="4 4"/>
     ${chg(50,40,"+","+2.0 &#956;C")}${chg(130,40,"&#8722;","&#8722;3.0 &#956;C")}${chg(290,40,"+","+4.0 &#956;C")}
     ${dim(50,130,68,"0.10 m")}${dim(130,290,68,"0.20 m")}`),
-  plates: svg(340, 170, `<rect x="40" y="25" width="250" height="8" fill="#c0392b"/><rect x="40" y="135" width="250" height="8" fill="#2a6aa3"/>
+  plates: svg(340, 190, `<rect x="40" y="25" width="250" height="8" fill="#c0392b"/><rect x="40" y="135" width="250" height="8" fill="#2a6aa3"/>
     <text x="300" y="34" font-size="14" font-weight="700" fill="#c0392b">+</text><text x="300" y="144" font-size="14" font-weight="700" fill="#2a6aa3">&#8722;</text>
     <circle cx="20" cy="84" r="6" fill="#2a6aa3"/><line x1="28" y1="84" x2="60" y2="84" stroke="#1b2232" stroke-width="1.5" marker-end="url(#ar)"/>
     <text x="20" y="72" text-anchor="middle" font-size="12">e&#8315;</text><text x="44" y="104" font-size="12" fill="#5b6476">u = 4.0&#215;10&#8310; m s&#8315;&#185;</text>
@@ -1859,7 +1859,7 @@ const CHAPTERS = [
         wrong:[[3.94e-7,"You used s = at<sup>2</sup>. Starting from rest, s = &frac12;at<sup>2</sup>."],[7.89e-7,"This follows from using q = e in the acceleration."]],
         exp:"s = &frac12;at<sup>2</sup>, so t = &radic;(2s/a) = &radic;(2 &times; 0.030 / 1.93&times;10<sup>11</sup>) = 5.58&times;10<sup>&minus;7</sup> s." } ]},
 
-    { stem:"An electron enters the uniform field between two plates at right angles to the field, as shown. Ignore gravity.", fig:FIG.plates, parts:[
+    { stem:"An electron enters the uniform field between two plates 8.0 cm long at right angles to the field, as shown. Its initial speed is 4.0 &times; 10<sup>6</sup> m s<sup>&minus;1</sup> and the field strength is 250 N C<sup>&minus;1</sup>. Ignore gravity.", fig:FIG.plates, parts:[
       { sub:"1.4", skill:"calc", type:"num", prompt:"Calculate the vertical deflection of the electron as it leaves the plates.", unit:"m", ans:8.78e-3,
         wrong:[[1.76e-2,"You used y = at<sup>2</sup>. Vertical motion starts from rest, so y = &frac12;at<sup>2</sup>."]],
         exp:"a = eE/m = (1.60&times;10<sup>&minus;19</sup>)(250)/(9.11&times;10<sup>&minus;31</sup>) = 4.39&times;10<sup>13</sup> m s<sup>&minus;2</sup>. t = l/u = 0.080/4.0&times;10<sup>6</sup> = 2.0&times;10<sup>&minus;8</sup> s. y = &frac12;at<sup>2</sup> = 8.78&times;10<sup>&minus;3</sup> m." },
@@ -3380,11 +3380,11 @@ const f_cap = S(340, 200, L(150,30,150,120,INK,4) + L(190,30,190,120,INK,4)
   + L(150,75,80,75) + L(80,75,80,180) + L(190,75,260,75) + L(260,75,260,180) + L(80,180,260,180) + bat(170,180,"V")
   + A(120,170,96,170,BLU,1.5) + T(108,160,"e&#8315;",{s:11,c:BLU}) + A(230,86,206,86,BLU,1.5)
   + T(300,40,"symbol",{s:11,c:MUT}) + L(280,60,296,60) + L(296,48,296,72,INK,2.5) + L(306,48,306,72,INK,2.5) + L(306,60,322,60));
-const f_series = S(340, 200, w(40,50,300,50) + w(40,50,40,160) + w(300,50,300,160) + w(40,160,300,160)
+const f_series = S(340, 220, w(40,50,300,50) + w(40,50,40,160) + w(300,50,300,160) + w(40,160,300,160)
   + cap(100,50,"C&#8321;") + cap(170,50,"C&#8322;") + cap(240,50,"C&#8323;") + bat(170,160,"V")
   + T(100,86,"V&#8321;",{s:12,c:MUT}) + T(170,86,"V&#8322;",{s:12,c:MUT}) + T(240,86,"V&#8323;",{s:12,c:MUT})
   + T(170,112,"same charge Q on every capacitor",{s:12,c:BLU}));
-const f_parallel = S(390, 220, w(70,30,270,30) + w(70,80,270,80) + w(70,130,270,130) + w(70,30,70,190) + w(270,30,270,190) + w(70,190,270,190)
+const f_parallel = S(390, 236, w(70,30,270,30) + w(70,80,270,80) + w(70,130,270,130) + w(70,30,70,190) + w(270,30,270,190) + w(70,190,270,190)
   + cap(170,30,"") + cap(170,80,"") + cap(170,130,"") + T(196,24,"C&#8321;",{s:12,a:"start"}) + T(196,74,"C&#8322;",{s:12,a:"start"}) + T(196,124,"C&#8323;",{s:12,a:"start"})
   + bat(170,190,"V") + T(305,84,"same V",{s:12,c:BLU,a:"start"}) + T(305,100,"across",{s:12,c:BLU,a:"start"}) + T(305,116,"each",{s:12,c:BLU,a:"start"}));
 const f_qv = S(320, 200, L(50,170,300,170,INK,1.4) + L(50,170,50,20,INK,1.4) + T(300,188,"V",{s:13,i:1}) + T(40,26,"Q",{s:13,i:1,a:"end"})
@@ -3645,7 +3645,7 @@ const f3_dir = S(340, 170, L(60,40,280,40) + L(60,40,60,130) + L(280,40,280,130)
   + A(275,60,275,100,RED,2) + A(65,100,65,60,RED,2));
 const f3_vi = S(360, 190, AXES(40,160,140,130,"I","V") + L(40,160,170,50,BLU,2.2) + T(110,180,"ohmic conductor",{s:11.5}) + T(130,96,"gradient = R",{s:11,c:MUT,a:"start"})
   + AXES(220,160,130,130,"I","V") + P("M220,160 Q300,150 330,40",RED,2.2) + T(285,180,"filament lamp",{s:11.5}) + T(250,80,"R rises as it heats up",{s:10.5,c:MUT,a:"start"}));
-const f3_wire = S(340, 120, `<ellipse cx="60" cy="60" rx="14" ry="26" fill="#d9e3ef" stroke="${INK}"/><path d="M60,34 L280,34 M60,86 L280,86" stroke="${INK}" stroke-width="1.5"/><ellipse cx="280" cy="60" rx="14" ry="26" fill="#eef2f7" stroke="${INK}"/>`
+const f3_wire = S(340, 130, `<ellipse cx="60" cy="60" rx="14" ry="26" fill="#d9e3ef" stroke="${INK}"/><path d="M60,34 L280,34 M60,86 L280,86" stroke="${INK}" stroke-width="1.5"/><ellipse cx="280" cy="60" rx="14" ry="26" fill="#eef2f7" stroke="${INK}"/>`
   + T(60,64,"A",{s:13,i:1,b:1}) + L(60,104,280,104,MUT,1) + L(60,98,60,110,MUT,1) + L(280,98,280,110,MUT,1) + T(170,118,"length l",{s:12,c:MUT}) + T(170,64,"resistivity &#961;",{s:12,c:MUT}));
 const f3_rt = S(320, 190, AXES(50,160,240,140,"T","R") + L(50,120,270,40,RED,2.2) + L(50,120,90,105,MUT,1,"3 3") + DOT(110,98) + L(110,98,110,160,MUT,1,"3 3") + L(50,98,110,98,MUT,1,"3 3")
   + T(110,176,"T&#8320;",{s:12}) + T(44,102,"R&#8320;",{s:12,a:"end"}) + T(190,110,"metal: R increases",{s:11.5,c:RED,a:"start"}) + T(190,126,"steadily with T",{s:11.5,c:RED,a:"start"}));
@@ -3654,9 +3654,9 @@ const f3_emf = S(360, 190, `<rect x="40" y="95" width="150" height="70" rx="6" f
   + RES(180,40,"R") + MET(320,85,"V") + A(250,32,280,32,RED,1.6) + T(265,24,"I",{s:12,i:1,c:RED})
   + T(250,72,"terminal p.d.",{s:11,c:MUT}) + T(250,88,"V = &#949; &#8722; Ir",{s:12,b:1}));
 const f3_vt = S(320, 180, AXES(50,150,240,120,"I","V") + L(50,50,250,140,BLU,2.2) + DOT(50,50) + T(44,54,"&#949;",{s:13,i:1,a:"end"}) + T(170,80,"gradient = &#8722;r",{s:12,c:MUT,a:"start"}) + T(170,170,"more current, more lost volts",{s:11,c:MUT}));
-const f3_series = S(340, 150, L(40,40,300,40) + L(40,40,40,120) + L(300,40,300,120) + L(40,120,300,120) + RES(100,40,"R&#8321;") + RES(170,40,"R&#8322;") + RES(240,40,"R&#8323;") + BAT(170,120,"V")
+const f3_series = S(340, 166, L(40,40,300,40) + L(40,40,40,120) + L(300,40,300,120) + L(40,120,300,120) + RES(100,40,"R&#8321;") + RES(170,40,"R&#8322;") + RES(240,40,"R&#8323;") + BAT(170,120,"V")
   + A(56,56,56,90,RED,1.6) + T(68,78,"I",{s:12,i:1,c:RED,a:"start"}) + T(170,76,"same I through each",{s:11.5,c:BLU}));
-const f3_par = S(390, 200, L(70,30,270,30) + L(70,75,270,75) + L(70,120,270,120) + L(70,30,70,170) + L(270,30,270,170) + L(70,170,270,170)
+const f3_par = S(390, 216, L(70,30,270,30) + L(70,75,270,75) + L(70,120,270,120) + L(70,30,70,170) + L(270,30,270,170) + L(70,170,270,170)
   + RES(170,30,"") + RES(170,75,"") + RES(170,120,"") + T(196,24,"R&#8321;",{s:12,a:"start"}) + T(196,69,"R&#8322;",{s:12,a:"start"}) + T(196,114,"R&#8323;",{s:12,a:"start"})
   + BAT(170,170,"V") + T(300,70,"same V",{s:12,c:BLU,a:"start"}) + T(300,86,"across each",{s:12,c:BLU,a:"start"}) + DOT(70,30) + DOT(70,75) + DOT(70,120) + DOT(270,30) + DOT(270,75) + DOT(270,120));
 const f3_junction = S(300, 160, DOT(150,80) + A(40,40,140,76,RED,2) + A(40,120,140,84,RED,2) + A(160,80,270,80,RED,2)
