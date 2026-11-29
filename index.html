@@ -5619,7 +5619,7 @@ async function pull(){
   ["theory","diag"].forEach(k => Object.keys(P[k]).forEach(c => { const sv = onServer["prog:"+k+":"+c];
     if(!sv || (P[k][c].savedAt||0) > (sv.savedAt||0)) queuePut("prog:"+k+":"+c, P[k][c]); }));
   getHist().forEach(h => { if(!onServer["hist:"+h.at]) queuePut("hist:"+h.at, h); });
-  flushQueue(); try{ flushOutbox(); }catch(e){} try{ resyncLessons(); }catch(e){}
+  flushQueue(); try{ flushOutbox(); }catch(e){}
   return changed;
 }
 function withTimeout(p, ms){ return Promise.race([p, new Promise(r => setTimeout(() => r("timeout"), ms))]); }
