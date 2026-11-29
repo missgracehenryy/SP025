@@ -2941,6 +2941,28 @@ function send(payload){
     return r;
   });
 }
+
+/* One-time repair: lesson results finished on an older version of the site were labelled "(Week n lesson)" or
+   never reached the Sheet, so the Roster could not count them. Re-send each finished lesson once with its
+   "(Lesson n)" label, then mark it in the synced history so no device sends it again. */
+let resyncBusy = false;
+async function resyncLessons(){
+  const st = state.student; if(resyncBusy || !signedIn()) return; resyncBusy = true;
+  try{
+    const H = getHist(); let changed = false;
+    for(const e of H){
+      if(e.type !== "Theory" || e.labelSent || !e.wk) continue;
+      const L = weekOf(e.wk), ch = L && CHAPTERS.find(c => c.id === L.ch); if(!ch) continue;
+      const r = await api({ type:"Theory", name:st.name, matric:st.matric, group:st.group, token:getTok(st.matric),
+        chapter: ch.id+" "+ch.title+" (Lesson "+L.n+")", score:e.score, total:e.total,
+        subtopics:[], skills:[], weak:[], confidentWrong:"", misconceptions:["re-sent lesson record from "+new Date(e.at).toLocaleString()], minutes:"" });
+      if(r && r.auth === false){ authFailed(); break; }
+      if(r && r.ok){ e.labelSent = true; changed = true; queuePut("hist:"+e.at, e); }
+    }
+    if(changed) storeHist(H);
+  }catch(err){}
+  resyncBusy = false;
+}
 let outboxBusy = false;
 async function flushOutbox(){
   const st = state.student; if(outboxBusy || !st || !st.matric || !getTok(st.matric)) return;
@@ -5597,7 +5619,7 @@ async function pull(){
   ["theory","diag"].forEach(k => Object.keys(P[k]).forEach(c => { const sv = onServer["prog:"+k+":"+c];
     if(!sv || (P[k][c].savedAt||0) > (sv.savedAt||0)) queuePut("prog:"+k+":"+c, P[k][c]); }));
   getHist().forEach(h => { if(!onServer["hist:"+h.at]) queuePut("hist:"+h.at, h); });
-  flushQueue(); try{ flushOutbox(); }catch(e){}
+  flushQueue(); try{ flushOutbox(); }catch(e){} try{ resyncLessons(); }catch(e){}
   return changed;
 }
 function withTimeout(p, ms){ return Promise.race([p, new Promise(r => setTimeout(() => r("timeout"), ms))]); }
@@ -5808,7 +5830,7 @@ function finishTheory(review){
   if(review) return;
   if(wk) setProg("theory", 100+wk, null);
   T.doneAt = Date.now();
-  addHist({ type:"Theory", ch: ch.id, wk, at: T.doneAt, score, total, snap: theorySnap() });
+  addHist({ type:"Theory", ch: ch.id, wk, at: T.doneAt, score, total, snap: theorySnap(), labelSent: true });
   send({ type:"Theory", name:st.name, matric:st.matric, group:st.group, chapter: ch.id+" "+ch.title+((state.lesson||{}).n?` (Lesson ${state.lesson.n})`:""), score, total,
          subtopics: rows.map(r => Object.assign({status:""}, r)),
          skills: [{name:"C1 Remember", correct:bl.C1.c, total:bl.C1.t, status:""},{name:"C2 Understand", correct:bl.C2.c, total:bl.C2.t, status:""}],
