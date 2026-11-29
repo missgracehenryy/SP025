@@ -2929,10 +2929,32 @@ function gradePart(p, resp){
 }
 function answered(p, r){ return p.type==="mcq" ? r!=null : (r!=null && String(r).trim()!==""); }
 
+/* Results that fail to reach the Sheet (no signal, server busy, signed out) wait in an outbox and are re-sent automatically. */
+function outboxKey(m){ return "sp025_outbox_" + m; }
 function send(payload){
   payload.token = getTok(payload.matric);
-  return api(payload).then(r => { if(r.auth === false) authFailed(); return r.preview ? {ok:false, preview:true} : r; });
+  return api(payload).then(r => {
+    if(r.auth === false) authFailed();
+    if(r.preview) return {ok:false, preview:true};
+    if(!r.ok){ try{ const k = outboxKey(payload.matric), o = JSON.parse(localStorage.getItem(k) || "[]"); const p = Object.assign({}, payload); delete p.token; o.push(p); localStorage.setItem(k, JSON.stringify(o.slice(-40))); }catch(e){}
+      return Object.assign({}, r, {queued:true}); }
+    return r;
+  });
 }
+let outboxBusy = false;
+async function flushOutbox(){
+  const st = state.student; if(outboxBusy || !st || !st.matric || !getTok(st.matric)) return;
+  const k = outboxKey(st.matric); let o; try{ o = JSON.parse(localStorage.getItem(k) || "[]"); }catch(e){ o = []; }
+  if(!o.length) return; outboxBusy = true;
+  const left = [];
+  for(let i = 0; i < o.length; i++){ const r = await api(Object.assign({}, o[i], {token:getTok(st.matric)}));
+    if(r && r.auth === false){ authFailed(); left.push(...o.slice(i)); break; }
+    if(!(r && r.ok)) left.push(o[i]); }
+  try{ localStorage.setItem(k, JSON.stringify(left)); }catch(e){}
+  outboxBusy = false;
+}
+setInterval(() => { try{ flushOutbox(); }catch(e){} }, 60000);
+window.addEventListener("online", () => { try{ flushOutbox(); }catch(e){} });
 function sendOld(payload){
   return new Promise(res => {
     if(!HAS_BACKEND){ res({ok:false, preview:true}); return; }
@@ -2954,6 +2976,7 @@ function saveBanner(m){
   if(!m) return `<div class="save">Sending your results to your lecturer...</div>`;
   if(m.preview) return `<div class="save">Preview mode: results are not being sent anywhere.</div>`;
   if(m.ok) return `<div class="save ok">Your results have been sent to your lecturer.</div>`;
+  if(m.queued) return `<div class="save bad">No connection to your lecturer's sheet right now (${esc(m.error||"offline")}). Don't worry: your result is saved on this device and will be sent automatically next time you open the site online.</div>`;
   return `<div class="save bad">Your results could not be sent (${esc(m.error)}). Take a screenshot of this page and show your lecturer.</div>`;
 }
 
@@ -5574,7 +5597,7 @@ async function pull(){
   ["theory","diag"].forEach(k => Object.keys(P[k]).forEach(c => { const sv = onServer["prog:"+k+":"+c];
     if(!sv || (P[k][c].savedAt||0) > (sv.savedAt||0)) queuePut("prog:"+k+":"+c, P[k][c]); }));
   getHist().forEach(h => { if(!onServer["hist:"+h.at]) queuePut("hist:"+h.at, h); });
-  flushQueue();
+  flushQueue(); try{ flushOutbox(); }catch(e){}
   return changed;
 }
 function withTimeout(p, ms){ return Promise.race([p, new Promise(r => setTimeout(() => r("timeout"), ms))]); }
