@@ -3056,7 +3056,12 @@ function renderHome(){
         ${c.open ? `<span class="acts">
           ${WEEKS.filter(w => w.ch === c.id && THEORY[c.id]).map(w => { const pg = prog.theory[100+w.wk], d = startOf(c.id), isDone = doneSet.has(w.wk), late = d && d < t0 && !isDone;
             const due = isDone ? "&#10003; Done" : (d ? (late ? `Overdue (was due before ${fmtDay(d)})` : `Finish before ${fmtDay(d)}`) : `${lessonQs(w)} questions`);
-            return pg ? `<button class="btn sm ${late?"late":""}" data-go="theory" data-id="${c.id}" data-wk="${w.wk}">Continue Lesson ${w.n}<small>Part ${pg.idx+1} of ${pg.secs.length} &middot; ${due}</small></button><button class="btn sm ghost" data-go="theory-new" data-id="${c.id}" data-wk="${w.wk}">Restart Lesson ${w.n}<small>Clears your unfinished lesson</small></button>`
+            const lastAll = pg && pg.ans && pg.idx === pg.secs.length-1 && (pg.ans[pg.idx]||[]).every(x => x != null);
+            if(pg && isDone) return `<button class="btn sm done" data-go="theory" data-id="${c.id}" data-wk="${w.wk}">&#10003; Lesson ${w.n} done &middot; ${w.subs.join(", ")}<small>Your result is saved. You opened it again (part ${pg.idx+1} of ${pg.secs.length}): tap to carry on</small></button>`;
+            return pg ? (lastAll
+              ? `<button class="btn sm late" data-go="theory" data-id="${c.id}" data-wk="${w.wk}">Finish Lesson ${w.n}: one tap left!<small>All answered. Open it and tap "Finish lesson" so it counts</small></button>`
+              : `<button class="btn sm ${late?"late":""}" data-go="theory" data-id="${c.id}" data-wk="${w.wk}">Continue Lesson ${w.n}<small>Part ${pg.idx+1} of ${pg.secs.length} &middot; ${due}</small></button>`)
+              + `<button class="btn sm ghost" data-go="theory-new" data-id="${c.id}" data-wk="${w.wk}">Restart Lesson ${w.n}<small>Clears your unfinished lesson</small></button>`
               : `<button class="btn sm ghost ${late?"late":""} ${isDone?"done":""}" data-go="theory" data-id="${c.id}" data-wk="${w.wk}">Lesson ${w.n} &middot; ${w.subs.join(", ")}<small>${due}</small></button>`; }).join("")}
           ${c.diagnostic ? (prog.diag[c.id] ? `<button class="btn sm" data-go="diag" data-id="${c.id}">Continue diagnostic<small>Question ${prog.diag[c.id].i+1} of ${prog.diag[c.id].answers.length}</small></button><button class="btn sm ghost" data-go="diag-new" data-id="${c.id}">Start diagnostic again<small>Clears your unfinished attempt</small></button>` : `<button class="btn sm" data-go="diag" data-id="${c.id}">Diagnostic<small>${nParts(c)} questions &middot; at your own pace</small></button>`) : (c.noDiag ? `<span class="cs">No diagnostic for this chapter (not in the exam)</span>` : `<span class="cs">Diagnostic coming soon</span>`)}</span>`
           : `<span class="cs">Not open yet</span>`}</div>`).join("")}
@@ -5784,7 +5789,7 @@ function renderTheory(keep){
   const T = state.theory, ch = state.chapter, sec = T.secs[T.idx], ans = T.ans[T.idx];
   const last = T.idx === T.secs.length-1, done = ans.every(a => a!=null);
   const LW = state.lesson || {wk:0};
-  if(!T.reviewing && LW.wk) setProg("theory", 100+LW.wk, theorySnap());
+  if(!T.reviewing && LW.wk && (!doneLessons().has(LW.wk) || T.ans.some(s => s.some(x => x != null)))) setProg("theory", 100+LW.wk, theorySnap());
   app.innerHTML = `
   <div class="qhead"><span>${T.reviewing?"Reviewing ":""}${LW.n?`Lesson ${LW.n}, `:"Lesson, "}Chapter ${ch.id}</span><span>Part ${T.idx+1} of ${T.secs.length}</span></div>
   ${catBar(T.idx/T.secs.length)}
