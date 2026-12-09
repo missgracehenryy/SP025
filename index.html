@@ -310,6 +310,14 @@ svg.anim.play .fade{animation:fadeIn .5s ease var(--d) forwards}
 .dueh{font-weight:700;color:var(--brand);margin-bottom:2px}.due.late .dueh{color:#ad2a20}.due.ok .dueh{color:#1d7448}
 .duel{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .due .btn small{display:block;font-weight:400;font-size:12px;opacity:.9;margin-top:2px}
+.due.diag{border-left-color:#6b4fa0}.due.diag .dueh{color:#6b4fa0}
+.remwrap{position:fixed;inset:0;z-index:95;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.rembox{background:#fff;border-radius:14px;max-width:460px;width:100%;max-height:85vh;overflow:auto;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.rembox h3{margin:0 0 4px;color:var(--brand)}.remg{margin-top:12px}.remg .t{font-weight:700;font-size:14px;margin-bottom:6px}
+.remg.late .t{color:#ad2a20}.remg.diag .t{color:#6b4fa0}
+.remg .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;margin-bottom:6px;line-height:1.25}
+.remg .btn small{font-weight:400;font-size:12px;opacity:.9;margin-top:2px}
+.remclose{margin-top:10px;width:100%}
 .btn.late{border-color:#ad2a20!important;color:#ad2a20}.btn.late small{color:#ad2a20}
 .btn.done small{color:#1d7448}
 </style>
@@ -3048,7 +3056,7 @@ function renderHome(){
     <p id="f-err" class="err"></p>
     ${HAS_BACKEND ? "" : `<div class="preview">Preview mode. Results are only saved when this page runs from the lecturer's Google link.</div>`}
   </section>
-  ${s.matric ? dueBoxHTML() : ""}
+  ${s.matric ? dueBoxHTML() + diagBoxHTML() : ""}
   <h2 class="sec">SP025 chapters</h2>
   <div class="chapters">
     ${CHAPTERS.map(c => `<div class="chap ${c.open?"":"locked"}">
@@ -3076,7 +3084,8 @@ function renderHome(){
     await withTimeout(flushQueue(), 8000);
     const m = s.matric; ["prog","hist","queue"].forEach(k => { try{ localStorage.removeItem("sp025_"+k+"_"+m); }catch(err){} });
     setTok(m, ""); saveStudent({name:"",matric:"",group:""}); state.student = null; renderHome(); };
-  if(signedIn()) withTimeout(pull(), 8000).then(ch => { if(ch === true && state.homeGen === homeGen && $("#f-name")) renderHome(); });
+  if(signedIn()) withTimeout(pull(), 8000).then(ch => { if(ch === true && state.homeGen === homeGen && $("#f-name")) renderHome(); showReminder(); });
+  else if(s.matric) setTimeout(showReminder, 300);
   let busy = false;
   async function ready(){
     const err = $("#f-err"); err.textContent = "";
@@ -5735,6 +5744,49 @@ function dueBoxHTML(){
       <div class="duel">${ls.map(w => `<button class="btn sm ${done.has(w.wk)?"ghost":""}" data-go="theory" data-id="${w.ch}" data-wk="${w.wk}">${done.has(w.wk)?"&#10003; ":""}Lesson ${w.n}<small>${w.subs.join(", ")}</small></button>`).join("")}</div></div>`; }
   if(overdue.length) h += `<div class="due late"><div class="dueh">Overdue</div><div class="duel">${overdue.map(w => `<button class="btn sm" data-go="theory" data-id="${w.ch}" data-wk="${w.wk}">Ch ${w.ch}, Lesson ${w.n}<small>was due before ${fmtDay(startOf(w.ch))}</small></button>`).join("")}</div></div>`;
   return h;
+}
+/* A chapter counts as started in class once its start date has passed.
+   A chapter with no date set (e.g. Chapter 1) counts as started once any later chapter has started. */
+function startedCh(id){ const t = today0(), d = startOf(id); if(d) return d <= t;
+  return CHAPTERS.some(c => c.id > id && startOf(c.id) && startOf(c.id) <= t); }
+function diagDone(id){ return getHist().some(h => h.type === "Diagnostic" && h.ch === id); }
+function pendingDiags(){ const P = getProg();
+  return CHAPTERS.filter(c => c.open && c.diagnostic && !c.noDiag && startedCh(c.id) && !diagDone(c.id))
+    .map(c => ({ c, inProg: P.diag[c.id] })).sort((a,b) => a.c.id - b.c.id); }
+function diagBoxHTML(){ const L = pendingDiags(); if(!L.length) return "";
+  return `<div class="due diag"><div class="dueh">Diagnostics not done yet</div><div class="small">These chapters have started in class. Take the diagnostic after the tutorials to see what needs work.</div>
+    <div class="duel">${L.map(x => `<button class="btn sm" data-go="diag" data-id="${x.c.id}">${x.inProg ? "Continue: " : ""}Ch ${x.c.id} diagnostic<small>${esc(x.c.title)}</small></button>`).join("")}</div></div>`; }
+function reminderItems(){
+  const t = today0(), done = doneLessons(), P = getProg(), out = { late:[], soon:[], tap:[], diag: pendingDiags() };
+  WEEKS.forEach(w => { if(done.has(w.wk) || !THEORY[w.ch]) return; const d = startOf(w.ch), pg = P.theory[100+w.wk];
+    const lastAll = pg && pg.ans && pg.idx === pg.secs.length-1 && (pg.ans[pg.idx]||[]).every(x => x != null);
+    if(lastAll) out.tap.push(w);
+    else if(d ? d < t : startedCh(w.ch)) out.late.push(w);
+    else if(d && (d - t) <= 7*864e5) out.soon.push(w); });
+  return out; }
+function showReminder(){
+  const st = state.student; if(!st || !st.matric || !document.getElementById("f-name")) return;
+  const flag = "sp025_reminded_" + st.matric;
+  try{ if(sessionStorage.getItem(flag)) return; }catch(e){}
+  const R = reminderItems(); if(!R.late.length && !R.soon.length && !R.tap.length && !R.diag.length) return;
+  try{ sessionStorage.setItem(flag, "1"); }catch(e){}
+  const lb = (w, sub) => `<button class="btn sm" data-rgo="theory" data-id="${w.ch}" data-wk="${w.wk}">Ch ${w.ch}, Lesson ${w.n} &middot; ${w.subs.join(", ")}<small>${sub}</small></button>`;
+  const grp = (cls, title, body) => body ? `<div class="remg ${cls}"><div class="t">${title}</div>${body}</div>` : "";
+  const first = (st.name || "").split(" ")[0];
+  const el = document.createElement("div"); el.className = "remwrap";
+  el.innerHTML = `<div class="rembox"><h3>Hi ${esc(first)}, before you start</h3><p class="muted small" style="margin:0">Here is what is still waiting for you.</p>
+    ${grp("late", "Lessons overdue", R.late.map(w => lb(w, startOf(w.ch) ? `was due before ${fmtDay(startOf(w.ch))}` : "this chapter has already started in class")).join(""))}
+    ${grp("", "One tap left", R.tap.map(w => lb(w, `All answered. Open it and tap "Finish lesson" so it counts`)).join(""))}
+    ${grp("", "Lessons due this week", R.soon.map(w => lb(w, `finish before ${fmtDay(startOf(w.ch))}`)).join(""))}
+    ${grp("diag", "Diagnostics not done yet", R.diag.map(x => `<button class="btn sm" data-rgo="diag" data-id="${x.c.id}">${x.inProg ? "Continue: " : ""}Ch ${x.c.id} diagnostic<small>${esc(x.c.title)}${x.inProg ? ` &middot; question ${x.inProg.i+1} of ${x.inProg.answers.length}` : ""}</small></button>`).join(""))}
+    <button class="btn ghost remclose">Remind me next time</button></div>`;
+  document.body.appendChild(el);
+  const close = () => el.remove();
+  el.querySelector(".remclose").onclick = close;
+  el.onclick = e => { if(e.target === el) close(); };
+  el.querySelectorAll("[data-rgo]").forEach(b => b.onclick = () => { close();
+    const sel = b.dataset.rgo === "diag" ? `[data-go="diag"][data-id="${b.dataset.id}"]` : `[data-go="theory"][data-wk="${b.dataset.wk}"]`;
+    const target = app.querySelector(sel); if(target) target.click(); });
 }
 const lessonSecs = L => (THEORY[L.ch]||[]).filter(s => L.subs.includes(s.sub));
 const lessonQs = L => lessonSecs(L).reduce((t,s)=>t+s.qs.length,0) + SYMQ_N;
