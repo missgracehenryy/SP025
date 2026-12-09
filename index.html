@@ -310,6 +310,7 @@ svg.anim.play .fade{animation:fadeIn .5s ease var(--d) forwards}
 .dueh{font-weight:700;color:var(--brand);margin-bottom:2px}.due.late .dueh{color:#ad2a20}.due.ok .dueh{color:#1d7448}
 .duel{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .due .btn small{display:block;font-weight:400;font-size:12px;opacity:.9;margin-top:2px}
+.reinfcta{margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(251,232,229,.6);border:1px solid #f0c4bf;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.reinfcta .btn{flex-shrink:0}
 .due.diag{border-left-color:#6b4fa0}.due.diag .dueh{color:#6b4fa0}
 .remwrap{position:fixed;inset:0;z-index:95;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .rembox{background:#fff;border-radius:14px;max-width:460px;width:100%;max-height:85vh;overflow:auto;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
@@ -3056,7 +3057,7 @@ function renderHome(){
     <p id="f-err" class="err"></p>
     ${HAS_BACKEND ? "" : `<div class="preview">Preview mode. Results are only saved when this page runs from the lecturer's Google link.</div>`}
   </section>
-  ${s.matric ? dueBoxHTML() + diagBoxHTML() : ""}
+  ${s.matric ? reinfBoxHTML() + dueBoxHTML() + diagBoxHTML() : ""}
   <h2 class="sec">SP025 chapters</h2>
   <div class="chapters">
     ${CHAPTERS.map(c => `<div class="chap ${c.open?"":"locked"}">
@@ -3115,6 +3116,7 @@ function renderHome(){
     if(go.startsWith("theory")) startTheory(ch, wk); else startDiagnostic(ch);
   });
   app.querySelectorAll("[data-hist]").forEach(b => b.onclick = () => openAttempt(getHist()[+b.dataset.hist]));
+  app.querySelectorAll("[data-reinf]").forEach(b => b.onclick = async () => { if(busy || !(await ready())) return; launchReinf(+b.dataset.reinf); });
   if($("#cattog")) $("#cattog").onclick = toggleCats;
 }
 
@@ -5680,6 +5682,7 @@ function diagFromSnap(ch, snap){
 }
 function fmtDate(t){ try{ return new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } }
 function openAttempt(h){
+  if(!h || h.type === "Practice") return;
   const ch = CHAPTERS.find(c => c.id === h.ch); if(!ch) return;
   state.chapter = ch; state.student = state.student || loadStudent();
   if(h.type === "Theory"){
@@ -5696,8 +5699,8 @@ function historyHTML(){
   const H = getHist(); if(!H.length) return "";
   return `<h2 class="sec">My past attempts</h2>
   <section class="card hist">${H.map((h,k) => { const ch = CHAPTERS.find(c => c.id===h.ch) || {title:""};
-    return `<div class="hrow"><div><b>${h.type==="Theory"?((weekOf(h.wk)||{}).n?`Lesson ${weekOf(h.wk).n}`:"Lesson"):"Diagnostic"}</b>, Chapter ${h.ch}<div class="muted small">${esc(ch.title)} · ${fmtDate(h.at)}</div></div>
-      <span class="hs">${h.score}/${h.total}</span><button class="btn sm ghost" data-hist="${k}">Open</button></div>`; }).join("")}</section>`;
+    return `<div class="hrow"><div><b>${h.type==="Theory"?((weekOf(h.wk)||{}).n?`Lesson ${weekOf(h.wk).n}`:"Lesson"):(h.type==="Practice"?"Reinforcement":"Diagnostic")}</b>, Chapter ${h.ch}<div class="muted small">${esc(ch.title)} · ${fmtDate(h.at)}</div></div>
+      <span class="hs">${h.score}/${h.total}</span>${h.type==="Practice" ? `<span></span>` : `<button class="btn sm ghost" data-hist="${k}">Open</button>`}</div>`; }).join("")}</section>`;
 }
 
 /* ---------- Symbols and units ---------- */
@@ -5756,6 +5759,20 @@ function pendingDiags(){ const P = getProg();
 function diagBoxHTML(){ const L = pendingDiags(); if(!L.length) return "";
   return `<div class="due diag"><div class="dueh">Diagnostics not done yet</div><div class="small">These chapters have started in class. Take the diagnostic after the tutorials to see what needs work.</div>
     <div class="duel">${L.map(x => `<button class="btn sm" data-go="diag" data-id="${x.c.id}">${x.inProg ? "Continue: " : ""}Ch ${x.c.id} diagnostic<small>${esc(x.c.title)}</small></button>`).join("")}</div></div>`; }
+/* Reinforcement is pending when the latest diagnostic of a chapter left subtopics not Mastered
+   and no reinforcement was finished for that chapter after it. */
+function pendingReinf(){ const H = getHist(), out = [];
+  CHAPTERS.forEach(c => { const D = H.filter(h => h.type === "Diagnostic" && h.ch === c.id).sort((a,b) => b.at - a.at)[0]; if(!D) return;
+    const needs = D.need ? D.need.length > 0 : D.score < D.total; if(!needs) return;
+    if(H.some(h => h.type === "Practice" && h.ch === c.id && h.at > D.at)) return;
+    out.push({ c, h: D }); });
+  return out.sort((a,b) => a.c.id - b.c.id); }
+function reinfLabel(x){ return x.h.need && x.h.need.length ? x.h.need.join(", ") : `${x.h.score}/${x.h.total} on your last diagnostic`; }
+function launchReinf(at){ const h = getHist().find(x => x.type === "Diagnostic" && x.at === at); if(!h) return;
+  state.result = null; openAttempt(h); if(state.result) startPractice(); }
+function reinfBoxHTML(){ const L = pendingReinf(); if(!L.length) return "";
+  return `<div class="due late"><div class="dueh">Reinforcement not done</div><div class="small">Your diagnostic found subtopics that need work. The notes and practice only take a few minutes.</div>
+    <div class="duel">${L.map(x => `<button class="btn sm" data-reinf="${x.h.at}">Fix Ch ${x.c.id}<small>${esc(reinfLabel(x))}</small></button>`).join("")}</div></div>`; }
 function reminderItems(){
   const t = today0(), done = doneLessons(), P = getProg(), out = { late:[], soon:[], tap:[], diag: pendingDiags() };
   WEEKS.forEach(w => { if(done.has(w.wk) || !THEORY[w.ch]) return; const d = startOf(w.ch), pg = P.theory[100+w.wk];
@@ -5768,13 +5785,14 @@ function showReminder(){
   const st = state.student; if(!st || !st.matric || !document.getElementById("f-name")) return;
   const flag = "sp025_reminded_" + st.matric;
   try{ if(sessionStorage.getItem(flag)) return; }catch(e){}
-  const R = reminderItems(); if(!R.late.length && !R.soon.length && !R.tap.length && !R.diag.length) return;
+  const R = reminderItems(); R.reinf = pendingReinf(); if(!R.late.length && !R.soon.length && !R.tap.length && !R.diag.length && !R.reinf.length) return;
   try{ sessionStorage.setItem(flag, "1"); }catch(e){}
   const lb = (w, sub) => `<button class="btn sm" data-rgo="theory" data-id="${w.ch}" data-wk="${w.wk}">Ch ${w.ch}, Lesson ${w.n} &middot; ${w.subs.join(", ")}<small>${sub}</small></button>`;
   const grp = (cls, title, body) => body ? `<div class="remg ${cls}"><div class="t">${title}</div>${body}</div>` : "";
   const first = (st.name || "").split(" ")[0];
   const el = document.createElement("div"); el.className = "remwrap";
   el.innerHTML = `<div class="rembox"><h3>Hi ${esc(first)}, before you start</h3><p class="muted small" style="margin:0">Here is what is still waiting for you.</p>
+    ${grp("late", "Reinforcement not done", R.reinf.map(x => `<button class="btn sm" data-rgo="reinf" data-at="${x.h.at}">Fix Ch ${x.c.id}: notes + practice<small>${esc(reinfLabel(x))}</small></button>`).join(""))}
     ${grp("late", "Lessons overdue", R.late.map(w => lb(w, startOf(w.ch) ? `was due before ${fmtDay(startOf(w.ch))}` : "this chapter has already started in class")).join(""))}
     ${grp("", "One tap left", R.tap.map(w => lb(w, `All answered. Open it and tap "Finish lesson" so it counts`)).join(""))}
     ${grp("", "Lessons due this week", R.soon.map(w => lb(w, `finish before ${fmtDay(startOf(w.ch))}`)).join(""))}
@@ -5785,6 +5803,7 @@ function showReminder(){
   el.querySelector(".remclose").onclick = close;
   el.onclick = e => { if(e.target === el) close(); };
   el.querySelectorAll("[data-rgo]").forEach(b => b.onclick = () => { close();
+    if(b.dataset.rgo === "reinf"){ const t = app.querySelector(`[data-reinf="${b.dataset.at}"]`); if(t) t.click(); return; }
     const sel = b.dataset.rgo === "diag" ? `[data-go="diag"][data-id="${b.dataset.id}"]` : `[data-go="theory"][data-wk="${b.dataset.wk}"]`;
     const target = app.querySelector(sel); if(target) target.click(); });
 }
@@ -5962,7 +5981,7 @@ function analyse(){
 function finishDiagnostic(){
   const r = analyse(); state.result = r; state.saveMsg = null;
   setProg("diag", state.chapter.id, null);
-  addHist({ type:"Diagnostic", ch: state.chapter.id, at: Date.now(), score: r.score, total: r.total, snap: diagSnap() });
+  addHist({ type:"Diagnostic", ch: state.chapter.id, at: Date.now(), score: r.score, total: r.total, need: r.list.filter(p => p.status!=="Mastered").map(p => p.sub.id), snap: diagSnap() });
   renderResults();
   const st = state.student, ch = state.chapter;
   send({
@@ -6001,6 +6020,7 @@ function renderResults(){
       <div><h1 style="margin:0">Your diagnosis</h1><div class="muted">Chapter ${ch.id}: ${esc(ch.title)}, ${esc(state.student.name)}</div></div>
     </div>
     <div id="savebox">${saveBanner(state.saveMsg)}</div>
+    ${need.length ? `<div class="reinfcta"><div><b>Next step: fix ${need.length} subtopic${need.length>1?"s":""}</b><div class="small muted">${need.map(p => esc(p.sub.id+" "+p.sub.name)).join(" &middot; ")}</div><div class="small muted">Short notes, then practice with instant feedback. Weakest first.</div></div><button class="btn" id="go2">Start reinforcement</button></div>` : ""}
   </section>
   <h2 class="sec">By subtopic</h2>
   <section class="card">${r.list.map(p => barRow(p.sub.id, p.sub.name, p)).join("")}</section>
@@ -6026,6 +6046,7 @@ function renderResults(){
   </section>`;
   $("#home").onclick = renderHome;
   if($("#go")) $("#go").onclick = startPractice;
+  if($("#go2")) $("#go2").onclick = startPractice;
   if($("#again")) $("#again").onclick = () => { setProg("diag", ch.id, null); startDiagnostic(ch); };
 }
 
@@ -6080,6 +6101,7 @@ function finishPractice(){
     P.qs[id].forEach((q,qi) => q.parts.forEach((p,pi) => { t++; if(gradePart(p, P.ans[id][qi].resp[pi]).ok) c++; }));
     return { id, name: ch.subtopics.find(s=>s.id===id).name, correct:c, total:t }; });
   const score = rows.reduce((t,r)=>t+r.correct,0), total = rows.reduce((t,r)=>t+r.total,0);
+  addHist({ type:"Practice", ch: ch.id, at: Date.now(), score, total });
   app.innerHTML = `
   <section class="card">
     ${cheer(score===total ? "Purr-fect!" : "Reinforcement done!")}
