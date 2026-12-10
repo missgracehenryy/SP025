@@ -324,6 +324,21 @@ body.focus .catfaces,body.focus .peeker,body.focus .paws,body.focus .bgcats{disp
 .fr .fr{font-size:.92em}
 .fb .fr,.mis .fr,.tvexp .fr,.opt .fr,.note p .fr,.note li .fr{margin:.1em .15em}
 .calc>div{margin:.25em 0}
+.sim{margin:14px 0;border:1px solid var(--line);border-radius:12px;background:#fbfcfe;padding:12px 12px 10px}
+.simh{font-weight:700;color:var(--brand);margin-bottom:6px}.simh::before{content:"\25B6\FE0E  ";font-size:11px;color:#6b4fa0}
+.simsvg{width:100%;height:auto;max-width:520px;display:block;margin:0 auto;touch-action:none}
+.simctls{display:grid;gap:8px;margin-top:8px}
+.simctl{display:grid;grid-template-columns:minmax(90px,auto) 1fr 52px 34px;align-items:center;gap:8px;font-size:14px}
+.simctl input[type=range]{width:100%;accent-color:#6b4fa0;height:28px}
+.simval{text-align:right;font-variant-numeric:tabular-nums}.simu{color:var(--muted,#5b6476);font-size:12px}
+.simtog{justify-self:start;border:1px solid #6b4fa0;background:#fff;color:#6b4fa0;border-radius:999px;padding:6px 12px;font:600 13px inherit;cursor:pointer}.simtog.on{background:#6b4fa0;color:#fff}
+.simread{margin-top:8px;font-size:14px;line-height:1.7}
+.simbar{display:flex;height:30px;border-radius:8px;overflow:hidden;font-size:12px;font-weight:700;margin-bottom:6px}.simbar span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;min-width:0;transition:flex .2s}
+.simeq{overflow-x:auto}.simnote{font-size:13px;color:#33405a;margin-top:4px}.simnote.warn{color:#ad2a20}
+.simstat{font-weight:700;color:#ad2a20}.simstat.ok{color:#1d7448}
+.simtip{font-size:12.5px;color:var(--muted,#5b6476);margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}
+.simflow{animation:simdash linear infinite}@keyframes simdash{to{stroke-dashoffset:-36}}
+@media(max-width:480px){.simctl{grid-template-columns:1fr 44px 30px}.simctl .simlab{grid-column:1/-1}}
 .due.diag{border-left-color:#6b4fa0}.due.diag .dueh{color:#6b4fa0}
 .remwrap{position:fixed;inset:0;z-index:95;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .rembox{background:#fff;border-radius:14px;max-width:460px;width:100%;max-height:85vh;overflow:auto;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
@@ -3932,6 +3947,7 @@ ${fig(f3_divider, "Figure 3.12: A potential divider. The output voltage is taken
 ${fx("V_1=\\left(\\dfrac{R_1}{R_1+R_2}\\right)V||V_2=\\left(\\dfrac{R_2}{R_1+R_2}\\right)V", "V<sub>1</sub> = [R<sub>1</sub>/(R<sub>1</sub> + R<sub>2</sub>)]V &nbsp;&nbsp; V<sub>2</sub> = [R<sub>2</sub>/(R<sub>1</sub> + R<sub>2</sub>)]V")}
 <p>With three resistors, the same idea gives V<sub>1</sub> = [R<sub>1</sub>/(R<sub>1</sub> + R<sub>2</sub> + R<sub>3</sub>)]V. Put simply: <b>ratio of voltages = ratio of resistances</b>.</p>
 <p>A uniform resistance wire also works as a divider, because R &prop; l. Tapping it at a point gives V<sub>1</sub>/V = l<sub>1</sub>/(l<sub>1</sub> + l<sub>2</sub>).</p>
+<div class="sim" data-sim="divider"></div>
 ${ex("output voltage, and the effect of a load", `<div class="exq"><div class="exh">Question</div><p>Resistors R<sub>1</sub> = 1.0 k&Omega; and R<sub>2</sub> = 3.0 k&Omega; are connected in series across a 12 V supply. The output voltage is taken across R<sub>2</sub>.</p><ol class="parts"><li><span class="pl">(a)</span> Calculate the output voltage.</li><li><span class="pl">(b)</span> A 3.0 k&Omega; load is connected across the output. Calculate the new output voltage.</li></ol></div><div class="exh">Solution</div><div class="pl2">(a)</div><div class="calc"><div>V<sub>out</sub> = [R<sub>2</sub>/(R<sub>1</sub> + R<sub>2</sub>)]V</div><div>V<sub>out</sub> = [3.0/(1.0 + 3.0)] &times; 12</div><div><b>V<sub>out</sub> = 9.0 V</b></div></div><div class="pl2">(b)</div><p>The load is in parallel with R<sub>2</sub>:</p><div class="calc"><div>1/R<sub>p</sub> = 1/3.0 + 1/3.0</div><div><b>R<sub>p</sub> = 1.5 k&Omega;</b></div></div><div class="calc"><div>V<sub>out</sub> = [1.5/(1.0 + 1.5)] &times; 12</div><div><b>V<sub>out</sub> = 7.2 V</b></div></div><p>Connecting a load always <b>lowers</b> the output voltage.</p>`)}
 ${trap(`Putting the wrong resistor on top of the fraction. The resistor you want the voltage across goes on top.`)}`;
 
@@ -3946,6 +3962,7 @@ ${fig(f3_pot, "Figure 3.13: A potentiometer. The driver cell sends a steady curr
 <li>The length AC is the <b>balance length</b> l, and &epsilon; = kl.</li></ol>
 <p>At balance no current flows through the tested cell, so there is no Ir drop. The potentiometer measures the <b>true emf</b>.</p>
 ${fx("V\\propto l||V=kl||\\dfrac{\\varepsilon_1}{\\varepsilon_2}=\\dfrac{l_1}{l_2}", "V &prop; l &nbsp;&nbsp; V = kl &nbsp;&nbsp; &epsilon;<sub>1</sub>/&epsilon;<sub>2</sub> = l<sub>1</sub>/l<sub>2</sub>")}
+<div class="sim" data-sim="potentiometer"></div>
 <h4>Uses</h4>
 <ul><li><b>Measuring an unknown emf:</b> find k from the driver circuit, then &epsilon; = kl.</li>
 <li><b>Comparing two emfs:</b> find the balance length for each cell. Since k is the same, &epsilon;<sub>1</sub>/&epsilon;<sub>2</sub> = l<sub>1</sub>/l<sub>2</sub>.</li>
@@ -6282,12 +6299,147 @@ const FR_PROSE_SEL = ".fb, .tvexp, .tvmis, .mis li, .note p, .note li, .tvnotes 
 function stackProse(root){
   (root || document).querySelectorAll(FR_PROSE_SEL).forEach(el => {
     if(el.hasAttribute("data-fr")) return; el.setAttribute("data-fr", "1");
-    if(el.closest(".formula, .katex, svg, .calc, .fr")) return;
+    if(el.closest(".formula, .katex, svg, .calc, .fr, .sim")) return;
     if(el.querySelector("div, p, ul, ol, li, table, svg, details, section, input, button, .katex, .formula")) return;
     if(el.innerHTML.replace(/<\/[a-z]+>/gi, "").indexOf("/") < 0) return;
     FR_PROSE = true; try{ el.innerHTML = frConv(frTok(el.innerHTML)); }catch(e){} FR_PROSE = false;
   });
 }
+/* ---------- Interactive simulations in lesson notes: <div class="sim" data-sim="name"></div> ---------- */
+const SIMS = {};
+function simFmt(v, d){ return (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); }
+function simFr(n, d){ return `<span class="fr"><span class="fn">${n}</span><span class="fd">${d}</span></span>`; }
+function simSlider(id, label, min, max, step, val, unit){
+  return `<label class="simctl"><span class="simlab">${label}</span><input type="range" data-k="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><b class="simval" data-v="${id}"></b><span class="simu">${unit}</span></label>`;
+}
+function setupSims(root){
+  (root || document).querySelectorAll(".sim[data-sim]:not([data-on])").forEach(el => {
+    const f = SIMS[el.dataset.sim]; if(!f) return;
+    el.setAttribute("data-on", "1");
+    try{ f(el); }catch(e){ el.textContent = ""; }
+  });
+}
+function simWire(el, state, draw){
+  el.querySelectorAll("input[type=range]").forEach(r => { r.oninput = () => { state[r.dataset.k] = +r.value; draw(); }; });
+  el.querySelectorAll("[data-tog]").forEach(b => { b.onclick = () => { state[b.dataset.tog] = !state[b.dataset.tog]; b.classList.toggle("on", state[b.dataset.tog]); draw(); }; });
+  draw();
+}
+function simSetVal(el, k, txt){ const v = el.querySelector(`[data-v="${k}"]`); if(v) v.textContent = txt; }
+
+/* Resistor drawn as a box whose length grows with its resistance */
+function simRes(x, y, w, h, label, fill){ return `<rect x="${x}" y="${y-h/2}" width="${w}" height="${h}" rx="3" fill="${fill}" stroke="#1b2232" stroke-width="1.5"/><text x="${x+w/2}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#1b2232">${label}</text>`; }
+
+/* 3.8 Potential divider */
+SIMS.divider = el => {
+  const S = { V:12, R1:2, R2:4, load:false, RL:4 };
+  el.innerHTML = `<div class="simh">Try it: potential divider</div>
+    <svg class="simsvg" viewBox="0 0 340 210" aria-label="Potential divider circuit"></svg>
+    <div class="simread"></div>
+    <div class="simctls">
+      ${simSlider("V","Supply V",1,12,0.5,S.V,"V")}
+      ${simSlider("R1","R<sub>1</sub>",0.5,10,0.5,S.R1,"k&Omega;")}
+      ${simSlider("R2","R<sub>2</sub>",0.5,10,0.5,S.R2,"k&Omega;")}
+      <button type="button" class="simtog" data-tog="load">Connect a voltmeter (load) across R<sub>2</sub></button>
+      <div class="simload">${simSlider("RL","Voltmeter R",0.5,50,0.5,S.RL,"k&Omega;")}</div>
+    </div>
+    <div class="simtip">Things to try: make R<sub>2</sub> bigger and watch its share of the voltage grow. Then connect a low-resistance voltmeter and see the reading drop.</div>`;
+  const svg = el.querySelector("svg"), rd = el.querySelector(".simread"), ld = el.querySelector(".simload");
+  simWire(el, S, () => {
+    const R2e = S.load ? (S.R2 * S.RL) / (S.R2 + S.RL) : S.R2;
+    const I = S.V / (S.R1 + R2e), V1 = I * S.R1, V2 = I * R2e, V2ideal = S.V * S.R2 / (S.R1 + S.R2);
+    simSetVal(el, "V", simFmt(S.V,1)); simSetVal(el, "R1", simFmt(S.R1,1)); simSetVal(el, "R2", simFmt(S.R2,1)); simSetVal(el, "RL", simFmt(S.RL,1));
+    ld.style.display = S.load ? "" : "none";
+    const w1 = 40 + 14 * S.R1, w2 = 40 + 14 * S.R2; // resistor box lengths
+    const xL = 40, xR = 300, y = 50;
+    const fr1 = V1 / S.V;
+    // right-hand vertical: R1 on top half, R2 bottom half (series), battery on left
+    const top = 30, bot = 190, mid = top + (bot - top) * (S.R1 / (S.R1 + S.R2));
+    const h1 = Math.max(26, (mid - top) - 14), h2 = Math.max(26, (bot - mid) - 14);
+    const ampDur = Math.max(0.4, 3.5 / (I + 0.05));
+    svg.innerHTML = `
+      <defs><marker id="dv-ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker></defs>
+      <path d="M60 ${top} H200 V${bot} H60 Z" fill="none" stroke="#1b2232" stroke-width="2"/>
+      <path class="simflow" style="animation-duration:${ampDur}s" d="M60 ${top} H200 V${bot} H60 Z" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="4 14"/>
+      <rect x="48" y="${(top+bot)/2-22}" width="24" height="44" fill="#fff"/>
+      <line x1="48" y1="${(top+bot)/2-8}" x2="72" y2="${(top+bot)/2-8}" stroke="#1b2232" stroke-width="2"/>
+      <line x1="53" y1="${(top+bot)/2+4}" x2="67" y2="${(top+bot)/2+4}" stroke="#1b2232" stroke-width="5"/>
+      <text x="40" y="${(top+bot)/2+2}" text-anchor="end" font-size="13" font-weight="700" fill="#1b2232">${simFmt(S.V,1)} V</text>
+      <rect x="188" y="${top + (mid-top)/2 - h1/2}" width="24" height="${h1}" rx="3" fill="#dbe8f7" stroke="#1b2232" stroke-width="1.5"/>
+      <text x="218" y="${top + (mid-top)/2 - 2}" font-size="12" font-weight="700" fill="#1b2232">R<tspan font-size="9" dy="3">1</tspan><tspan dy="-3"> = ${simFmt(S.R1,1)} k&#937;</tspan></text>
+      <rect x="188" y="${mid + (bot-mid)/2 - h2/2}" width="24" height="${h2}" rx="3" fill="#f6e3c8" stroke="#1b2232" stroke-width="1.5"/>
+      <text x="218" y="${mid + (bot-mid)/2 + 4}" font-size="12" font-weight="700" fill="#1b2232">R<tspan font-size="9" dy="3">2</tspan><tspan dy="-3"> = ${simFmt(S.R2,1)} k&#937;</tspan></text>
+      <circle cx="200" cy="${mid}" r="3.5" fill="#1b2232"/>
+      ${S.load ? `<path d="M200 ${mid} H310 M200 ${bot} H310" stroke="#6b4fa0" stroke-width="1.5" fill="none"/>
+        <circle cx="310" cy="${(mid+bot)/2}" r="17" fill="#fff" stroke="#6b4fa0" stroke-width="2"/><text x="310" y="${(mid+bot)/2+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#6b4fa0">V</text>
+        <path d="M310 ${mid} V${(mid+bot)/2-17} M310 ${(mid+bot)/2+17} V${bot}" stroke="#6b4fa0" stroke-width="1.5"/>` : ""}
+      <text x="110" y="${top-10}" text-anchor="middle" font-size="11" fill="#c0392b">I = ${simFmt(I,2)} mA &#8594;</text>`;
+    rd.innerHTML = `
+      <div class="simbar"><span style="flex:${V1};background:#8fb7e6">V<sub>1</sub>&nbsp;= ${simFmt(V1,2)} V</span><span style="flex:${V2};background:#efc48f">V<sub>2</sub>&nbsp;= ${simFmt(V2,2)} V</span></div>
+      <div class="simeq">V<sub>2</sub> = ${simFr("R<sub>2</sub>" + (S.load ? "&#8741;R<sub>V</sub>" : ""), "R<sub>1</sub> + R<sub>2</sub>" + (S.load ? "&#8741;R<sub>V</sub>" : ""))} &times; V = ${simFr(simFmt(R2e,2), simFmt(S.R1,1) + " + " + simFmt(R2e,2))} &times; ${simFmt(S.V,1)} = <b>${simFmt(V2,2)} V</b></div>
+      ${S.load ? `<div class="simnote ${V2ideal - V2 > 0.05 ? "warn" : ""}">The voltmeter reads <b>${simFmt(V2,2)} V</b>, but without it V<sub>2</sub> would be <b>${simFmt(V2ideal,2)} V</b>. ${V2ideal - V2 > 0.05 ? "The voltmeter is in parallel with R<sub>2</sub>, so it lowers that part's resistance, and R<sub>2</sub>'s share of the supply drops." : "Its resistance is much larger than R<sub>2</sub>, so it hardly changes the circuit."}</div>` : ""}`;
+  });
+};
+
+/* 3.9 Potentiometer */
+SIMS.potentiometer = el => {
+  const S = { l:30, eps:1.2, Rs:0 };
+  const E0 = 2.0, Rw = 4.0, r = 0.50, RG = 20;   // driver emf, wire resistance (100 cm), test cell internal resistance, galvanometer
+  el.innerHTML = `<div class="simh">Try it: find the balance point</div>
+    <svg class="simsvg" viewBox="0 0 340 230" aria-label="Potentiometer circuit"></svg>
+    <div class="simread"></div>
+    <div class="simctls">
+      ${simSlider("l","Jockey at",0,100,0.5,S.l,"cm")}
+      ${simSlider("eps","Test cell &epsilon;",0.2,1.9,0.05,S.eps,"V")}
+      ${simSlider("Rs","Resistor in series with driver",0,4,0.5,S.Rs,"&Omega;")}
+    </div>
+    <div class="simtip">Slide the jockey (or drag it on the wire) until the galvanometer reads zero. Then add a resistor in series with the driver cell: the current in the wire falls, k falls, and the balance length gets <b>longer</b>.</div>`;
+  const svg = el.querySelector("svg"), rd = el.querySelector(".simread"), jr = el.querySelector('input[data-k="l"]');
+  const A = 40, B = 300, wy = 120;
+  const draw = () => {
+    const I = E0 / (Rw + S.Rs), k = I * Rw / 100;   // V per cm
+    const VAC = k * S.l, diff = VAC - S.eps;
+    const Ig = diff / (r + RG) * 1000;              // mA through galvanometer (approx)
+    const bal = S.eps / k;
+    const balanced = Math.abs(diff) < k * 0.6;
+    const ang = Math.max(-70, Math.min(70, Ig * 4)) * (balanced ? 0 : 1);
+    simSetVal(el, "l", simFmt(S.l,1)); simSetVal(el, "eps", simFmt(S.eps,2)); simSetVal(el, "Rs", simFmt(S.Rs,1));
+    const jx = A + (B - A) * S.l / 100, gx = 170, gy = 195;
+    svg.innerHTML = `
+      <path d="M${A} ${wy} V40 H130" fill="none" stroke="#1b2232" stroke-width="2"/>
+      <path d="M150 40 H${S.Rs ? 185 : 200}" fill="none" stroke="#1b2232" stroke-width="2"/>
+      ${S.Rs ? `<rect x="185" y="32" width="40" height="16" rx="3" fill="#f6e3c8" stroke="#1b2232" stroke-width="1.5"/><text x="205" y="27" text-anchor="middle" font-size="11" fill="#1b2232">${simFmt(S.Rs,1)} &#937;</text><path d="M225 40 H${B} V${wy}" fill="none" stroke="#1b2232" stroke-width="2"/>` : `<path d="M200 40 H${B} V${wy}" fill="none" stroke="#1b2232" stroke-width="2"/>`}
+      <line x1="132" y1="28" x2="132" y2="52" stroke="#1b2232" stroke-width="2"/><line x1="146" y1="33" x2="146" y2="47" stroke="#1b2232" stroke-width="5"/>
+      <text x="139" y="22" text-anchor="middle" font-size="11" fill="#1b2232">driver 2.0 V</text>
+      <line x1="${A}" y1="${wy}" x2="${B}" y2="${wy}" stroke="#8a6d3b" stroke-width="5" stroke-linecap="round"/>
+      <line x1="${A}" y1="${wy}" x2="${jx}" y2="${wy}" stroke="#d9822b" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+      <text x="${A}" y="${wy+20}" text-anchor="middle" font-size="12" font-weight="700">A</text><text x="${B}" y="${wy+20}" text-anchor="middle" font-size="12" font-weight="700">B</text>
+      <text x="${(A+jx)/2}" y="${wy-10}" text-anchor="middle" font-size="11" fill="#b5651d">AC = ${simFmt(S.l,1)} cm</text>
+      <path d="M${A} ${wy} V${gy} H${gx-18}" fill="none" stroke="#1b2232" stroke-width="2"/>
+      <line x1="80" y1="${gy-12}" x2="80" y2="${gy+12}" stroke="#1b2232" stroke-width="2"/><line x1="92" y1="${gy-7}" x2="92" y2="${gy+7}" stroke="#1b2232" stroke-width="5"/>
+      <rect x="74" y="${gy-13}" width="2" height="26" fill="#fff"/>
+      <text x="86" y="${gy+28}" text-anchor="middle" font-size="11" fill="#1b2232">&#949; = ${simFmt(S.eps,2)} V</text>
+      <circle cx="${gx}" cy="${gy}" r="18" fill="#fff" stroke="${balanced ? "#1d7448" : "#1b2232"}" stroke-width="2"/>
+      <line x1="${gx}" y1="${gy+8}" x2="${gx + 14*Math.sin(ang*Math.PI/180)}" y2="${gy + 8 - 14*Math.cos(ang*Math.PI/180)}" stroke="${balanced ? "#1d7448" : "#c0392b"}" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="${gx}" y="${gy+32}" text-anchor="middle" font-size="10" fill="#5b6476">G</text>
+      <path d="M${gx+18} ${gy} H${jx} V${wy+8}" fill="none" stroke="#1b2232" stroke-width="2"/>
+      <g class="simjockey" style="cursor:grab"><path d="M${jx-8} ${wy+22} L${jx} ${wy+6} L${jx+8} ${wy+22} Z" fill="#6b4fa0"/><rect x="${jx-14}" y="${wy+6}" width="28" height="40" fill="transparent"/></g>
+      <text x="${jx}" y="${wy+40}" text-anchor="middle" font-size="11" font-weight="700" fill="#6b4fa0">C</text>`;
+    rd.innerHTML = `
+      <div class="simstat ${balanced ? "ok" : ""}">${balanced ? `&#10003; Balanced! The galvanometer reads zero. Balance length l = ${simFmt(S.l,1)} cm.` : `Galvanometer current: ${simFmt(Math.abs(Ig),1)} mA ${diff > 0 ? "(V<sub>AC</sub> is bigger than &epsilon;: move the jockey towards A)" : "(&epsilon; is bigger than V<sub>AC</sub>: move the jockey towards B)"}`}</div>
+      <div class="simeq">k = ${simFr("V<sub>AB</sub>", "l<sub>AB</sub>")} = ${simFr(simFmt(I*Rw,2) + " V", "100 cm")} = <b>${simFmt(k,4)} V cm<sup>&minus;1</sup></b></div><div class="simeq">V<sub>AC</sub> = kl = ${simFmt(k,4)} &times; ${simFmt(S.l,1)} = <b>${simFmt(VAC,3)} V</b></div>
+      <div class="simnote">${balanced
+        ? `At balance no current flows through the test cell, so there is no Ir drop: V<sub>AC</sub> = &epsilon; exactly. Check: l = ${simFr("&epsilon;", "k")} = ${simFr(simFmt(S.eps,2), simFmt(k,4))} = ${simFmt(bal,1)} cm.`
+        : bal > 100 ? `<b>No balance point on this wire.</b> The whole wire only has ${simFmt(I*Rw,2)} V across it, which is less than &epsilon; = ${simFmt(S.eps,2)} V. The p.d. across the wire must be bigger than the emf being measured: use a smaller test emf or remove the series resistor.`
+        : `Away from balance, current flows through the test cell (internal resistance ${simFmt(r,2)} &Omega;), so a voltmeter-style reading would not equal its emf.`}</div>`;
+    const jk = svg.querySelector(".simjockey");
+    const toL = ev => { const p = svg.createSVGPoint(); const t = ev.touches ? ev.touches[0] : ev; p.x = t.clientX; p.y = t.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return Math.max(0, Math.min(100, Math.round((q.x - A) / (B - A) * 200) / 2)); };
+    jk.onpointerdown = ev => { ev.preventDefault(); jk.setPointerCapture && jk.setPointerCapture(ev.pointerId);
+      const move = e => { S.l = toL(e); jr.value = S.l; draw(); };
+      const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+      window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); };
+  };
+  simWire(el, S, draw);
+};
 function renderTex(){
   if(!window.katex) return;
   document.querySelectorAll(".formula[data-tex]:not(.tex)").forEach(el => {
@@ -6307,7 +6459,7 @@ const animIO = ("IntersectionObserver" in window) ? new IntersectionObserver(es 
 function setupAnims(){ document.querySelectorAll("svg.anim:not([data-obs])").forEach(svg => { svg.setAttribute("data-obs","1"); if(animIO) animIO.observe(svg); else svg.classList.add("play"); }); }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".replay"); if(!b) return; const svg = b.parentNode.querySelector("svg.anim"); if(!svg) return; svg.classList.remove("play"); void svg.getBoundingClientRect(); requestAnimationFrame(() => svg.classList.add("play")); });
 function syncHomeBtn(){ const b = document.getElementById("homebtn"); if(b) b.style.display = document.getElementById("f-name") ? "none" : ""; }
-try{ new MutationObserver(() => { stackFractions(); stackProse(); renderTex(); syncHomeBtn(); setupAnims(); }).observe(document.getElementById("app"), {childList:true, subtree:true}); }catch(e){}
+try{ new MutationObserver(() => { setupSims(); stackFractions(); stackProse(); renderTex(); syncHomeBtn(); setupAnims(); }).observe(document.getElementById("app"), {childList:true, subtree:true}); }catch(e){}
 try{ document.getElementById("homebtn").onclick = () => { if(typeof flushQueue === "function") flushQueue(); renderHome(); window.scrollTo(0,0); }; }catch(e){}
 
 try{ const hc = document.getElementById("hcat"); let hi = 0; const HF = [["chiko1","Chiko: meow!"],["jeremy2","Jeremy: mrrp?"],["chiko3","Chiko: pet me!"],["jeremy1","Jeremy: study time!"]];
