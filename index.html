@@ -2920,9 +2920,14 @@ function statusOf(correct, total, guessed){ const f = total ? correct/total : 0;
 function parseNum(s){
   if(s==null) return NaN;
   let t = String(s).trim().replace(/[−–—]/g,"-").replace(/,/g,"").replace(/\s+/g,"");
-  t = t.replace(/[x×X*]10\^?\(?([+-]?\d+)\)?/, "e$1");
+  const SUP = {"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁻":"-","⁺":"+"};
+  t = t.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, m => "^" + m.split("").map(c => SUP[c]).join(""));   // 10⁻⁴ -> 10^-4
+  t = t.replace(/[x×X*·]10\^?\(?([+-]?\d+)\)?/, "e$1");                                   // 4.5x10^-4 -> 4.5e-4
+  t = t.replace(/^([+-]?)10\^\(?([+-]?\d+)\)?/, "$11e$2");                                    // 10^-4 -> 1e-4
   const m = t.match(/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i);
-  return m ? Number(m[0]) : NaN;
+  if(!m) return NaN;
+  if(/^(e(?!v)|[x×X*·^])/i.test(t.slice(m[0].length))) return NaN;   // a broken power such as 4.5^-4 or 4.5e: ask again, don't misread
+  return Number(m[0]);
 }
 function close(x, target, tol){ return target===0 ? Math.abs(x) < 1e-12 : Math.abs(x-target) <= (tol||TOL)*Math.abs(target); }
 function fmt(v){
@@ -3031,7 +3036,7 @@ function partHTML(p, pi, resp, opts){
       let c = "opt"; if(g){ if(o.ok) c+=" right"; else if(k===resp) c+=" wrong"; } else if(resp===k) c+=" sel";
       return `<button class="${c}" data-p="${pi}" data-k="${k}" ${opts.locked?"disabled":""}><span class="L">${LETTERS[k]}</span><span>${o.t}</span></button>`; }).join("")}</div>`;
   } else {
-    body = `<div class="numrow"><input inputmode="decimal" data-p="${pi}" value="${esc(resp||"")}" placeholder="e.g. 4.5x10^-4" class="${g?(g.ok?"right":"wrong"):""}" ${opts.locked?"disabled":""}>
+    body = `<div class="numrow"><input inputmode="decimal" data-p="${pi}" value="${esc(resp||"")}" placeholder="e.g. 4.5e-4 or 4.5x10^-4" class="${g?(g.ok?"right":"wrong"):""}" ${opts.locked?"disabled":""}>
       <span class="unit">${p.unit}</span>${opts.checkBtn && !opts.locked ? `<button class="btn sm" data-check="${pi}">Check</button>` : ""}</div>`;
   }
   let fb = "";
@@ -6098,7 +6103,9 @@ function renderPractice(keep){
       inp.onkeydown = e => { if(e.key==="Enter"){ const b = sec.querySelector(`[data-check="${inp.dataset.p}"]`); if(b) b.click(); } };
     });
     sec.querySelectorAll("[data-check]").forEach(b => b.onclick = () => {
-      const pi = +b.dataset.check; if(!answered(qs[qi].parts[pi], A.resp[pi]) || isNaN(parseNum(A.resp[pi]))) return;
+      const pi = +b.dataset.check; if(!answered(qs[qi].parts[pi], A.resp[pi])) return;
+      if(isNaN(parseNum(A.resp[pi]))){ let e = sec.querySelector(".pnerr"); if(!e){ e = document.createElement("p"); e.className = "err pnerr"; b.closest(".numrow").after(e); }
+        e.textContent = "That is not a number. Use a format like 4.5e-4 or 4.5x10^-4."; return; }
       A.done[pi] = true; renderPractice(true); });
   });
   if(keep){ try{ window.scrollTo(0,y); }catch(e){} }
