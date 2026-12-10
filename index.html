@@ -318,6 +318,7 @@ svg.anim.play .fade{animation:fadeIn .5s ease var(--d) forwards}
 .numhelp .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font:600 13px inherit;color:var(--brand);cursor:pointer}
 .numread{margin-left:4px}.numread b{font-size:15px}.nr-bad{color:#ad2a20}
 .howtype{margin:8px 0 4px}.howtype summary{cursor:pointer;font-weight:600;color:var(--brand);font-size:14px}.howtype table{margin-top:8px}.howtype code{background:#f1f3f7;border-radius:4px;padding:1px 5px}
+body.focus .catfaces,body.focus .peeker,body.focus .paws,body.focus .bgcats{display:none}
 .due.diag{border-left-color:#6b4fa0}.due.diag .dueh{color:#6b4fa0}
 .remwrap{position:fixed;inset:0;z-index:95;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .rembox{background:#fff;border-radius:14px;max-width:460px;width:100%;max-height:85vh;overflow:auto;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
@@ -5572,7 +5573,7 @@ const CAT_SAYS = {
 };
 let lastToast = 0, catStreak = 0;
 function catToast(kind, force){
-  if(!catsOn()) return; if(!force && Date.now() - lastToast < 3500) return; lastToast = Date.now();
+  if(!catsOn() || document.body.classList.contains("focus")) return; if(!force && Date.now() - lastToast < 3500) return; lastToast = Date.now();
   const [t, who] = pickOne(CAT_SAYS[kind || "right"]), cls = pickOne(who === "Chiko" ? CHIKO : JEREMY);
   let el = document.getElementById("cattoast");
   if(!el){ el = document.createElement("div"); el.id = "cattoast"; el.className = "cattoast"; el.setAttribute("aria-hidden","true"); document.body.appendChild(el); }
@@ -6277,8 +6278,15 @@ function pvBar(){
 if(PREVIEW){ document.body.classList.add("pvon"); new MutationObserver(pvBar).observe(app, {childList:true}); }
 window.addEventListener("hashchange", () => { if(location.hash === "#preview"){ try{ sessionStorage.setItem(PV_KEY, "1"); }catch(e){} location.reload(); } });
 
+/* Quiet screens: no background cats or cat pop-ups while students are reading or answering.
+   Cats stay on the home page, finish screens and celebrations. */
+const FOCUS_SCREENS = ["theory","diag","practice","results","teacher"];
+function syncFocus(){ document.body.classList.toggle("focus", FOCUS_SCREENS.includes(state.screen));
+  if(document.body.classList.contains("focus")){ const t = document.getElementById("cattoast"); if(t) t.classList.remove("show"); } }
+new MutationObserver(syncFocus).observe(app, {childList:true});
+
 if(location.hash === "#teacher") renderTeacher(); else renderHome();
-pvBar();
+pvBar(); syncFocus();
 </script>
 </body>
 </html>
