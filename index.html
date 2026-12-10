@@ -344,6 +344,24 @@ body.focus .catfaces,body.focus .peeker,body.focus .paws,body.focus .bgcats{disp
 .simtab{max-width:280px}
 .simflow{animation:simdash linear infinite}@keyframes simdash{to{stroke-dashoffset:-36}}
 @media(max-width:480px){.simctl{grid-template-columns:1fr 44px 30px}.simctl .simlab{grid-column:1/-1}}
+.dash h1{margin:0;font-size:22px}.dhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px}
+.dpct{font-size:14px;color:#33405a}.dpct b{font-size:18px;color:var(--brand)}
+.dbar{height:8px;border-radius:99px;background:#e8ecf3;margin:8px 0 4px;overflow:hidden}.dbar i{display:block;height:100%;background:linear-gradient(90deg,#6b4fa0,#2a6aa3);border-radius:99px}
+.dsub{font-size:15px;margin:16px 0 8px;color:#1b2232}
+.dnext{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;font-size:16px;padding:12px 14px;line-height:1.3}
+.dnext small{font-weight:400;font-size:13px;opacity:.9;margin-top:3px}
+.dclear{padding:12px 14px;border-radius:10px;background:#e9f6ee;color:#1d7448;font-weight:600}
+.dalso{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font:600 13px inherit;color:var(--brand);cursor:pointer}
+.chip.strong{background:#6b4fa0;border-color:#6b4fa0;color:#fff}
+.dweak{display:grid;gap:6px}.dw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;border-left:4px solid #f0a35b;background:#fdf6ee}
+.dw.bad{border-left-color:#d0453a;background:#fcefed}.dwt{font-size:14px;line-height:1.35}.dw .chip{flex-shrink:0}
+.dchs{display:grid;gap:4px}.dch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;padding:7px 2px;border-bottom:1px solid var(--line)}
+.dcn{font-size:14px}.dpills{display:flex;flex-wrap:wrap;gap:4px}.dp{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:#eef1f6;color:#5b6476;white-space:nowrap}
+.dp.ok{background:#e3f3e9;color:#1d7448}.dp.mid{background:#fbeedd;color:#a35a14}.dp.bad{background:#fbe4e1;color:#ad2a20}
+.dtabw{overflow-x:auto}.dtab{width:100%;font-size:13.5px}.dtab td:not(:first-child),.dtab th:not(:first-child){text-align:center;white-space:nowrap}
+.dtab td.ok{color:#1d7448;font-weight:700}.dtab td.mid{color:#b5651d;font-weight:700}.dtab td.bad{color:#ad2a20;font-weight:700}
+.introfold{padding-top:12px;padding-bottom:12px}.howit>summary{cursor:pointer;font-weight:600;color:var(--brand)}.howit[open]>summary{margin-bottom:10px}
 .due.diag{border-left-color:#6b4fa0}.due.diag .dueh{color:#6b4fa0}
 .remwrap{position:fixed;inset:0;z-index:95;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .rembox{background:#fff;border-radius:14px;max-width:460px;width:100%;max-height:85vh;overflow:auto;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
@@ -3097,6 +3115,70 @@ function partHTML(p, pi, resp, opts){
 }
 
 /* ---------- Home ---------- */
+/* ---------- Student dashboard ("How am I doing?") on the home page ---------- */
+const DIAG_SUM = {};
+function diagSummary(h){   // per-subtopic result of a saved diagnostic attempt, marked exactly like the results page
+  if(DIAG_SUM[h.at]) return DIAG_SUM[h.at];
+  const ch = CHAPTERS.find(c => c.id === h.ch); if(!ch || !h.snap) return null;
+  const keep = { chapter: state.chapter, qs: state.qs, answers: state.answers };
+  let out = null;
+  try{ const qs = diagFromSnap(ch, h.snap); if(qs){ state.chapter = ch; state.qs = qs; state.answers = h.snap.answers; const r = analyse();
+    out = r.list.map(p => ({ id: p.sub.id, name: p.sub.name, correct: p.correct, total: p.total, status: p.status })); } }catch(e){}
+  Object.assign(state, keep);
+  if(out) DIAG_SUM[h.at] = out;
+  return out;
+}
+function latestDiag(id){ return getHist().filter(h => h.type === "Diagnostic" && h.ch === id).sort((a,b) => b.at - a.at)[0]; }
+function dashboardHTML(s){
+  const R = reminderItems(), RE = pendingReinf(), H = getHist(), done = doneLessons();
+  const P = getProg();
+  // 1. the single most useful next step
+  const todo = [];
+  R.tap.forEach(w => todo.push({ k:"tap", html:`<button class="btn dnext" data-go="theory" data-id="${w.ch}" data-wk="${w.wk}">Finish Lesson ${w.n} of Chapter ${w.ch}: one tap left<small>All answered. Open it and tap "Finish lesson" so it counts</small></button>`, chip:`Finish Ch ${w.ch} Lesson ${w.n}`, a:`data-go="theory" data-id="${w.ch}" data-wk="${w.wk}"` }));
+  R.late.forEach(w => todo.push({ k:"late", html:`<button class="btn dnext late" data-go="theory" data-id="${w.ch}" data-wk="${w.wk}">Overdue: Chapter ${w.ch}, Lesson ${w.n}<small>${w.subs.join(", ")} &middot; ${startOf(w.ch) ? `was due before ${fmtDay(startOf(w.ch))}` : "this chapter has started in class"}</small></button>`, chip:`Ch ${w.ch} Lesson ${w.n} (overdue)`, a:`data-go="theory" data-id="${w.ch}" data-wk="${w.wk}"` }));
+  RE.forEach(x => todo.push({ k:"reinf", html:`<button class="btn dnext" data-reinf="${x.h.at}">Fix Chapter ${x.c.id}: notes + practice<small>Your diagnostic found weak spots: ${esc(reinfLabel(x))}</small></button>`, chip:`Fix Ch ${x.c.id}`, a:`data-reinf="${x.h.at}"` }));
+  R.diag.forEach(x => todo.push({ k:"diag", html:`<button class="btn dnext" data-go="diag" data-id="${x.c.id}">${x.inProg ? "Continue" : "Take"} the Chapter ${x.c.id} diagnostic<small>${esc(x.c.title)} has started in class. Find out what you really understand.</small></button>`, chip:`Ch ${x.c.id} diagnostic`, a:`data-go="diag" data-id="${x.c.id}"` }));
+  R.soon.forEach(w => todo.push({ k:"soon", html:`<button class="btn dnext" data-go="theory" data-id="${w.ch}" data-wk="${w.wk}">Chapter ${w.ch}, Lesson ${w.n}<small>${w.subs.join(", ")} &middot; finish before ${fmtDay(startOf(w.ch))}</small></button>`, chip:`Ch ${w.ch} Lesson ${w.n}`, a:`data-go="theory" data-id="${w.ch}" data-wk="${w.wk}"` }));
+  if(!todo.length){ const w = WEEKS.find(w => THEORY[w.ch] && !done.has(w.wk) && (CHAPTERS.find(c => c.id === w.ch) || {}).open);
+    if(w) todo.push({ k:"ahead", html:`<button class="btn dnext" data-go="theory" data-id="${w.ch}" data-wk="${w.wk}">${P.theory[100+w.wk] ? "Continue" : "Start"}: Chapter ${w.ch}, Lesson ${w.n}<small>${w.subs.join(", ")}${startOf(w.ch) ? ` &middot; finish before ${fmtDay(startOf(w.ch))}` : ""}</small></button>`, chip:"", a:"" }); }
+  const next = todo[0], rest = todo.slice(1, 7);
+  // 2. weak spots from the latest diagnostic of each chapter
+  const weak = [];
+  CHAPTERS.forEach(c => { const D = latestDiag(c.id); if(!D) return; const sum = diagSummary(D); if(!sum) return;
+    const practised = H.some(h => h.type === "Practice" && h.ch === c.id && h.at > D.at);
+    sum.filter(p => p.status !== "Mastered").forEach(p => weak.push({ ...p, ch: c.id, at: D.at, practised, f: p.total ? p.correct / p.total : 0 })); });
+  weak.sort((a,b) => (a.status === "Weak" ? 0 : 1) - (b.status === "Weak" ? 0 : 1) || a.f - b.f);
+  // 3. progress per chapter
+  const rows = CHAPTERS.filter(c => c.open).map(c => {
+    const L = WEEKS.filter(w => w.ch === c.id && THEORY[c.id]), nd = L.filter(w => done.has(w.wk)).length;
+    const D = latestDiag(c.id), sum = D ? diagSummary(D) : null, nw = sum ? sum.filter(p => p.status !== "Mastered").length : 0;
+    const started = startedCh(c.id), lateL = L.some(w => !done.has(w.wk) && (startOf(w.ch) ? startOf(w.ch) < today0() : started));
+    let rf = "&mdash;", rc = "";
+    if(D){ if(!nw){ rf = "Not needed"; rc = "ok"; } else if(H.some(h => h.type === "Practice" && h.ch === c.id && h.at > D.at)){ rf = "Done"; rc = "ok"; } else { rf = "To do"; rc = "bad"; } }
+    const dg = D ? `${Math.round(D.score / D.total * 100)}%` : (c.diagnostic && !c.noDiag ? (started ? "not taken" : "&mdash;") : "No diagnostic");
+    const dc = D ? (D.score / D.total >= 0.8 ? "ok" : (D.score / D.total >= 0.6 ? "mid" : "bad")) : (c.diagnostic && !c.noDiag && started ? "bad" : "");
+    const lc = L.length ? (nd === L.length ? "ok" : (lateL ? "bad" : "")) : "";
+    return `<div class="dch"><div class="dcn"><b>${c.id}</b> ${esc(c.title)}</div><div class="dpills">
+      <span class="dp ${lc}">Lessons ${L.length ? `${nd}/${L.length}` : "&mdash;"}</span>
+      ${c.diagnostic && !c.noDiag ? `<span class="dp ${dc}">Diagnostic ${dg}</span>` : `<span class="dp">No diagnostic</span>`}
+      ${D ? `<span class="dp ${rc}">Fix-up ${rf}</span>` : ""}</div></div>`; }).join("");
+  const nLessons = WEEKS.filter(w => THEORY[w.ch]).length, nDone = WEEKS.filter(w => THEORY[w.ch] && done.has(w.wk)).length;
+  const first = (s.name || "").split(" ")[0];
+  return `<section class="card dash">
+    <div class="dhead"><h1>Hi ${esc(first || "there")}, how am I doing?</h1><div class="dpct"><b>${nDone}</b>/${nLessons} lessons done</div></div>
+    <div class="dbar"><i style="width:${nLessons ? nDone / nLessons * 100 : 0}%"></i></div>
+    <h3 class="dsub">Do this next</h3>
+    ${next ? next.html : `<div class="dclear">&#10003; You're all caught up. Nice work! ${weak.length ? "Retake a diagnostic to check your weak spots below are fixed." : "Read ahead in the next lesson, or retake a diagnostic to check you still remember."}</div>`}
+    ${rest.length ? `<div class="dalso"><span class="muted small">Also to do:</span> ${rest.map(t => `<button class="chip" ${t.a}>${t.chip}</button>`).join("")}${todo.length > 7 ? `<span class="muted small"> and ${todo.length - 7} more</span>` : ""}</div>` : ""}
+    <h3 class="dsub">My weak spots</h3>
+    ${weak.length ? `<div class="dweak">${weak.slice(0, 8).map(p => `<div class="dw ${p.status === "Weak" ? "bad" : "mid"}"><div class="dwt"><b>${p.id}</b> ${esc(p.name)}<div class="small muted">${p.correct}/${p.total} correct &middot; ${p.status}${p.status === "Developing" && p.correct === p.total ? " (you were guessing)" : ""}</div></div>
+        ${p.practised ? `<button class="chip" data-go="diag-new" data-id="${p.ch}">Practised &#10003; Retake to check</button>` : `<button class="chip strong" data-reinf="${p.at}">Fix it</button>`}</div>`).join("")}</div>
+      ${weak.length > 8 ? `<p class="muted small">${weak.length - 8} more in your past attempts below.</p>` : ""}`
+      : `<p class="muted small">${H.some(h => h.type === "Diagnostic") ? "No weak spots in your latest diagnostics. Everything is Mastered!" : "Take a diagnostic and your weak spots will show up here."}</p>`}
+    <h3 class="dsub">My progress by chapter</h3>
+    <div class="dchs">${rows}</div>
+  </section>`;
+}
 function renderHome(){
   toTop(); state.screen = "home";
   const s = loadStudent() || {name:"",matric:"",group:""};
@@ -3104,8 +3186,11 @@ function renderHome(){
   const prog = s.matric ? getProg() : {theory:{}, diag:{}};
   const nParts = ch => ch.diagnostic.reduce((t,q)=>t+q.parts.length,0);
   const doneSet = s.matric ? doneLessons() : new Set(), t0 = today0();
+  const known = !!(s.matric && (!HAS_BACKEND || getTok(s.matric)));
   app.innerHTML = `
-  <section class="card">
+  ${known ? dashboardHTML(s) : ""}
+  <section class="card ${known ? "introfold" : ""}">
+    ${known ? `<details class="howit"><summary>My details &amp; how this site works</summary>` : ""}
     <h1>Find out what you really understand</h1>
     <p class="muted"><b>Lessons</b> replace the lecture: concepts, definitions, figures and worked examples. <b>Finish each chapter's lessons before it starts in class</b> (the due date is shown on each lesson). <b>Diagnostics</b> are at your own pace: after the tutorials, take the <b>Diagnostic</b> to find out which calculations and skills need work, then get targeted notes and practice.</p>
     ${HAS_BACKEND ? "" : `<p class="muted small">Your progress is saved automatically on this device, so you can stop and continue later.</p>`}
@@ -3129,9 +3214,10 @@ function renderHome(){
       : `<b>First time:</b> fill in everything and choose any 4-digit PIN. Remember it. <b>On another phone, iPad or laptop:</b> type your matric number and the same PIN, then tap Sign in to get all your work back.<br><button class="btn sm" id="signin" style="margin-top:8px">Sign in</button>`}</p>` : ""}
     <p id="f-err" class="err"></p>
     ${HAS_BACKEND ? "" : `<div class="preview">Preview mode. Results are only saved when this page runs from the lecturer's Google link.</div>`}
+    ${known ? `</details>` : ""}
   </section>
-  ${s.matric ? reinfBoxHTML() + dueBoxHTML() + diagBoxHTML() : ""}
-  <h2 class="sec">SP025 chapters</h2>
+  ${s.matric && !known ? reinfBoxHTML() + dueBoxHTML() + diagBoxHTML() : ""}
+  <h2 class="sec">All lessons and diagnostics</h2>
   <div class="chapters">
     ${CHAPTERS.map(c => `<div class="chap ${c.open?"":"locked"}">
         <span class="num">${c.id}</span><span class="ct">${esc(c.title)}</span>
@@ -3158,8 +3244,7 @@ function renderHome(){
     await withTimeout(flushQueue(), 8000);
     const m = s.matric; ["prog","hist","queue"].forEach(k => { try{ localStorage.removeItem("sp025_"+k+"_"+m); }catch(err){} });
     setTok(m, ""); saveStudent({name:"",matric:"",group:""}); state.student = null; renderHome(); };
-  if(signedIn()) withTimeout(pull(), 8000).then(ch => { if(ch === true && state.homeGen === homeGen && $("#f-name")) renderHome(); showReminder(); });
-  else if(s.matric) setTimeout(showReminder, 300);
+  if(signedIn()) withTimeout(pull(), 8000).then(ch => { if(ch === true && state.homeGen === homeGen && $("#f-name")) renderHome(); });
   let busy = false;
   async function ready(){
     const err = $("#f-err"); err.textContent = "";
