@@ -311,6 +311,9 @@ svg.anim.play .fade{animation:fadeIn .5s ease var(--d) forwards}
 .duel{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .due .btn small{display:block;font-weight:400;font-size:12px;opacity:.9;margin-top:2px}
 .reinfcta{margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(251,232,229,.6);border:1px solid #f0c4bf;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.reinfcta .btn{flex-shrink:0}
+#pvbar{position:sticky;top:0;z-index:99;background:#2b1d4a;color:#fff;font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#pvbar .pvs{opacity:.8;font-size:12px}@media(max-width:600px){#pvbar .pvs{display:none}#pvbar{padding:6px 8px;gap:5px 8px}#pvbar button{padding:4px 9px}}#pvbar .pvg{display:flex;flex-wrap:wrap;gap:6px}
+#pvbar button{background:#fff;color:#2b1d4a;border:0;border-radius:999px;padding:5px 11px;font:600 12px inherit;cursor:pointer}
 .due.diag{border-left-color:#6b4fa0}.due.diag .dueh{color:#6b4fa0}
 .remwrap{position:fixed;inset:0;z-index:95;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .rembox{background:#fff;border-radius:14px;max-width:460px;width:100%;max-height:85vh;overflow:auto;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
@@ -2889,6 +2892,11 @@ THEORY[9] = [
 const SKILLS = { calc:"Calculation", vector:"Vector resolution", circuit:"Circuit reduction", graph:"Graphs and time constant", theory:"Theory for problem-solving" };
 const TOL = 0.05;
 const app = document.getElementById("app");
+/* ---------- Lecturer preview mode (open with #preview): a pretend student, nothing is saved online or sent to the Sheet ---------- */
+const PV_KEY = "sp025_preview";
+if(location.hash === "#preview"){ try{ sessionStorage.setItem(PV_KEY, "1"); }catch(e){} }
+const PREVIEW = (() => { try{ return sessionStorage.getItem(PV_KEY) === "1"; }catch(e){ return location.hash === "#preview"; } })();
+const PV_STUDENT = { name:"Preview Student", matric:"PREVIEW", group:"T00" };
 const LETTERS = "ABCD";
 const state = { student:null, chapter:null, qs:[], i:0, answers:[], result:null, saveMsg:null, practice:null };
 const $ = s => document.querySelector(s);
@@ -2901,8 +2909,8 @@ const HAS_BACKEND = !!(GAS || ON_WEB_HOST);
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function prepQ(q){ return Object.assign({}, q, { parts: q.parts.map(p => p.type==="mcq" ? Object.assign({}, p, {opts: shuffle(p.opts)}) : p) }); }
-function loadStudent(){ try{ return JSON.parse(localStorage.getItem("sp025_student")||"null"); }catch(e){ return null; } }
-function saveStudent(s){ try{ localStorage.setItem("sp025_student", JSON.stringify(s)); }catch(e){} }
+function loadStudent(){ if(PREVIEW) return Object.assign({}, PV_STUDENT); try{ return JSON.parse(localStorage.getItem("sp025_student")||"null"); }catch(e){ return null; } }
+function saveStudent(s){ if(PREVIEW) return; try{ localStorage.setItem("sp025_student", JSON.stringify(s)); }catch(e){} }
 function plain(html){ const d=document.createElement("div"); d.innerHTML=html; return d.textContent; }
 function toTop(){ try{ window.scrollTo(0,0); }catch(e){} }
 const STATUS_COLOR = {Mastered:"var(--ok)", Developing:"var(--mid)", Weak:"var(--bad)"};
@@ -3033,7 +3041,7 @@ function partHTML(p, pi, resp, opts){
 
 /* ---------- Home ---------- */
 function renderHome(){
-  toTop();
+  toTop(); state.screen = "home";
   const s = loadStudent() || {name:"",matric:"",group:""};
   state.student = s.matric ? s : state.student;
   const prog = s.matric ? getProg() : {theory:{}, diag:{}};
@@ -5586,10 +5594,11 @@ function addHist(entry){ const H = getHist(); H.unshift(entry); storeHist(H); qu
 
 /* ---------- Online sync (PIN sign-in) ---------- */
 function tokKey(m){ return "sp025_tok_" + String(m||"").toUpperCase(); }
-function getTok(m){ try{ return localStorage.getItem(tokKey(m)) || ""; }catch(e){ return ""; } }
-function setTok(m, t){ try{ if(t) localStorage.setItem(tokKey(m), t); else localStorage.removeItem(tokKey(m)); }catch(e){} }
+function getTok(m){ if(PREVIEW) return "preview"; try{ return localStorage.getItem(tokKey(m)) || ""; }catch(e){ return ""; } }
+function setTok(m, t){ if(PREVIEW) return; try{ if(t) localStorage.setItem(tokKey(m), t); else localStorage.removeItem(tokKey(m)); }catch(e){} }
 function api(payload){
   return new Promise(res => {
+    if(PREVIEW && payload.action !== "settings"){ res({ok:false, preview:true}); return; }
     if(GAS){ google.script.run.withSuccessHandler(r => res(r || {ok:false})).withFailureHandler(e => res({ok:false, offline:true, error:String(e && e.message || e)})).api(payload); return; }
     if(!ON_WEB_HOST){ res({ok:false, preview:true}); return; }
     const attempt = n => fetch(EXEC_URL, { method:"POST", body: JSON.stringify(payload), headers:{ "Content-Type":"text/plain;charset=utf-8" }, credentials:"omit", redirect:"follow" })
@@ -5856,6 +5865,7 @@ function startTheory(ch, wk){
   renderTheory();
 }
 function renderTheory(keep){
+  state.screen = "theory";
   const y = window.scrollY; if(!keep) toTop();
   const T = state.theory, ch = state.chapter, sec = T.secs[T.idx], ans = T.ans[T.idx];
   const last = T.idx === T.secs.length-1, done = ans.every(a => a!=null);
@@ -5880,7 +5890,7 @@ function renderTheory(keep){
   $("#nx").onclick = () => { if(last) finishTheory(T.reviewing); else { T.idx++; renderTheory(); } };
 }
 function finishTheory(review){
-  toTop();
+  toTop(); state.screen = "other";
   const T = state.theory, ch = state.chapter, st = state.student;
   const rows = T.secs.map((s,si) => ({ id:s.sub, name:s.title, total:s.qs.length,
     correct: s.qs.filter((q,qi) => q.opts[T.ans[si][qi]].ok).length }));
@@ -5925,7 +5935,7 @@ function startDiagnostic(ch){
   renderQ();
 }
 function renderQ(){
-  toTop();
+  toTop(); state.screen = "diag";
   const ch = state.chapter, n = state.qs.length, q = state.qs[state.i], a = state.answers[state.i];
   app.innerHTML = `
   <div class="qhead"><span>Chapter ${ch.id}: ${esc(ch.title)}</span><span>Question ${state.i+1} of ${n}</span></div>
@@ -6007,7 +6017,7 @@ function barRow(id, name, o){
 }
 
 function renderResults(){
-  toTop();
+  toTop(); state.screen = "results";
   const r = state.result, ch = state.chapter, f = r.score/r.total;
   const need = r.list.filter(p => p.status!=="Mastered");
   const seen = new Set(), mis = r.mis.filter(m => !seen.has(m.text) && seen.add(m.text));
@@ -6063,6 +6073,7 @@ function startPractice(){
   renderPractice();
 }
 function renderPractice(keep){
+  state.screen = "practice";
   const y = window.scrollY; if(!keep) toTop();
   const P = state.practice, ch = state.chapter, sid = P.subs[P.idx];
   const sub = ch.subtopics.find(s => s.id===sid), qs = P.qs[sid], ans = P.ans[sid], last = P.idx===P.subs.length-1;
@@ -6095,7 +6106,7 @@ function renderPractice(keep){
   $("#nx").onclick = () => { if(last) finishPractice(); else { P.idx++; renderPractice(); } };
 }
 function finishPractice(){
-  toTop();
+  toTop(); state.screen = "other";
   const P = state.practice, ch = state.chapter, st = state.student;
   const rows = P.subs.map(id => { let c=0, t=0;
     P.qs[id].forEach((q,qi) => q.parts.forEach((p,pi) => { t++; if(gradePart(p, P.ans[id][qi].resp[pi]).ok) c++; }));
@@ -6167,7 +6178,7 @@ function tvPart(p, i){
 }
 function tvQs(list){ return list.map((q,qi) => `<div class="tvq"><div class="tvn">Q${qi+1}</div><p>${q.stem}</p>${q.fig ? `<div class="figwrap">${q.fig}</div>` : ""}${q.parts.map(tvPart).join("")}</div>`).join(""); }
 function renderTeacher(){
-  toTop();
+  toTop(); state.screen = "teacher";
   const ch = CHAPTERS.find(c => c.id === TV_CH);
   const lessons = WEEKS.filter(w => w.ch === TV_CH);
   let body = lessons.map(L => {
@@ -6183,13 +6194,50 @@ function renderTeacher(){
   app.innerHTML = `<section class="card"><h1>Teacher view</h1><p class="muted small">Every lesson question, diagnostic and practice question with its answer, explanation and the wrong answers the site recognises. Nothing here is saved or sent to the Sheet. Students only see this page if they open the #teacher link.</p>
     <div class="tvch">${CHAPTERS.map(c => `<button class="btn sm ${c.id===TV_CH?"":"ghost"}" data-tv="${c.id}">${c.id}</button>`).join("")}</div>
     <h2 style="margin:10px 0 0">Chapter ${ch.id}: ${esc(ch.title)}</h2></section>${body}
-    <section class="card"><button class="btn ghost" id="tvexit">Back to the student site</button></section>`;
+    <section class="card"><button class="btn" id="tvpv">See it as a student (preview mode)</button> <button class="btn ghost" id="tvexit">Back to the student site</button></section>`;
+  document.getElementById("tvpv").onclick = () => { try{ sessionStorage.setItem(PV_KEY, "1"); }catch(e){} location.href = location.pathname + "#preview"; location.reload(); };
   app.querySelectorAll("[data-tv]").forEach(b => b.onclick = () => { TV_CH = +b.dataset.tv; renderTeacher(); });
   document.getElementById("tvexit").onclick = () => { history.replaceState(null, "", location.pathname); renderHome(); };
 }
 window.addEventListener("hashchange", () => { if(location.hash === "#teacher") renderTeacher(); });
 
+function pvPart(p, ok){
+  if(p.type === "mcq"){ const i = ok ? p.opts.findIndex(o => o.ok) : p.opts.findIndex(o => !o.ok && o.mis); return i >= 0 ? i : p.opts.findIndex(o => !o.ok); }
+  return ok ? String(p.ans) : String(Number(p.ans) * 1.5 || 1);
+}
+function pvFill(ok, all){
+  if(state.screen === "theory"){ const T = state.theory; const idx = all ? T.secs.map((_,i) => i) : [T.idx];
+    idx.forEach(si => { T.ans[si] = T.secs[si].qs.map(q => pvPart(Object.assign({type:"mcq"}, q), ok)); });
+    if(all) T.idx = T.secs.length - 1; renderTheory(!all); }
+  else if(state.screen === "diag"){ const idx = all ? state.qs.map((_,i) => i) : [state.i];
+    idx.forEach(i => { state.answers[i] = { resp: state.qs[i].parts.map(p => pvPart(p, ok)), sure: true }; });
+    if(all) state.i = state.qs.length - 1; renderQ(); }
+  else if(state.screen === "practice"){ const P = state.practice; const subs = all ? P.subs : [P.subs[P.idx]];
+    subs.forEach(id => P.ans[id].forEach((a,qi) => { a.resp = P.qs[id][qi].parts.map(p => pvPart(p, ok)); a.done = a.done.map(() => true); }));
+    if(all) P.idx = P.subs.length - 1; renderPractice(!all); }
+}
+function pvReset(){
+  ["prog","hist","queue"].forEach(k => { try{ localStorage.removeItem("sp025_"+k+"_PREVIEW"); }catch(e){} });
+  try{ sessionStorage.removeItem("sp025_reminded_PREVIEW"); }catch(e){}
+  state.student = Object.assign({}, PV_STUDENT); renderHome();
+}
+function pvBar(){
+  let bar = document.getElementById("pvbar");
+  if(!PREVIEW){ if(bar) bar.remove(); return; }
+  if(!bar){ bar = document.createElement("div"); bar.id = "pvbar"; document.body.prepend(bar); }
+  const act = ["theory","diag","practice"].includes(state.screen);
+  bar.innerHTML = `<b>Preview mode</b><span class="pvs">You are a pretend student. Nothing is saved online or sent to your Sheet.</span>
+    ${act ? `<span class="pvg"><button data-pv="1,0">Answer page &#10003;</button><button data-pv="0,0">Answer page &#10007;</button><button data-pv="1,1">Skip to end &#10003;</button><button data-pv="0,1">Skip to end &#10007;</button></span>` : ""}
+    <span class="pvg"><button id="pvreset">Start fresh</button><button id="pvexit">Exit preview</button></span>`;
+  bar.querySelectorAll("[data-pv]").forEach(b => b.onclick = () => { const [ok, all] = b.dataset.pv.split(",").map(Number); pvFill(!!ok, !!all); });
+  bar.querySelector("#pvreset").onclick = () => { if(confirm("Clear the preview student's progress and start fresh?")) pvReset(); };
+  bar.querySelector("#pvexit").onclick = () => { try{ sessionStorage.removeItem(PV_KEY); }catch(e){} location.href = location.pathname; };
+}
+if(PREVIEW){ document.body.classList.add("pvon"); new MutationObserver(pvBar).observe(app, {childList:true}); }
+window.addEventListener("hashchange", () => { if(location.hash === "#preview"){ try{ sessionStorage.setItem(PV_KEY, "1"); }catch(e){} location.reload(); } });
+
 if(location.hash === "#teacher") renderTeacher(); else renderHome();
+pvBar();
 </script>
 </body>
 </html>
