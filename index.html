@@ -314,6 +314,10 @@ svg.anim.play .fade{animation:fadeIn .5s ease var(--d) forwards}
 #pvbar{position:sticky;top:0;z-index:99;background:#2b1d4a;color:#fff;font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 #pvbar .pvs{opacity:.8;font-size:12px}@media(max-width:600px){#pvbar .pvs{display:none}#pvbar{padding:6px 8px;gap:5px 8px}#pvbar button{padding:4px 9px}}#pvbar .pvg{display:flex;flex-wrap:wrap;gap:6px}
 #pvbar button{background:#fff;color:#2b1d4a;border:0;border-radius:999px;padding:5px 11px;font:600 12px inherit;cursor:pointer}
+.numhelp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:13px}
+.numhelp .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font:600 13px inherit;color:var(--brand);cursor:pointer}
+.numread{margin-left:4px}.numread b{font-size:15px}.nr-bad{color:#ad2a20}
+.howtype{margin:8px 0 4px}.howtype summary{cursor:pointer;font-weight:600;color:var(--brand);font-size:14px}.howtype table{margin-top:8px}.howtype code{background:#f1f3f7;border-radius:4px;padding:1px 5px}
 .due.diag{border-left-color:#6b4fa0}.due.diag .dueh{color:#6b4fa0}
 .remwrap{position:fixed;inset:0;z-index:95;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .rembox{background:#fff;border-radius:14px;max-width:460px;width:100%;max-height:85vh;overflow:auto;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
@@ -3025,6 +3029,27 @@ function saveBanner(m){
 }
 
 /* ---------- part rendering ---------- */
+/* How the site reads a typed number, shown live under each answer box */
+function sciHTML(v){
+  if(v === 0) return "0";
+  const [m, e] = v.toExponential().split("e"), E = +e;
+  if(E >= -2 && E <= 3) return String(+v.toPrecision(12)).replace("-", "&minus;");
+  return `${m.replace("-", "&minus;")} &times; 10<sup>${String(E).replace("-", "&minus;")}</sup>`;
+}
+function readHTML(s, unit){
+  if(s == null || String(s).trim() === "") return `<span class="muted">No superscripts needed: type 4.5e-4 or 4.5x10^-4</span>`;
+  const v = parseNum(s);
+  if(isNaN(v)) return `<span class="nr-bad">Not a number yet. Try 4.5e-4 or 4.5x10^-4</span>`;
+  return `Reads as: <b>${sciHTML(v)}</b> ${unit||""}`;
+}
+app.addEventListener("input", e => { const inp = e.target.closest && e.target.closest(".numrow input"); if(!inp) return;
+  const r = inp.closest(".part") && inp.closest(".part").querySelector(".numread"); if(r) r.innerHTML = readHTML(inp.value, inp.dataset.u); });
+app.addEventListener("click", e => { const c = e.target.closest && e.target.closest("[data-ins]"); if(!c) return; e.preventDefault();
+  const inp = c.closest(".part").querySelector(".numrow input"); if(!inp || inp.disabled) return;
+  const a = inp.selectionStart != null ? inp.selectionStart : inp.value.length, b = inp.selectionEnd != null ? inp.selectionEnd : a;
+  inp.value = inp.value.slice(0, a) + c.dataset.ins + inp.value.slice(b);
+  const pos = a + c.dataset.ins.length; inp.focus(); try{ inp.setSelectionRange(pos, pos); }catch(err){}
+  inp.dispatchEvent(new Event("input", {bubbles:true})); });
 function partHTML(p, pi, resp, opts){
   // opts: {locked, feedback, nameAttr}
   const label = `<span class="plabel">(${String.fromCharCode(97+pi)})</span>`;
@@ -3036,8 +3061,9 @@ function partHTML(p, pi, resp, opts){
       let c = "opt"; if(g){ if(o.ok) c+=" right"; else if(k===resp) c+=" wrong"; } else if(resp===k) c+=" sel";
       return `<button class="${c}" data-p="${pi}" data-k="${k}" ${opts.locked?"disabled":""}><span class="L">${LETTERS[k]}</span><span>${o.t}</span></button>`; }).join("")}</div>`;
   } else {
-    body = `<div class="numrow"><input inputmode="decimal" data-p="${pi}" value="${esc(resp||"")}" placeholder="e.g. 4.5e-4 or 4.5x10^-4" class="${g?(g.ok?"right":"wrong"):""}" ${opts.locked?"disabled":""}>
-      <span class="unit">${p.unit}</span>${opts.checkBtn && !opts.locked ? `<button class="btn sm" data-check="${pi}">Check</button>` : ""}</div>`;
+    body = `<div class="numrow"><input type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-p="${pi}" data-u="${esc(p.unit)}" value="${esc(resp||"")}" placeholder="e.g. 4.5e-4 or 4.5x10^-4" class="${g?(g.ok?"right":"wrong"):""}" ${opts.locked?"disabled":""}>
+      <span class="unit">${p.unit}</span>${opts.checkBtn && !opts.locked ? `<button class="btn sm" data-check="${pi}">Check</button>` : ""}</div>
+      ${opts.locked ? "" : `<div class="numhelp"><button type="button" class="chip" data-ins="x10^">&times;10^</button><button type="button" class="chip" data-ins="-">&minus;</button><button type="button" class="chip" data-ins="e">e</button><span class="numread">${readHTML(resp, p.unit)}</span></div>`}`;
   }
   let fb = "";
   if(g) fb = `<div class="fb ${g.ok?"good":"bad"}"><b>${g.ok?"Correct.":"Not quite."}</b> ${!g.ok && p.type==="num" ? `The answer is ${fmt(p.ans)} ${p.unit}. ` : ""}${g.mis ? g.mis+" " : ""}<br><span class="small">${p.exp}</span></div>`;
@@ -3058,6 +3084,14 @@ function renderHome(){
     <p class="muted"><b>Lessons</b> replace the lecture: concepts, definitions, figures and worked examples. <b>Finish each chapter's lessons before it starts in class</b> (the due date is shown on each lesson). <b>Diagnostics</b> are at your own pace: after the tutorials, take the <b>Diagnostic</b> to find out which calculations and skills need work, then get targeted notes and practice.</p>
     ${HAS_BACKEND ? "" : `<p class="muted small">Your progress is saved automatically on this device, so you can stop and continue later.</p>`}
     <p class="muted small">Have a calculator and paper ready. Type numerical answers to 3 significant figures in SI units. Say honestly when you are guessing.</p>
+    <details class="howtype"><summary>How to type numbers like 4.5 &times; 10<sup>&minus;4</sup> (no superscripts needed)</summary>
+      <table class="cmp"><tr><th>You want</th><th>Type any of these</th></tr>
+        <tr><td>4.5 &times; 10<sup>&minus;4</sup></td><td><code>4.5e-4</code> &nbsp; <code>4.5x10^-4</code> &nbsp; <code>4.5*10^-4</code></td></tr>
+        <tr><td>&minus;1.6 &times; 10<sup>&minus;19</sup></td><td><code>-1.6e-19</code> &nbsp; <code>-1.6x10^-19</code></td></tr>
+        <tr><td>3.0 &times; 10<sup>8</sup></td><td><code>3e8</code> &nbsp; <code>3x10^8</code></td></tr>
+        <tr><td>10<sup>&minus;6</sup></td><td><code>1e-6</code> &nbsp; <code>10^-6</code></td></tr>
+        <tr><td>0.025</td><td><code>0.025</code> &nbsp; <code>2.5e-2</code></td></tr></table>
+      <p class="small muted">Small or capital E both work, and spaces don't matter. Superscripts like 10⁻⁴ also work if your keyboard has them. Under each answer box, tap <b>&times;10^</b> or <b>&minus;</b> to insert them, and check the <b>Reads as</b> line: it shows exactly how your answer will be marked.</p></details>
     <div class="grid3">
       <label>Full name<input id="f-name" value="${esc(s.name)}" autocomplete="name"></label>
       <label>Matric no.<input id="f-matric" value="${esc(s.matric)}"></label>
