@@ -363,6 +363,18 @@ body.focus .catfaces,body.focus .peeker,body.focus .paws,body.focus .bgcats{disp
 .dtab td.ok{color:#1d7448;font-weight:700}.dtab td.mid{color:#b5651d;font-weight:700}.dtab td.bad{color:#ad2a20;font-weight:700}
 .introfold{padding-top:12px;padding-bottom:12px}.howit>summary{cursor:pointer;font-weight:600;color:var(--brand)}.howit[open]>summary{margin-bottom:10px}
 .pbnote{margin:10px 0 2px;padding:10px 12px;border-radius:10px;background:#fff6dc;border:1px solid #f0d48a;color:#5c4300;font-size:14px;line-height:1.45}.pbnote b{color:#8a5a00}
+.dtabs{display:flex;gap:4px;margin:0 0 -1px;padding:0 4px;position:relative;z-index:1}
+.dtabb{border:1px solid var(--line);border-bottom:0;background:#eef1f6;color:#5b6476;border-radius:10px 10px 0 0;padding:8px 14px;font:600 14px inherit;cursor:pointer}
+.dtabb.on{background:#fff;color:var(--brand)}
+.repgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}.repgrid>div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;background:#f6f8fb;border-radius:8px}
+.repbig{font-size:22px;color:var(--brand)}
+.repfocus{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:8px;background:#fcefed;border-left:4px solid #d0453a}.repfocus b{color:#ad2a20}.repfocus b.ok{color:#1d7448}
+.repmeta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#33405a;margin-bottom:6px}.repmeta b.ok{color:#1d7448}.repmeta b.bad{color:#ad2a20}
+.reptw{overflow-x:auto}.reptab{width:100%;font-size:13.5px}.reptab td:not(:first-child),.reptab th:not(:first-child){text-align:center;white-space:nowrap}
+.repst{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700;color:#1b2232}
+.repbar{display:block;width:110px;height:12px;background:#eef1f6;border-radius:99px;overflow:hidden}.repbar i{display:block;height:100%;border-radius:99px}
+.repact{margin-top:6px}
+@media(max-width:520px){.reptab td:nth-child(2),.reptab th:nth-child(2){display:none}.repbar{width:54px}.reptab{font-size:13px}}
 .due.diag{border-left-color:#6b4fa0}.due.diag .dueh{color:#6b4fa0}
 .remwrap{position:fixed;inset:0;z-index:95;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .rembox{background:#fff;border-radius:14px;max-width:460px;width:100%;max-height:85vh;overflow:auto;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
@@ -3181,6 +3193,57 @@ function dashboardHTML(s){
     <div class="dchs">${rows}</div>
   </section>`;
 }
+/* ---------- "My report" tab: the student's own version of the lecturer's Student Report ---------- */
+function dashTabs(active){
+  return `<div class="dtabs"><button type="button" class="dtabb ${active === "dash" ? "on" : ""}" data-tab="dash">How am I doing?</button><button type="button" class="dtabb ${active === "report" ? "on" : ""}" data-tab="report">My report</button></div>`;
+}
+function bindTabs(){ app.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { if(b.dataset.tab === "report") renderReport(); else renderHome(); }); }
+function renderReport(){
+  toTop(); state.screen = "report";
+  const s = state.student || loadStudent() || {};
+  const H = getHist(), all = [];
+  const chapters = CHAPTERS.filter(c => c.open).map(c => {
+    const D = H.filter(h => h.type === "Diagnostic" && h.ch === c.id).sort((a,b) => a.at - b.at);
+    if(!D.length) return null;
+    const last = D[D.length-1], sum = diagSummary(last) || [];
+    const practised = H.some(h => h.type === "Practice" && h.ch === c.id && h.at > last.at);
+    sum.forEach(p => all.push({ ...p, ch: c.id, at: last.at }));
+    return { c, D, last, sum, practised };
+  }).filter(Boolean);
+  const tc = all.reduce((t,p) => t + p.correct, 0), tt = all.reduce((t,p) => t + p.total, 0);
+  const focus = all.filter(p => p.total && p.correct / p.total < 0.8).sort((a,b) => a.correct/a.total - b.correct/b.total).slice(0, 3);
+  const colour = st => st === "Mastered" ? "#6aa84f" : (st === "Developing" ? "#f0b16b" : "#e06666");
+  app.innerHTML = `${dashTabs("report")}
+  <section class="card rep">
+    <h1>My report</h1>
+    <p class="muted small">Based on your <b>latest</b> diagnostic in each chapter. Retake a diagnostic and this updates.</p>
+    ${chapters.length ? `
+    <div class="repgrid">
+      <div><span class="muted small">Name</span><b>${esc(s.name || "")}</b></div>
+      <div><span class="muted small">Matric</span><b>${esc(s.matric || "")}</b></div>
+      <div><span class="muted small">Group</span><b>${esc(s.group || "")}</b></div>
+      <div><span class="muted small">Overall (latest)</span><b class="repbig">${tt ? Math.round(tc / tt * 100) : 0}%</b></div>
+    </div>
+    <div class="repfocus"><span class="muted small">Focus on</span>${focus.length ? `<b>${focus.map(p => `${p.id} ${esc(p.name)}`).join(", ")}</b>` : `<b class="ok">Nothing below 80%. Well done!</b>`}</div>
+    ${chapters.map(x => {
+      const trend = x.D.map(h => Math.round(h.score / h.total * 100) + "%").join(" &rarr; ");
+      const needs = x.sum.some(p => p.status !== "Mastered");
+      return `<h2 class="sec">Chapter ${x.c.id}: ${esc(x.c.title)}</h2>
+      <div class="repmeta"><span>Diagnostic tries: <b>${x.D.length}</b> (${trend})</span><span>Last taken ${fmtDate(x.last.at)}</span>
+        <span>Reinforcement: <b class="${!needs ? "ok" : (x.practised ? "ok" : "bad")}">${!needs ? "not needed" : (x.practised ? "done" : "not done yet")}</b></span></div>
+      <div class="reptw"><table class="cmp reptab"><tr><th>Subtopic</th><th>Correct</th><th>%</th><th>Status</th><th class="repbarh">Bar</th></tr>
+        ${x.sum.map(p => { const f = p.total ? p.correct / p.total : 0; return `<tr><td>${p.id} ${esc(p.name)}</td><td>${p.correct}/${p.total}</td><td>${Math.round(f * 100)}%</td>
+          <td><span class="repst" style="background:${colour(p.status)}">${p.status}</span></td>
+          <td class="repbarc"><span class="repbar"><i style="width:${Math.max(3, f * 100)}%;background:${colour(p.status)}"></i></span></td></tr>`; }).join("")}
+      </table></div>
+      ${needs ? `<div class="repact">${x.practised ? `<button class="btn sm ghost" data-go="diag-new" data-id="${x.c.id}">Retake the Chapter ${x.c.id} diagnostic</button>` : `<button class="btn sm" data-reinf="${x.last.at}">Fix Chapter ${x.c.id}: notes + practice</button>`}</div>` : ""}`; }).join("")}
+    <p class="muted small" style="margin-top:14px"><b>Developing</b> with full marks means you got it right but said you were guessing. <b>Mastered</b> means all correct and sure.</p>`
+    : `<p>You haven't taken a diagnostic yet. Your report appears here after your first one.</p><button class="btn" data-tab="dash">Back to How am I doing?</button>`}
+  </section>`;
+  bindTabs();
+  app.querySelectorAll("[data-reinf]").forEach(b => b.onclick = () => launchReinf(+b.dataset.reinf));
+  app.querySelectorAll('[data-go="diag-new"]').forEach(b => b.onclick = () => { renderHome(); const t = app.querySelector(`[data-go="diag-new"][data-id="${b.dataset.id}"], [data-go="diag"][data-id="${b.dataset.id}"]`); if(t) t.click(); });
+}
 function renderHome(){
   toTop(); state.screen = "home";
   const s = loadStudent() || {name:"",matric:"",group:""};
@@ -3190,7 +3253,7 @@ function renderHome(){
   const doneSet = s.matric ? doneLessons() : new Set(), t0 = today0();
   const known = !!(s.matric && (!HAS_BACKEND || getTok(s.matric)));
   app.innerHTML = `
-  ${known ? dashboardHTML(s) : ""}
+  ${known ? dashTabs("dash") + dashboardHTML(s) : ""}
   <section class="card ${known ? "introfold" : ""}">
     ${known ? `<details class="howit"><summary>My details &amp; how this site works</summary>` : ""}
     <h1>Find out what you really understand</h1>
@@ -3240,6 +3303,7 @@ function renderHome(){
   ${s.matric ? historyHTML() : ""}
   <div class="nap"><div class="napcat"><div class="pf jeremy3"></div><span class="zz">z z Z &nbsp;Jeremy is napping</span></div><p class="muted small">Need a break? Your answers are saved as you go, so you can continue later${HAS_BACKEND ? " on any device" : ""}.</p><button class="linkbtn" id="cattog">${catsOn() ? "Hide background cats" : "Show background cats"}</button></div>`;
   const homeGen = state.homeGen = (state.homeGen||0) + 1;
+  bindTabs();
   const pinVis = () => { const r = $("#pinrow"); if(r) r.style.display = getTok($("#f-matric").value.trim().toUpperCase()) ? "none" : ""; };
   if($("#f-matric")) $("#f-matric").oninput = pinVis;
   if($("#signout")) $("#signout").onclick = async e => { e.preventDefault();
@@ -6821,7 +6885,7 @@ window.addEventListener("hashchange", () => { if(location.hash === "#preview"){ 
 
 /* Quiet screens: no background cats or cat pop-ups while students are reading or answering.
    Cats stay on the home page, finish screens and celebrations. */
-const FOCUS_SCREENS = ["theory","diag","practice","results","teacher"];
+const FOCUS_SCREENS = ["theory","diag","practice","results","teacher","report"];
 function syncFocus(){ document.body.classList.toggle("focus", FOCUS_SCREENS.includes(state.screen));
   if(document.body.classList.contains("focus")){ const t = document.getElementById("cattoast"); if(t) t.classList.remove("show"); } }
 new MutationObserver(syncFocus).observe(app, {childList:true});
