@@ -319,6 +319,10 @@ svg.anim.play .fade{animation:fadeIn .5s ease var(--d) forwards}
 .numread{margin-left:4px}.numread b{font-size:15px}.nr-bad{color:#ad2a20}
 .howtype{margin:8px 0 4px}.howtype summary{cursor:pointer;font-weight:600;color:var(--brand);font-size:14px}.howtype table{margin-top:8px}.howtype code{background:#f1f3f7;border-radius:4px;padding:1px 5px}
 body.focus .catfaces,body.focus .peeker,body.focus .paws,body.focus .bgcats{display:none}
+.fr{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.25}
+.fr>.fn,.fr>.fd{padding:0 .2em;white-space:nowrap}.fr>.fd{border-top:1.4px solid currentColor}
+.fr .fr{font-size:.92em}
+.calc>div{margin:.25em 0}
 .due.diag{border-left-color:#6b4fa0}.due.diag .dueh{color:#6b4fa0}
 .remwrap{position:fixed;inset:0;z-index:95;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .rembox{background:#fff;border-radius:14px;max-width:460px;width:100%;max-height:85vh;overflow:auto;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
@@ -6173,6 +6177,80 @@ function finishPractice(){
 }
 
 /* ---------- Equations in professional (stacked) form, using KaTeX ---------- */
+/* Stack typed fractions (a/b) in worked-example working lines. Shared by the site and the test. */
+function frTok(html){
+  const re = /(<sup>[\s\S]*?<\/sup>|<sub>[\s\S]*?<\/sub>|<[^>]+>|&[a-zA-Z0-9#]+;|\s+|[\s\S])/g;
+  const out = []; let m;
+  while((m = re.exec(html))){
+    const t = m[0]; let k = "ch";
+    if(/^<su[pb]>/i.test(t)) k = "att";
+    else if(t[0] === "<") k = "tag";
+    else if(/^\s+$/.test(t)) k = "sp";
+    else if(t === "(" || t === "[") k = "open";
+    else if(t === ")" || t === "]") k = "close";
+    else if(t === "/") k = "sl";
+    else if(t === "=" || /^(&le;|&ge;|&asymp;|&ne;|&lt;|&gt;|[\u2264\u2265\u2248\u2260])$/.test(t)) k = "eq";
+    else if(t === "+" || t === "&minus;" || t === "−") k = "pm";
+    out.push({t, k});
+  }
+  return out;
+}
+function frMatch(T, i){ // index of the bracket matching T[i]
+  let d = 0;
+  if(T[i].k === "open"){ for(let j = i; j < T.length; j++){ if(T[j].k === "open") d++; else if(T[j].k === "close" && --d === 0) return j; } }
+  else { for(let j = i; j >= 0; j--){ if(T[j].k === "close") d++; else if(T[j].k === "open" && --d === 0) return j; } }
+  return -1;
+}
+function frTrim(T){ let a = 0, b = T.length; while(a < b && T[a].k === "sp") a++; while(b > a && T[b-1].k === "sp") b--; return T.slice(a, b); }
+function frStrip(T){ T = frTrim(T); if(T.length > 1 && T[0].k === "open" && frMatch(T, 0) === T.length-1) return T.slice(1, -1); return T; }
+function frBox(n, d){ return `<span class="fr"><span class="fn">${frConv(frStrip(n))}</span><span class="fd">${frConv(frStrip(d))}</span></span>`; }
+function frPlain(T){ // tokens with bracket groups converted inside
+  let s = "";
+  for(let i = 0; i < T.length; i++){
+    if(T[i].k === "open"){ const j = frMatch(T, i); if(j > i){ s += T[i].t + frConv(T.slice(i+1, j)) + T[j].t; i = j; continue; } }
+    s += T[i].t;
+  }
+  return s;
+}
+function frDepth0(T, pred){ let d = 0; const r = []; T.forEach((t, i) => { if(t.k === "open") d++; else if(t.k === "close") d--; else if(d === 0 && pred(t, i)) r.push(i); }); return r; }
+function frSeg(T){
+  // a slash with spaces on both sides divides everything on its left by everything on its right
+  const sp = frDepth0(T, (t, i) => t.k === "sl" && T[i-1] && T[i-1].k === "sp" && T[i+1] && T[i+1].k === "sp");
+  if(sp.length){
+    const i = sp[0]; let a = 0, b = T.length;
+    while(a < i && (T[a].k === "sp" || T[a].k === "tag")) a++;
+    while(b > i+1 && (T[b-1].k === "sp" || T[b-1].k === "tag")) b--;
+    return frPlain(T.slice(0, a)) + frBox(T.slice(a, i), T.slice(i+1, b)) + frPlain(T.slice(b));
+  }
+  return frTight(T);
+}
+function frTight(T){
+  const sl = frDepth0(T, t => t.k === "sl");
+  if(!sl.length) return frPlain(T);
+  const j = sl[0];
+  let k = j - 1;
+  while(k >= 0){ const t = T[k]; if(t.k === "ch" || t.k === "att") k--; else if(t.k === "close"){ const m = frMatch(T, k); if(m < 0) break; k = m - 1; } else break; }
+  let a = k + 1;
+  // keep a function name with its argument: ln 2/T reads as (ln 2)/T
+  if(a >= 3 && T[a-1].k === "sp"){ let w = a - 2, word = ""; while(w >= 0 && T[w].k === "ch" && /^[a-z]$/.test(T[w].t)){ word = T[w].t + word; w--; }
+    if(/^(ln|log)$/.test(word) && (w < 0 || T[w].k === "sp" || T[w].k === "eq" || T[w].k === "tag")) a = w + 1; }
+  let e = j + 1; if(T[e] && T[e].k === "pm" && T[e].t !== "+") e++;
+  while(e < T.length){ const t = T[e]; if(t.k === "ch" || t.k === "att") e++; else if(t.k === "open"){ const m = frMatch(T, e); if(m < 0) break; e = m + 1; } else break; }
+  if(a === j || e === j + 1 || (e === j + 2 && T[j+1].k === "pm")) return frPlain(T.slice(0, j+1)) + frTight(T.slice(j+1));
+  return frPlain(T.slice(0, a)) + frBox(T.slice(a, j), T.slice(j+1, e)) + frTight(T.slice(e));
+}
+function frConv(T){
+  const eqs = frDepth0(T, t => t.k === "eq"); let s = "", p = 0;
+  eqs.concat([T.length]).forEach(i => { s += frSeg(T.slice(p, i)) + (i < T.length ? T[i].t : ""); p = i + 1; });
+  return s;
+}
+function stackFractions(root){
+  (root || document).querySelectorAll(".calc > div:not([data-fr])").forEach(el => {
+    el.setAttribute("data-fr", "1");
+    if(el.innerHTML.indexOf("/") < 0) return;
+    try{ el.innerHTML = frConv(frTok(el.innerHTML)); }catch(e){}
+  });
+}
 function renderTex(){
   if(!window.katex) return;
   document.querySelectorAll(".formula[data-tex]:not(.tex)").forEach(el => {
@@ -6192,7 +6270,7 @@ const animIO = ("IntersectionObserver" in window) ? new IntersectionObserver(es 
 function setupAnims(){ document.querySelectorAll("svg.anim:not([data-obs])").forEach(svg => { svg.setAttribute("data-obs","1"); if(animIO) animIO.observe(svg); else svg.classList.add("play"); }); }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".replay"); if(!b) return; const svg = b.parentNode.querySelector("svg.anim"); if(!svg) return; svg.classList.remove("play"); void svg.getBoundingClientRect(); requestAnimationFrame(() => svg.classList.add("play")); });
 function syncHomeBtn(){ const b = document.getElementById("homebtn"); if(b) b.style.display = document.getElementById("f-name") ? "none" : ""; }
-try{ new MutationObserver(() => { renderTex(); syncHomeBtn(); setupAnims(); }).observe(document.getElementById("app"), {childList:true, subtree:true}); }catch(e){}
+try{ new MutationObserver(() => { stackFractions(); renderTex(); syncHomeBtn(); setupAnims(); }).observe(document.getElementById("app"), {childList:true, subtree:true}); }catch(e){}
 try{ document.getElementById("homebtn").onclick = () => { if(typeof flushQueue === "function") flushQueue(); renderHome(); window.scrollTo(0,0); }; }catch(e){}
 
 try{ const hc = document.getElementById("hcat"); let hi = 0; const HF = [["chiko1","Chiko: meow!"],["jeremy2","Jeremy: mrrp?"],["chiko3","Chiko: pet me!"],["jeremy1","Jeremy: study time!"]];
