@@ -337,6 +337,11 @@ body.focus .catfaces,body.focus .peeker,body.focus .paws,body.focus .bgcats{disp
 .simeq{overflow-x:auto}.simnote{font-size:13px;color:#33405a;margin-top:4px}.simnote.warn{color:#ad2a20}
 .simstat{font-weight:700;color:#ad2a20}.simstat.ok{color:#1d7448}
 .simtip{font-size:12.5px;color:var(--muted,#5b6476);margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}
+.simmodes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.simstrip{position:relative;margin:8px 0 18px}.simstrip canvas{width:100%;height:46px;display:block;border-radius:6px;background:#000}
+.simscale{position:relative;height:14px;font-size:10px;color:#5b6476}.simscale span{position:absolute;top:2px;transform:translateX(-50%)}
+.simdy{position:absolute;top:-4px;height:6px;border:2px solid #6b4fa0;border-top:0}
+.simtab{max-width:280px}
 .simflow{animation:simdash linear infinite}@keyframes simdash{to{stroke-dashoffset:-36}}
 @media(max-width:480px){.simctl{grid-template-columns:1fr 44px 30px}.simctl .simlab{grid-column:1/-1}}
 .due.diag{border-left-color:#6b4fa0}.due.diag .dueh{color:#6b4fa0}
@@ -4900,6 +4905,7 @@ ${figA(f7_convex, "Figure 7.2: Convex mirror. The reflected rays spread out and 
 <tr><td>v</td><td>real image (in front of the mirror)</td><td>virtual image (behind the mirror)</td></tr>
 <tr><td>M</td><td>upright image</td><td>inverted image</td></tr></table>
 <p>The size of |M| tells you whether the image is magnified (|M| &gt; 1) or diminished (|M| &lt; 1).</p>
+<div class="sim" data-sim="rays" data-mode="cm"></div>
 ${ex("mirror equation", `<div class="exq"><div class="exh">Question</div><p>For each mirror, find the position of the image and its magnification, and describe the image.</p><ol class="parts"><li><span class="pl">(a)</span> A concave mirror of focal length 10 cm, with an object 30 cm in front of it.</li><li><span class="pl">(b)</span> A convex mirror of focal length 20 cm, with an object 30 cm in front of it.</li></ol></div><div class="exh">Solution</div><div class="pl2">(a)</div><p>Concave mirror, so f = +10 cm.</p><div class="calc"><div>1/v = 1/f &minus; 1/u</div><div>1/v = 1/10 &minus; 1/30</div><div><b>v = +15 cm</b></div></div><div class="calc"><div>M = &minus;v/u</div><div>M = &minus;15/30</div><div><b>M = &minus;0.5</b></div></div><p>The image is <b>real</b> (v positive), <b>inverted</b> (M negative) and <b>diminished</b> (|M| &lt; 1).</p><div class="pl2">(b)</div><p>Convex mirror, so f = &minus;20 cm.</p><div class="calc"><div>1/v = 1/f &minus; 1/u</div><div>1/v = &minus;1/20 &minus; 1/30</div><div><b>v = &minus;12 cm</b></div></div><div class="calc"><div>M = &minus;v/u</div><div>M = &minus;(&minus;12)/30</div><div><b>M = +0.4</b></div></div><p>The image is <b>virtual</b> (behind the mirror), <b>upright</b> and <b>diminished</b>.</p>`)}
 ${trap(`Forgetting to put a negative sign on f for a convex mirror.`)}`;
 
@@ -4929,6 +4935,7 @@ ${figA(f7_lensc, "Figure 7.5: Concave lens. The rays spread out as if from a poi
 ${fx("\\dfrac1f=\\left(\\dfrac{n_{\\text{material}}}{n_{\\text{medium}}}-1\\right)\\left(\\dfrac{1}{R_1}-\\dfrac{1}{R_2}\\right)", "1/f = (n<sub>material</sub>/n<sub>medium</sub> &minus; 1)(1/R<sub>1</sub> &minus; 1/R<sub>2</sub>)")}
 <p>R<sub>1</sub> is the surface the light meets first. Use the same sign rule as for one surface: convex towards the incoming light is positive. For a biconvex lens, R<sub>1</sub> is positive and R<sub>2</sub> is negative.</p>
 <p>If the lens is put in water, n<sub>material</sub>/n<sub>medium</sub> gets closer to 1, so the lens bends light less and its <b>focal length increases</b>.</p>
+<div class="sim" data-sim="rays" data-mode="cl"></div>
 <h4>Two lenses</h4>
 <p>Find the image formed by the first lens. That image becomes the <b>object</b> for the second lens. The total magnification is M = M<sub>1</sub> &times; M<sub>2</sub>.</p>
 ${ex("lens calculations", `<div class="exq"><div class="exh">Question</div><p>Answer all three parts.</p><ol class="parts"><li><span class="pl">(a)</span> A convex lens of focal length 15 cm forms an image of an object placed 20 cm from it. Find the image position and magnification.</li><li><span class="pl">(b)</span> A biconvex glass lens (n = 1.5) has radii of curvature 20 cm and 20 cm. Find its focal length in air, and in water (n = 1.33).</li><li><span class="pl">(c)</span> Two convex lenses of focal lengths 10 cm and 20 cm are 40 cm apart. An object is 15 cm in front of the first lens. Find the final image position and the total magnification.</li></ol></div><div class="exh">Solution</div><div class="pl2">(a)</div><div class="calc"><div>1/v = 1/f &minus; 1/u</div><div>1/v = 1/15 &minus; 1/20</div><div><b>v = +60 cm (real)</b></div></div><div class="calc"><div>M = &minus;v/u</div><div>M = &minus;60/20</div><div><b>M = &minus;3</b></div></div><div class="pl2">(b)</div><p>For a biconvex lens, R<sub>1</sub> = +20 cm and R<sub>2</sub> = &minus;20 cm. In air:</p><div class="calc"><div>1/f = (1.5/1.0 &minus; 1)(1/20 &minus; 1/(&minus;20))</div><div>1/f = 0.5 &times; 0.10</div><div><b>f = 20 cm</b></div></div><p>In water:</p><div class="calc"><div>1/f = (1.5/1.33 &minus; 1)(0.10)</div><div>1/f = 0.128 &times; 0.10</div><div><b>f = 78 cm</b></div></div><div class="pl2">(c)</div><p>Lens 1:</p><div class="calc"><div>1/v<sub>1</sub> = 1/10 &minus; 1/15</div><div><b>v<sub>1</sub> = 30 cm</b></div></div><p>This image is the object for lens 2:</p><div class="calc"><div>u<sub>2</sub> = 40 &minus; 30</div><div><b>u<sub>2</sub> = 10 cm</b></div></div><div class="calc"><div>1/v<sub>2</sub> = 1/20 &minus; 1/10</div><div><b>v<sub>2</sub> = &minus;20 cm (virtual, 20 cm in front of lens 2)</b></div></div><div class="calc"><div>M = M<sub>1</sub> &times; M<sub>2</sub></div><div>M = (&minus;30/15) &times; (&minus;(&minus;20)/10)</div><div><b>M = &minus;4</b></div></div>`)}
@@ -4970,6 +4977,7 @@ ${fig(f7_double, "Figure 7.8: Young's double-slit experiment. Light from S&#8321
 <ul><li>At the centre of the screen, both paths are equal, so the path difference is zero and there is a <b>bright</b> central fringe (m = 0).</li>
 <li>Moving away from the centre, the path difference grows. Bright fringes appear where it is m&lambda;, and dark fringes where it is (m + &frac12;)&lambda;.</li></ul>
 ${fx("\\text{bright: } y_m=\\dfrac{m\\lambda D}{d}||\\text{dark: } y_m=\\dfrac{\\left(m+\\frac12\\right)\\lambda D}{d}||\\Delta y=\\dfrac{\\lambda D}{d}", "bright: y<sub>m</sub> = m&lambda;D/d &nbsp;&nbsp; dark: y<sub>m</sub> = (m + &frac12;)&lambda;D/d &nbsp;&nbsp; &Delta;y = &lambda;D/d")}
+<div class="sim" data-sim="doubleslit"></div>
 <h4>Order number m: match the fringe to m before you calculate</h4>
 <p>The <b>order number</b> m is not always the same as the number you get by counting fringes from the centre. For a double slit, the count and m agree for bright fringes but <b>not for dark fringes</b>.</p>
 <table class="cmp"><tr><th>Fringe named in the question</th><th>Order number m</th><th>Distance from centre</th></tr>
@@ -5042,6 +5050,7 @@ ${fx("d\\sin\\theta=m\\lambda||d=\\dfrac1N", "d sin &theta; = m&lambda; &nbsp;&n
 <li>Since sin &theta; cannot exceed 1, the highest order you can see is the largest whole number m &le; d/&lambda;.</li>
 <li>More lines per mm (smaller d) spreads the maxima further apart, but gives fewer orders.</li>
 <li>Different wavelengths come out at different angles, so a grating splits white light into a spectrum. A CD shows this effect.</li></ul>
+<div class="sim" data-sim="grating"></div>
 ${ex("diffraction grating", `<div class="exq"><div class="exh">Question</div><p>Light of wavelength 600 nm falls normally on a diffraction grating with 500 lines per mm.</p><ol class="parts"><li><span class="pl">(a)</span> Calculate the grating spacing.</li><li><span class="pl">(b)</span> Calculate the angle of the first-order maximum.</li><li><span class="pl">(c)</span> Find the highest order that can be seen.</li></ol></div><div class="exh">Solution</div><div class="pl2">(a)</div><div class="calc"><div>d = 1/N</div><div>d = 1/(500 &times; 10<sup>3</sup>)</div><div><b>d = 2.0 &times; 10<sup>&minus;6</sup> m</b></div></div><div class="pl2">(b)</div><div class="calc"><div>sin &theta;<sub>1</sub> = &lambda;/d</div><div>sin &theta;<sub>1</sub> = (600 &times; 10<sup>&minus;9</sup>) / (2.0 &times; 10<sup>&minus;6</sup>)</div><div>sin &theta;<sub>1</sub> = 0.30</div><div><b>&theta;<sub>1</sub> = 17.5&deg;</b></div></div><div class="pl2">(c)</div><p>sin &theta; cannot be more than 1, so m&lambda; &le; d:</p><div class="calc"><div>m &le; d/&lambda;</div><div>m &le; (2.0 &times; 10<sup>&minus;6</sup>) / (600 &times; 10<sup>&minus;9</sup>) = 3.3</div><div><b>highest order m = 3</b></div></div>`)}
 <h4>Order number m for a grating, and counting the fringes</h4>
 <table class="cmp"><tr><th>Bright maximum</th><th>m</th></tr>
@@ -6439,6 +6448,183 @@ SIMS.potentiometer = el => {
       window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); };
   };
   simWire(el, S, draw);
+};
+/* 7.1 / 7.3 Ray diagrams for mirrors and lenses (real-is-positive: 1/u + 1/v = 1/f, M = -v/u) */
+SIMS.rays = el => {
+  const MODES = { cm:"Concave mirror", vm:"Convex mirror", cl:"Convex lens", dl:"Concave lens" };
+  const S = { mode: el.dataset.mode || "cm", u: 30, f: 10 };
+  el.innerHTML = `<div class="simh">Try it: move the object and watch the image</div>
+    <div class="simmodes">${Object.keys(MODES).map(k => `<button type="button" class="simtog" data-mode="${k}">${MODES[k]}</button>`).join("")}</div>
+    <svg class="simsvg" viewBox="0 0 360 230" aria-label="Ray diagram"></svg>
+    <div class="simread"></div>
+    <div class="simctls">
+      ${simSlider("u","Object distance u",2,50,0.5,S.u,"cm")}
+      ${simSlider("f","Focal length |f|",5,20,0.5,S.f,"cm")}
+    </div>
+    <div class="simtip">Drag the object arrow, or use the slider. Watch what happens as the object passes F (and 2F). Solid lines are real rays. Dashed lines are only where the rays <b>appear</b> to come from.</div>`;
+  const svg = el.querySelector("svg"), rd = el.querySelector(".simread"), ur = el.querySelector('input[data-k="u"]');
+  const W = 360, Y0 = 115, h = 34, sc = 3.2;
+  const draw = () => {
+    el.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === S.mode));
+    simSetVal(el, "u", simFmt(S.u,1)); simSetVal(el, "f", simFmt(S.f,1));
+    const mirror = S.mode === "cm" || S.mode === "vm";
+    const f = (S.mode === "cm" || S.mode === "cl") ? S.f : -S.f;          // signed focal length
+    const X0 = mirror ? 300 : 190;                                     // mirror / lens position
+    const atInf = Math.abs(S.u - f) < 0.01;
+    const v = atInf ? Infinity : 1 / (1/f - 1/S.u), M = atInf ? Infinity : -v / S.u;
+    const real = v > 0;
+    const xo = X0 - S.u * sc, yo = Y0 - h;                                // object top
+    // image position: lens real images are on the right (+), mirror real images in front (left)
+    const xi = mirror ? X0 - v * sc : X0 + v * sc, yi = Y0 - M * h;
+    const dir = mirror ? -1 : 1;                                          // direction rays travel after the element
+    const RED = "#c0392b", BLU = "#2a6aa3", INK = "#1b2232";
+    // line from point P through Q extended to the edge x = edge
+    const ext = (px, py, qx, qy, edge) => { const t = (edge - px) / (qx - px || 1e-9); return [edge, py + t * (qy - py)]; };
+    const edgeOut = dir > 0 ? W - 4 : 4;
+    let rays = "";
+    // ray 1: parallel to the axis, then through (or as if from) F
+    const fx = mirror ? X0 - f * sc : X0 + f * sc;
+    const hit1 = [X0, yo];
+    let out1 = ext(fx, Y0, hit1[0], hit1[1], edgeOut);
+    if((out1[0] - hit1[0]) * dir < 0) out1 = ext(hit1[0], hit1[1], fx, Y0, edgeOut);
+    rays += simLine(xo, yo, hit1[0], hit1[1], RED) + simLine(hit1[0], hit1[1], out1[0], out1[1], RED);
+    // ray 2: lens - straight through the optical centre; mirror - to the pole, reflected symmetrically
+    let out2;
+    if(mirror){ out2 = ext(X0, Y0, xo, Y0 + h, edgeOut); rays += simLine(xo, yo, X0, Y0, BLU) + simLine(X0, Y0, out2[0], out2[1], BLU); }
+    else { out2 = ext(xo, yo, X0, Y0, edgeOut); rays += simLine(xo, yo, out2[0], out2[1], BLU); }
+    // virtual image: dashed extensions back from the element to the image
+    if(!atInf && !real){ rays += simLine(hit1[0], hit1[1], xi, yi, RED, true) + simLine(X0, Y0, xi, yi, BLU, true); }
+    const elem = mirror
+      ? `<path d="M${X0 + (f > 0 ? -9 : 9)} ${Y0-75} Q${X0 + (f > 0 ? 9 : -9)} ${Y0} ${X0 + (f > 0 ? -9 : 9)} ${Y0+75}" fill="none" stroke="${INK}" stroke-width="3"/>
+         ${[...Array(8)].map((_,i) => { const yy = Y0 - 66 + i*18.8, t = (yy - Y0) / 75, xs = X0 + (f > 0 ? 1 : -1) * (9 - 18 * t * t / 2 - 9 * (1 - t*t)) + 2; return `<line x1="${xs}" y1="${yy}" x2="${xs + 7}" y2="${yy - 6}" stroke="${INK}" stroke-width="1" opacity=".45"/>`; }).join("")}`
+      : `<line x1="${X0}" y1="${Y0-78}" x2="${X0}" y2="${Y0+78}" stroke="${INK}" stroke-width="2.5"/>
+         <path d="${f > 0 ? `M${X0-6} ${Y0-70} L${X0} ${Y0-80} L${X0+6} ${Y0-70} M${X0-6} ${Y0+70} L${X0} ${Y0+80} L${X0+6} ${Y0+70}` : `M${X0-6} ${Y0-80} L${X0} ${Y0-70} L${X0+6} ${Y0-80} M${X0-6} ${Y0+80} L${X0} ${Y0+70} L${X0+6} ${Y0+80}`}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+    const mark = (x, t) => (x > 2 && x < W - 2) ? `<line x1="${x}" y1="${Y0-4}" x2="${x}" y2="${Y0+4}" stroke="${INK}" stroke-width="1.5"/><text x="${x}" y="${Y0+17}" text-anchor="middle" font-size="11" fill="${INK}">${t}</text>` : "";
+    const fL = X0 - Math.abs(f) * sc, fR = X0 + Math.abs(f) * sc;
+    const marks = mirror ? mark(X0 - f * sc, "F") + mark(X0 - 2 * f * sc, "C")
+                         : mark(fL, "F") + mark(fR, "F") + mark(X0 - 2*Math.abs(f)*sc, "2F") + mark(X0 + 2*Math.abs(f)*sc, "2F");
+    const showImg = !atInf && xi > 0 && xi < W && Math.abs(yi - Y0) < 110;
+    svg.innerHTML = `<defs><clipPath id="rclip"><rect x="0" y="0" width="${W}" height="230"/></clipPath></defs>
+      <line x1="0" y1="${Y0}" x2="${W}" y2="${Y0}" stroke="#9aa3b2" stroke-width="1"/>
+      ${elem}${marks}
+      <g clip-path="url(#rclip)">${rays}</g>
+      <g class="simobj" style="cursor:grab"><line x1="${xo}" y1="${Y0}" x2="${xo}" y2="${yo}" stroke="${INK}" stroke-width="3"/><path d="M${xo-6} ${yo+9} L${xo} ${yo} L${xo+6} ${yo+9} Z" fill="${INK}"/><rect x="${xo-14}" y="${yo-6}" width="28" height="${h+12}" fill="transparent"/></g>
+      <text x="${xo}" y="${yo-7}" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">object</text>
+      ${showImg ? `<g opacity="${real ? 1 : .75}"><line x1="${xi}" y1="${Y0}" x2="${xi}" y2="${yi}" stroke="#6b4fa0" stroke-width="3" ${real ? "" : 'stroke-dasharray="5 4"'}/><path d="M${xi-6} ${yi + (yi < Y0 ? 9 : -9)} L${xi} ${yi} L${xi+6} ${yi + (yi < Y0 ? 9 : -9)} Z" fill="#6b4fa0"/>
+        <text x="${xi}" y="${yi < Y0 ? yi - 7 : yi + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="#6b4fa0" paint-order="stroke" stroke="#fbfcfe" stroke-width="3">image</text></g>` : ""}`;
+    const nat = atInf ? "" : [real ? "real" : "virtual", M < 0 ? "inverted" : "upright", Math.abs(M) > 1.005 ? "magnified" : (Math.abs(M) < 0.995 ? "diminished" : "same size")].join(", ");
+    const fTxt = (f > 0 ? "+" : "&minus;") + simFmt(Math.abs(f),1), uTxt = "+" + simFmt(S.u,1);
+    rd.innerHTML = atInf
+      ? `<div class="simstat">The object is at F: the rays leave parallel, so the image is at infinity (no image forms).</div>`
+      : `<div class="simstat ok" style="color:#6b4fa0">Image: ${nat}${showImg ? "" : " (it is off the edge of the diagram)"}</div>
+         <div class="simeq">${simFr("1","v")} = ${simFr("1","f")} &minus; ${simFr("1","u")} = ${simFr("1", fTxt)} &minus; ${simFr("1", uTxt)} &nbsp;&#8658;&nbsp; v = <b>${v > 0 ? "+" : "&minus;"}${simFmt(Math.abs(v),1)} cm</b></div>
+         <div class="simeq">M = &minus;${simFr("v","u")} = &minus;${simFr((v > 0 ? "" : "&minus;") + simFmt(Math.abs(v),1), simFmt(S.u,1))} = <b>${M > 0 ? "+" : "&minus;"}${simFmt(Math.abs(M),2)}</b></div>
+         <div class="simnote">${mirror ? (f > 0 ? "Concave mirror: f is positive." : "Convex mirror: f is negative.") : (f > 0 ? "Convex lens: f is positive." : "Concave lens: f is negative.")} ${real ? "v is positive, so the image is real" + (mirror ? " (in front of the mirror)." : " (on the other side of the lens).") : "v is negative, so the image is virtual" + (mirror ? " (behind the mirror)." : " (on the same side as the object).")}</div>`;
+    const obj = svg.querySelector(".simobj");
+    obj.onpointerdown = ev => { ev.preventDefault();
+      const move = e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse());
+        S.u = Math.max(2, Math.min(50, Math.round((X0 - q.x) / sc * 2) / 2)); ur.value = S.u; draw(); };
+      const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+      window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); };
+  };
+  el.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { S.mode = b.dataset.mode; draw(); });
+  simWire(el, S, draw);
+};
+function simLine(x1, y1, x2, y2, c, dash){
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, a = Math.atan2(y2 - y1, x2 - x1);
+  const arrow = dash ? "" : `<path d="M${mx + 5*Math.cos(a)} ${my + 5*Math.sin(a)} L${mx - 5*Math.cos(a) - 4*Math.sin(a)} ${my - 5*Math.sin(a) + 4*Math.cos(a)} L${mx - 5*Math.cos(a) + 4*Math.sin(a)} ${my - 5*Math.sin(a) - 4*Math.cos(a)} Z" fill="${c}"/>`;
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.6" ${dash ? 'stroke-dasharray="5 4" opacity=".8"' : ""}/>${arrow}`;
+}
+
+/* colour of visible light, for the interference sims */
+function simLam(nm){
+  let r = 0, g = 0, b = 0;
+  if(nm < 440){ r = (440 - nm) / 60; b = 1; } else if(nm < 490){ g = (nm - 440) / 50; b = 1; } else if(nm < 510){ g = 1; b = (510 - nm) / 20; }
+  else if(nm < 580){ r = (nm - 510) / 70; g = 1; } else if(nm < 645){ r = 1; g = (645 - nm) / 65; } else r = 1;
+  return [r, g, b].map(x => Math.round(255 * Math.pow(Math.max(0, Math.min(1, x)), 0.8)));
+}
+
+/* 7.6 Young's double slit */
+SIMS.doubleslit = el => {
+  const S = { lam: 600, d: 0.30, D: 1.5 };
+  el.innerHTML = `<div class="simh">Try it: change &lambda;, d and D</div>
+    <svg class="simsvg" viewBox="0 0 360 120" aria-label="Double slit set-up"></svg>
+    <div class="simstrip"><canvas width="600" height="60"></canvas><div class="simscale"></div></div>
+    <div class="simread"></div>
+    <div class="simctls">
+      ${simSlider("lam","Wavelength &lambda;",400,700,10,S.lam,"nm")}
+      ${simSlider("d","Slit separation d",0.10,1.00,0.02,S.d,"mm")}
+      ${simSlider("D","Slits to screen D",0.5,3.0,0.1,S.D,"m")}
+    </div>
+    <div class="simtip">The strip is the pattern on the screen, drawn to the same scale every time (&plusmn;12 mm from the centre). Make d smaller or D bigger and the fringes spread out. Red light gives wider fringes than blue.</div>`;
+  const svg = el.querySelector("svg"), cv = el.querySelector("canvas"), ctx = cv.getContext("2d"), rd = el.querySelector(".simread"), scl = el.querySelector(".simscale");
+  const half = 12; // mm shown each side
+  simWire(el, S, () => {
+    simSetVal(el, "lam", S.lam); simSetVal(el, "d", simFmt(S.d,2)); simSetVal(el, "D", simFmt(S.D,1));
+    const dy = S.lam * 1e-9 * S.D / (S.d * 1e-3) * 1000; // mm
+    const [r, g, b] = simLam(S.lam), col = `rgb(${r},${g},${b})`;
+    const sx = 70 + (S.D - 0.5) / 2.5 * 230, gap = 6 + S.d * 22;
+    svg.innerHTML = `<rect x="0" y="0" width="360" height="120" fill="#11151f" rx="8"/>
+      <circle cx="18" cy="60" r="6" fill="${col}"/>
+      ${[...Array(6)].map((_, i) => `<path d="M${30 + i*6} ${60 - 10 - i*2} q4 ${10 + i*2} 0 ${20 + i*4}" fill="none" stroke="${col}" opacity=".5"/>`).join("")}
+      <line x1="66" y1="8" x2="66" y2="${60 - gap/2 - 2}" stroke="#cfd6e4" stroke-width="4"/><line x1="66" y1="${60 - gap/2 + 2}" x2="66" y2="${60 + gap/2 - 2}" stroke="#cfd6e4" stroke-width="4"/><line x1="66" y1="${60 + gap/2 + 2}" x2="66" y2="112" stroke="#cfd6e4" stroke-width="4"/>
+      ${[-1,1].map(sg => [...Array(5)].map((_, i) => `<line x1="66" y1="${60 + sg*gap/2}" x2="${sx}" y2="${60 + (i-2)*22}" stroke="${col}" opacity=".18"/>`).join("")).join("")}
+      <line x1="${sx}" y1="8" x2="${sx}" y2="112" stroke="#cfd6e4" stroke-width="3"/>
+      <text x="${(66+sx)/2}" y="114" text-anchor="middle" font-size="11" fill="#cfd6e4">D = ${simFmt(S.D,1)} m</text>
+      <text x="74" y="16" font-size="11" fill="#cfd6e4">d = ${simFmt(S.d,2)} mm</text>`;
+    const img = ctx.createImageData(cv.width, cv.height);
+    for(let x = 0; x < cv.width; x++){
+      const y = (x / (cv.width - 1) * 2 - 1) * half;     // mm
+      let I = 0; for(let k = -2; k <= 2; k++){ const yy = y + k * (2*half/cv.width) / 5; I += Math.pow(Math.cos(Math.PI * yy / dy), 2); } I /= 5;
+      I *= Math.exp(-Math.pow(y / (half * 1.6), 2) * 0.6);
+      for(let yy = 0; yy < cv.height; yy++){ const o = (yy * cv.width + x) * 4; img.data[o] = r * I; img.data[o+1] = g * I; img.data[o+2] = b * I; img.data[o+3] = 255; }
+    }
+    ctx.putImageData(img, 0, 0);
+    const px = mm => (mm + half) / (2 * half) * 100;
+    scl.innerHTML = `<span style="left:${px(0)}%">0</span>${[-10,-5,5,10].map(m => `<span style="left:${px(m)}%">${m === 10 ? "10 mm" : m}</span>`).join("")}
+      ${dy < half ? `<i class="simdy" style="left:${px(0)}%;width:${dy / (2*half) * 100}%"></i>` : ""}`;
+    rd.innerHTML = `<div class="simeq">&Delta;y = ${simFr("&lambda;D","d")} = ${simFr(`(${S.lam} &times; 10<sup>&minus;9</sup>)(${simFmt(S.D,1)})`, `${simFmt(S.d,2)} &times; 10<sup>&minus;3</sup>`)} = <b>${simFmt(dy, 2)} mm</b></div>
+      <div class="simnote">${dy < 0.6 ? "The fringes are now so close together that they are hard to see. That is why d must be small (a fraction of a millimetre) and D large." : dy >= half ? "The fringe spacing is now bigger than the strip shown." : "The purple bracket under the strip marks one fringe spacing &Delta;y, from the central bright fringe to the next bright fringe."}</div>`;
+  });
+};
+
+/* 7.9 Diffraction grating */
+SIMS.grating = el => {
+  const S = { lam: 600, N: 300 };
+  el.innerHTML = `<div class="simh">Try it: how many orders can you see?</div>
+    <svg class="simsvg" viewBox="0 0 360 200" aria-label="Diffraction grating orders"></svg>
+    <div class="simread"></div>
+    <div class="simctls">
+      ${simSlider("lam","Wavelength &lambda;",400,700,10,S.lam,"nm")}
+      ${simSlider("N","Lines per mm N",100,1200,10,S.N,"mm<sup>&minus;1</sup>")}
+    </div>
+    <div class="simtip">More lines per mm means a smaller d, so the orders spread out to bigger angles and fewer of them fit before 90&deg;. Longer wavelengths are bent further.</div>`;
+  const svg = el.querySelector("svg"), rd = el.querySelector(".simread");
+  simWire(el, S, () => {
+    simSetVal(el, "lam", S.lam); simSetVal(el, "N", S.N);
+    const d = 1e-3 / S.N, lam = S.lam * 1e-9, mmax = Math.floor(d / lam + 1e-9);
+    const [r, g, b] = simLam(S.lam), col = `rgb(${r},${g},${b})`;
+    const cx = 180, cy = 178, R = 150;
+    let beams = "", rows = "";
+    for(let m = -mmax; m <= mmax; m++){
+      const s = m * lam / d; if(Math.abs(s) > 1) continue;
+      const th = Math.asin(s), x = cx + R * Math.sin(th), y = cy - R * Math.cos(th);
+      beams += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${col}" stroke-width="${m === 0 ? 4 : 3}" opacity="${m === 0 ? 1 : .9}"/><circle cx="${x}" cy="${y}" r="5" fill="${col}"/>
+        <text x="${cx + (R + 14) * Math.sin(th)}" y="${cy - (R + 14) * Math.cos(th) + 4}" text-anchor="middle" font-size="11" fill="#cfd6e4">${m}</text>`;
+      if(m >= 0) rows += `<tr><td>${m}</td><td>${simFmt(Math.asin(s) * 180 / Math.PI, 1)}&deg;</td></tr>`;
+    }
+    svg.innerHTML = `<rect x="0" y="0" width="360" height="200" fill="#11151f" rx="8"/>
+      <path d="M${cx - R} ${cy} A${R} ${R} 0 0 1 ${cx + R} ${cy}" fill="none" stroke="#3a4256" stroke-dasharray="3 4"/>
+      <line x1="${cx - 40}" y1="${cy}" x2="${cx + 40}" y2="${cy}" stroke="#cfd6e4" stroke-width="3"/>
+      <line x1="${cx}" y1="${cy + 4}" x2="${cx}" y2="200" stroke="${col}" stroke-width="4"/>
+      ${beams}
+      <text x="${cx - R}" y="${cy + 16}" text-anchor="middle" font-size="10" fill="#9aa3b2">90&deg;</text><text x="${cx + R}" y="${cy + 16}" text-anchor="middle" font-size="10" fill="#9aa3b2">90&deg;</text>
+      <text x="8" y="16" font-size="11" fill="#cfd6e4">grating: ${S.N} lines per mm</text>`;
+    const dum = simFmt(d * 1e6, 3);
+    rd.innerHTML = `<div class="simeq">d = ${simFr("1","N")} = ${simFr("1", S.N + " &times; 10<sup>3</sup>")} = <b>${dum} &times; 10<sup>&minus;6</sup> m</b></div>
+      <div class="simeq">m &le; ${simFr("d","&lambda;")} = ${simFr(dum + " &times; 10<sup>&minus;6</sup>", S.lam + " &times; 10<sup>&minus;9</sup>")} = ${simFmt(d / lam, 2)} &nbsp;&#8658;&nbsp; highest order <b>m = ${mmax}</b> (${2 * mmax + 1} bright spots in total)</div>
+      <table class="cmp simtab"><tr><th>Order m</th><th>&theta; from d sin &theta; = m&lambda;</th></tr>${rows}</table>`;
+  });
 };
 function renderTex(){
   if(!window.katex) return;
