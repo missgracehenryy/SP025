@@ -322,6 +322,7 @@ body.focus .catfaces,body.focus .peeker,body.focus .paws,body.focus .bgcats{disp
 .fr{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.25}
 .fr>.fn,.fr>.fd{padding:0 .2em;white-space:nowrap}.fr>.fd{border-top:1.4px solid currentColor}
 .fr .fr{font-size:.92em}
+.fb .fr,.mis .fr,.tvexp .fr,.opt .fr,.note p .fr,.note li .fr{margin:.1em .15em}
 .calc>div{margin:.25em 0}
 .due.diag{border-left-color:#6b4fa0}.due.diag .dueh{color:#6b4fa0}
 .remwrap{position:fixed;inset:0;z-index:95;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -6191,8 +6192,10 @@ function frTok(html){
     else if(t === "/") k = "sl";
     else if(t === "=" || /^(&le;|&ge;|&asymp;|&ne;|&lt;|&gt;|[\u2264\u2265\u2248\u2260])$/.test(t)) k = "eq";
     else if(t === "+" || t === "&minus;" || t === "−") k = "pm";
+    else if(/^[,;:?!]$/.test(t)) k = "pun";
     out.push({t, k});
   }
+  out.forEach((o, i) => { if(o.t === "." && (!out[i+1] || out[i+1].k === "sp" || out[i+1].k === "tag")) o.k = "pun"; });
   return out;
 }
 function frMatch(T, i){ // index of the bracket matching T[i]
@@ -6213,7 +6216,28 @@ function frPlain(T){ // tokens with bracket groups converted inside
   return s;
 }
 function frDepth0(T, pred){ let d = 0; const r = []; T.forEach((t, i) => { if(t.k === "open") d++; else if(t.k === "close") d--; else if(d === 0 && pred(t, i)) r.push(i); }); return r; }
+let FR_PROSE = false;
+const frWord = C => { const s = C.map(t => t.t).join(""); return C.every(t => t.k === "ch") && /^[A-Za-z]{3,}$/.test(s); };
+function frChunkLeft(T, k){ let m = k; while(m >= 0 && T[m].k !== "sp"){ if(T[m].k === "close"){ const j = frMatch(T, m); if(j < 0) break; m = j; } m--; } return m + 1; }
+function frChunkRight(T, k){ let m = k; while(m < T.length && T[m].k !== "sp"){ if(T[m].k === "open"){ const j = frMatch(T, m); if(j < 0) break; m = j; } m++; } return m; }
+function frSegProse(T){
+  const sp = frDepth0(T, (t, i) => t.k === "sl" && T[i-1] && T[i-1].k === "sp" && T[i+1] && T[i+1].k === "sp");
+  if(!sp.length) return frTight(T);
+  const i = sp[0];
+  let a = i - 1; while(a >= 0 && T[a].k === "sp") a--; let start = a + 1; let k = a;
+  while(k >= 0){ const c = frChunkLeft(T, k), C = T.slice(c, k+1);
+    if(frWord(C) || C.some(t => t.k === "eq" || t.k === "tag") || C[C.length-1].k === "pun") break;
+    start = c; k = c - 1; while(k >= 0 && T[k].k === "sp") k--; }
+  let b = i + 1; while(b < T.length && T[b].k === "sp") b++; let end = b; k = b;
+  while(k < T.length){ const c = frChunkRight(T, k), C = T.slice(k, c);
+    if(frWord(C) || C.some(t => t.k === "eq" || t.k === "tag")) break;
+    let e = c; while(e > k && T[e-1].k === "pun") e--; end = e; if(e < c) break;
+    k = c; while(k < T.length && T[k].k === "sp") k++; }
+  if(start >= i || end <= b) return frTight(T.slice(0, i+1)) + frSegProse(T.slice(i+1));
+  return frTight(T.slice(0, start)) + frBox(T.slice(start, i), T.slice(b, end)) + frSegProse(T.slice(end));
+}
 function frSeg(T){
+  if(FR_PROSE) return frSegProse(T);
   // a slash with spaces on both sides divides everything on its left by everything on its right
   const sp = frDepth0(T, (t, i) => t.k === "sl" && T[i-1] && T[i-1].k === "sp" && T[i+1] && T[i+1].k === "sp");
   if(sp.length){
@@ -6236,7 +6260,10 @@ function frTight(T){
     if(/^(ln|log)$/.test(word) && (w < 0 || T[w].k === "sp" || T[w].k === "eq" || T[w].k === "tag")) a = w + 1; }
   let e = j + 1; if(T[e] && T[e].k === "pm" && T[e].t !== "+") e++;
   while(e < T.length){ const t = T[e]; if(t.k === "ch" || t.k === "att") e++; else if(t.k === "open"){ const m = frMatch(T, e); if(m < 0) break; e = m + 1; } else break; }
-  if(a === j || e === j + 1 || (e === j + 2 && T[j+1].k === "pm")) return frPlain(T.slice(0, j+1)) + frTight(T.slice(j+1));
+  // a trig or log denominator takes its argument: m&lambda;/sin &theta;
+  { const w = T.slice(j+1, e).map(t => t.t).join(""); if(/^(sin|cos|tan|ln|log)$/.test(w) && T[e] && T[e].k === "sp" && T[e+1]){ let c = frChunkRight(T, e+1); while(c > e+1 && T[c-1].k === "pun") c--; if(c > e+1) e = c; } }
+  const skipWords = FR_PROSE && (frWord(T.slice(a, j)) || frWord(T.slice(j+1, e)));
+  if(skipWords || a === j || e === j + 1 || (e === j + 2 && T[j+1].k === "pm")) return frPlain(T.slice(0, j+1)) + frTight(T.slice(j+1));
   return frPlain(T.slice(0, a)) + frBox(T.slice(a, j), T.slice(j+1, e)) + frTight(T.slice(e));
 }
 function frConv(T){
@@ -6249,6 +6276,16 @@ function stackFractions(root){
     el.setAttribute("data-fr", "1");
     if(el.innerHTML.indexOf("/") < 0) return;
     try{ el.innerHTML = frConv(frTok(el.innerHTML)); }catch(e){}
+  });
+}
+const FR_PROSE_SEL = ".fb, .tvexp, .tvmis, .mis li, .note p, .note li, .tvnotes p, .tvnotes li, .ex, .opt > span, .tvopts li, .qtext, .q, .exq p, .exq li, .part > .pp";
+function stackProse(root){
+  (root || document).querySelectorAll(FR_PROSE_SEL).forEach(el => {
+    if(el.hasAttribute("data-fr")) return; el.setAttribute("data-fr", "1");
+    if(el.closest(".formula, .katex, svg, .calc, .fr")) return;
+    if(el.querySelector("div, p, ul, ol, li, table, svg, details, section, input, button, .katex, .formula")) return;
+    if(el.innerHTML.replace(/<\/[a-z]+>/gi, "").indexOf("/") < 0) return;
+    FR_PROSE = true; try{ el.innerHTML = frConv(frTok(el.innerHTML)); }catch(e){} FR_PROSE = false;
   });
 }
 function renderTex(){
@@ -6270,7 +6307,7 @@ const animIO = ("IntersectionObserver" in window) ? new IntersectionObserver(es 
 function setupAnims(){ document.querySelectorAll("svg.anim:not([data-obs])").forEach(svg => { svg.setAttribute("data-obs","1"); if(animIO) animIO.observe(svg); else svg.classList.add("play"); }); }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".replay"); if(!b) return; const svg = b.parentNode.querySelector("svg.anim"); if(!svg) return; svg.classList.remove("play"); void svg.getBoundingClientRect(); requestAnimationFrame(() => svg.classList.add("play")); });
 function syncHomeBtn(){ const b = document.getElementById("homebtn"); if(b) b.style.display = document.getElementById("f-name") ? "none" : ""; }
-try{ new MutationObserver(() => { stackFractions(); renderTex(); syncHomeBtn(); setupAnims(); }).observe(document.getElementById("app"), {childList:true, subtree:true}); }catch(e){}
+try{ new MutationObserver(() => { stackFractions(); stackProse(); renderTex(); syncHomeBtn(); setupAnims(); }).observe(document.getElementById("app"), {childList:true, subtree:true}); }catch(e){}
 try{ document.getElementById("homebtn").onclick = () => { if(typeof flushQueue === "function") flushQueue(); renderHome(); window.scrollTo(0,0); }; }catch(e){}
 
 try{ const hc = document.getElementById("hcat"); let hi = 0; const HF = [["chiko1","Chiko: meow!"],["jeremy2","Jeremy: mrrp?"],["chiko3","Chiko: pet me!"],["jeremy1","Jeremy: study time!"]];
