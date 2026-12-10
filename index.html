@@ -362,6 +362,7 @@ body.focus .catfaces,body.focus .peeker,body.focus .paws,body.focus .bgcats{disp
 .dtabw{overflow-x:auto}.dtab{width:100%;font-size:13.5px}.dtab td:not(:first-child),.dtab th:not(:first-child){text-align:center;white-space:nowrap}
 .dtab td.ok{color:#1d7448;font-weight:700}.dtab td.mid{color:#b5651d;font-weight:700}.dtab td.bad{color:#ad2a20;font-weight:700}
 .introfold{padding-top:12px;padding-bottom:12px}.howit>summary{cursor:pointer;font-weight:600;color:var(--brand)}.howit[open]>summary{margin-bottom:10px}
+.pbnote{margin:10px 0 2px;padding:10px 12px;border-radius:10px;background:#fff6dc;border:1px solid #f0d48a;color:#5c4300;font-size:14px;line-height:1.45}.pbnote b{color:#8a5a00}
 .due.diag{border-left-color:#6b4fa0}.due.diag .dueh{color:#6b4fa0}
 .remwrap{position:fixed;inset:0;z-index:95;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .rembox{background:#fff;border-radius:14px;max-width:460px;width:100%;max-height:85vh;overflow:auto;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
@@ -3167,6 +3168,7 @@ function dashboardHTML(s){
   return `<section class="card dash">
     <div class="dhead"><h1>Hi ${esc(first || "there")}, how am I doing?</h1><div class="dpct"><b>${nDone}</b>/${nLessons} lessons done</div></div>
     <div class="dbar"><i style="width:${nLessons ? nDone / nLessons * 100 : 0}%"></i></div>
+    <div class="pbnote"><b>&#9733; This counts towards your PB marks.</b> Your lessons, diagnostics and reinforcement here will all be considered in your final PB marks, so make sure you complete them on time.</div>
     <h3 class="dsub">Do this next</h3>
     ${next ? next.html : `<div class="dclear">&#10003; You're all caught up. Nice work! ${weak.length ? "Retake a diagnostic to check your weak spots below are fixed." : "Read ahead in the next lesson, or retake a diagnostic to check you still remember."}</div>`}
     ${rest.length ? `<div class="dalso"><span class="muted small">Also to do:</span> ${rest.map(t => `<button class="chip" ${t.a}>${t.chip}</button>`).join("")}${todo.length > 7 ? `<span class="muted small"> and ${todo.length - 7} more</span>` : ""}</div>` : ""}
@@ -3192,6 +3194,7 @@ function renderHome(){
   <section class="card ${known ? "introfold" : ""}">
     ${known ? `<details class="howit"><summary>My details &amp; how this site works</summary>` : ""}
     <h1>Find out what you really understand</h1>
+    ${known ? "" : `<div class="pbnote"><b>&#9733; This counts towards your PB marks.</b> Your lessons, diagnostics and reinforcement here will all be considered in your final PB marks, so make sure you complete them on time.</div>`}
     <p class="muted"><b>Lessons</b> replace the lecture: concepts, definitions, figures and worked examples. <b>Finish each chapter's lessons before it starts in class</b> (the due date is shown on each lesson). <b>Diagnostics</b> are at your own pace: after the tutorials, take the <b>Diagnostic</b> to find out which calculations and skills need work, then get targeted notes and practice.</p>
     ${HAS_BACKEND ? "" : `<p class="muted small">Your progress is saved automatically on this device, so you can stop and continue later.</p>`}
     <p class="muted small">Have a calculator and paper ready. Type numerical answers to 3 significant figures in SI units. Say honestly when you are guessing.</p>
