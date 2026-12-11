@@ -6837,20 +6837,24 @@ SIMS.grating = el => {
 };
 /* 3.9 Potentiometer: animated worked examples (video-style player) + Your turn practice */
 const PW_MEM = { tab:0, rnd:{} };
-/* sound: a soft tick when each step appears (Web Audio) */
+/* sound effects (Web Audio): step tick, jockey slide, balance chime, right/wrong */
 const PWS = (() => {
   let ac = null, on = true;
   try{ on = localStorage.getItem("pw_snd") !== "0"; }catch(e){}
   const ctx = () => { try{ if(!ac){ const A = window.AudioContext || window.webkitAudioContext; if(A) ac = new A(); } if(ac && ac.state === "suspended") ac.resume(); }catch(e){} return ac; };
-  const tone = (f, d, vol) => { if(!on) return; const a = ctx(); if(!a) return;
-    try{ const o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.type = "triangle"; o.frequency.setValueAtTime(f, t);
+  const tone = (f, d, vol, t0 = 0, type = "triangle", f2) => { if(!on) return; const a = ctx(); if(!a) return;
+    try{ const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0; o.type = type; o.frequency.setValueAtTime(f, t); if(f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
       o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.05); }catch(e){} };
   return {
     get on(){ return on; },
     set(v){ on = v; try{ localStorage.setItem("pw_snd", v ? "1" : "0"); }catch(e){} if(v) ctx(); },
     unlock: ctx, hush(){},
-    tick(){ tone(1400, 0.05, 0.03); }
+    tick(){ tone(1400, 0.05, 0.03); },
+    slide(ms){ tone(300, ms / 1000, 0.025, 0, "sine", 560); },
+    ding(){ tone(880, 0.55, 0.07, 0, "sine"); tone(1320, 0.65, 0.045, 0.1, "sine"); },
+    good(){ tone(660, 0.16, 0.06); tone(880, 0.16, 0.06, 0.12); tone(1175, 0.4, 0.06, 0.24); },
+    bad(){ tone(320, 0.25, 0.05, 0, "triangle", 200); }
   };
 })();
 SIMS.potwe = el => {
@@ -7181,16 +7185,16 @@ SIMS.potwe = el => {
       else { c.setAttribute("stroke", INK); op("pwGt", 0); } };
     const target = s.j;
     if(s.slide && !instant && Math.abs(target - jNow) > 0.2){
-      setG(false); const from = jNow, t0 = performance.now(), dur = 900 + Math.abs(target - from) * 22; 
+      setG(false); const from = jNow, t0 = performance.now(), dur = 900 + Math.abs(target - from) * 22; PWS.slide(dur); 
       const stp = now => { const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2; setJ(from + (target - from) * e);
-        if(k < 1) tw = requestAnimationFrame(stp); else { tw = null; setG(true); if(s.L && s.L !== "?") q("pwBrT").textContent = /^l/.test(s.L) ? s.L : `l = ${s.L}`; } };
+        if(k < 1) tw = requestAnimationFrame(stp); else { tw = null; setG(true); if(s.g === "0") PWS.ding(); if(s.L && s.L !== "?") q("pwBrT").textContent = /^l/.test(s.L) ? s.L : `l = ${s.L}`; } };
       tw = requestAnimationFrame(stp);
     } else { setJ(target); setG(true); }
   }
   function go(k, instant){
     cur = Math.max(0, Math.min(steps.length - 1, k));
     applyState(states[cur], instant);
-    if(!instant) PWS.tick();
+    if(!instant && !states[cur].slide) PWS.tick();
     const cap = $(".pw-cap"); cap.classList.remove("in"); void cap.offsetWidth; cap.innerHTML = steps[cur].cap; cap.classList.add("in");
     let h = "";
     steps.forEach((s, i) => { if(i > cur) return; s.w.forEach(line => { h += `<div class="pw-line${i === cur ? " new" : ""}">${line}</div>`; }); });
@@ -7205,7 +7209,7 @@ SIMS.potwe = el => {
   function sched(){ clearTimeout(timer); const d = dur(); const bar = el.querySelector(`.pw-seg[data-k="${cur}"] i`);
     if(bar){ bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = `pwfill ${d}ms linear forwards`; }
     timer = setTimeout(adv, d); }
-  function sndBtn(){ const b = $(".pw-snd"); if(b){ b.innerHTML = PWS.on ? "&#128266;" : "&#128263;"; b.title = PWS.on ? "Tick sound on (tap to mute)" : "Tick sound off (tap to turn on)"; b.classList.toggle("off", !PWS.on); } }
+  function sndBtn(){ const b = $(".pw-snd"); if(b){ b.innerHTML = PWS.on ? "&#128266;" : "&#128263;"; b.title = PWS.on ? "Sound effects on (tap to mute)" : "Sound effects off (tap to turn on)"; b.classList.toggle("off", !PWS.on); } }
   function stop(ended){ playing = false; clearTimeout(timer); PWS.hush(); const b = $(".pw-play"); if(b){ b.innerHTML = ended ? "&#10226;" : "&#9654;"; b.title = ended ? "Replay" : "Play"; b.dataset.end = ended ? "1" : ""; }
     const bar = el.querySelector(".pw-seg.cur i"); if(bar && !ended) bar.style.animation = "none"; }
   function play(){ const b = $(".pw-play"); if(b.dataset.end === "1" || cur === steps.length - 1){ cur = 0; jNow = states[0].j; go(0, true); }
@@ -7242,8 +7246,8 @@ SIMS.potwe = el => {
         const ok = Math.abs(v - t) <= Math.max(0.02 * Math.abs(t), 0.006);
         inp.classList.add(ok ? "right" : "wrong"); m.textContent = ok ? "✓" : "✗"; m.className = "pw-mark " + (ok ? "ok" : "no"); if(ok) right++; });
       if(!filled){ fb.className = "pw-fb"; fb.innerHTML = "Type your answer first."; return; }
-      PWS.unlock(); if(right === tp.asks.length){ fb.className = "pw-fb good"; fb.innerHTML = `<b>Correct!</b> ${s.ansTxt}. Try another with <b>New numbers</b>.`; }
-      else { fb.className = "pw-fb bad"; fb.innerHTML = `<b>Not yet.</b> ${tp.hint} Give at least 3 significant figures.`; }
+      PWS.unlock(); if(right === tp.asks.length){ PWS.good(); fb.className = "pw-fb good"; fb.innerHTML = `<b>Correct!</b> ${s.ansTxt}. Try another with <b>New numbers</b>.`; }
+      else { PWS.bad(); fb.className = "pw-fb bad"; fb.innerHTML = `<b>Not yet.</b> ${tp.hint} Give at least 3 significant figures.`; }
     };
     box.querySelector('[data-t="hint"]').onclick = () => { fb.className = "pw-fb"; fb.innerHTML = `<b>Hint:</b> ${tp.hint}`; };
     box.querySelector('[data-t="show"]').onclick = () => {
