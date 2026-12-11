@@ -402,6 +402,9 @@ body.focus .catfaces,body.focus .peeker,body.focus .paws,body.focus .bgcats{disp
 .pw-tab.done::after{background:#1d7448;color:#fff}.pw-tab.half::after{background:#f0c36a;color:#5a3d00}.pw-tab.done{border-color:#1d7448}
 .pw-done{font-size:13.5px;margin:2px 0 8px;padding:7px 10px;border-radius:8px;background:#eef6f1;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
 .pw-done .ok{color:#1d7448;font-weight:700}
+.pw-banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:8px 0 12px;padding:10px 12px;border-radius:10px;background:#f3f0fa;border:1.5px solid #6b4fa0;font-size:14px;line-height:1.45}
+.pw-banner b{color:#4a3380}.pw-banner span{color:var(--muted);font-size:13px}.pw-banner.ok{background:var(--okbg);border-color:var(--ok)}.pw-banner.ok b{color:var(--ok)}
+.pw-nexttype{margin-top:6px;display:block}
 .pw-clue{font-size:13px;color:var(--muted);margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pw-pill{background:#6b4fa0;color:#fff;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:700}
 .pw .pw-q{margin:8px 0 10px}.pw .pw-q p{margin:4px 0 6px;line-height:1.55}
@@ -444,7 +447,7 @@ body.focus .catfaces,body.focus .peeker,body.focus .paws,body.focus .bgcats{disp
 .pw-sol{margin-top:8px;font-size:15px;line-height:1.9;overflow-x:auto}
 .pw-backex{padding:5px 10px!important;font-size:12.5px!important}
 @media(prefers-reduced-motion:reduce){.pw-flow{animation:none;stroke-dasharray:none}.pw-cap.in,.pw-line.new,.pw-ans{animation:none}}
-@media(max-width:560px){.pw-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}.pw-tab{flex:0 0 auto}}
+@media(max-width:560px){.pw-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pw-tab{font-size:12px;padding:7px 9px;border-radius:10px;line-height:1.25}}
 @media(max-width:480px){.pw-cap{font-size:14px}.pw-b{width:30px}.pw-play{width:38px}}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -6161,7 +6164,7 @@ function renderTheory(keep){
   app.innerHTML = `
   <div class="qhead"><span>${T.reviewing?"Reviewing ":""}${LW.n?`Lesson ${LW.n}, `:"Lesson, "}Chapter ${ch.id}</span><span>Part ${T.idx+1} of ${T.secs.length}</span></div>
   ${catBar(T.idx/T.secs.length)}
-  <section class="card note"><span class="tag">${sec.sub}</span><h2>${esc(sec.title)}</h2>${sec.html}${symTable(sec.sym, sec.review ? "All symbols in this lesson" : "Symbols and units")}</section>
+  <section class="card note"><span class="tag">${sec.sub}</span><h2>${esc(sec.title)}</h2>${/data-sim="potwe"/.test(sec.html||"") && !T.reviewing ? pwBanner() : ""}${sec.html}${symTable(sec.sym, sec.review ? "All symbols in this lesson" : "Symbols and units")}</section>
   <h2 class="sec">Check your understanding</h2>
   <section class="card">
     ${sec.qs.map((q,qi) => partHTML(q, qi, ans[qi], {locked: ans[qi]!=null, feedback: ans[qi]!=null, tag: q.bloom==="C1" ? "C1 Remember" : "C2 Understand"})).join("")}
@@ -6851,16 +6854,19 @@ function pwProg(){ let p = null; try{ p = lsGet(mkey("potwe"), null); }catch(e){
   return p && Array.isArray(p.w) && Array.isArray(p.y) ? p : { w:Array(PW_N).fill(false), y:Array(PW_N).fill(false) }; }
 function pwSave(p){ try{ lsSet(mkey("potwe"), p); }catch(e){} }
 function pwDoneCount(){ const p = pwProg(); let n = 0; for(let i = 0; i < PW_N; i++) if(p.w[i] && p.y[i]) n++; return n; }
+function pwBanner(){ const n = pwDoneCount(), all = n >= PW_N;
+  return `<div class="pw-banner${all ? " ok" : ""}" id="pwbanner"><div><b>${all ? "All 8 potentiometer worked examples done &#10003;" : `This part has 8 worked examples you must finish (${n} of 8 done)`}</b><br><span>${all ? "You can carry on with the lesson." : "Each one: watch it to the end, then get its Your turn question right. You can't finish the lesson until all 8 are done."}</span></div><button type="button" class="btn sm" onclick="pwJump()">${all ? "Review them" : "Go to worked examples &#8595;"}</button></div>`; }
+function pwJump(){ const el = document.querySelector(".sim.pw"); if(el) el.scrollIntoView({behavior:"smooth", block:"start"}); }
 function pwGateOk(sec){ return !(sec && /data-sim="potwe"/.test(sec.html || "")) || pwDoneCount() >= PW_N; }
 function theoryGateMsg(T, sec, ans){ if(T.reviewing) return ""; const q = ans.every(a => a != null), pw = pwGateOk(sec);
   if(q && pw) return ""; const bits = [];
   if(!q) bits.push("answer every question above");
-  if(!pw) bits.push(`finish all ${PW_N} potentiometer worked examples (<b>${pwDoneCount()} of ${PW_N}</b> done: watch each one to the end and get its Your turn question right)`);
+  if(!pw) bits.push(`finish all ${PW_N} potentiometer worked examples (<b>${pwDoneCount()} of ${PW_N}</b> done: watch each one to the end and get its Your turn question right) <button type="button" class="linkbtn" onclick="pwJump()">Go to them</button>`);
   return "To continue, " + bits.join(" and ") + ". Your progress is saved as you go."; }
 function pwGateUpdate(){ /* refresh the lesson's Next/Finish button without re-rendering the page */
   try{ const T = state.theory; if(!T || state.screen !== "theory") return; const sec = T.secs[T.idx], ans = T.ans[T.idx];
     const ok = T.reviewing || (ans.every(a => a != null) && pwGateOk(sec)); const nx = document.getElementById("nx"); if(nx) nx.disabled = !ok;
-    const m = document.getElementById("gatemsg"); if(m) m.innerHTML = theoryGateMsg(T, sec, ans); }catch(e){} }
+    const m = document.getElementById("gatemsg"); if(m) m.innerHTML = theoryGateMsg(T, sec, ans); const bn = document.getElementById("pwbanner"); if(bn) bn.outerHTML = pwBanner(); }catch(e){} }
 /* sound effects (Web Audio): step tick, jockey slide, balance chime, right/wrong */
 const PWS = (() => {
   let ac = null, on = true;
@@ -7285,7 +7291,9 @@ SIMS.potwe = el => {
         const ok = [t, tx].some(z => Math.abs(v - z) <= Math.max(0.02 * Math.abs(z), 0.006));
         inp.classList.add(ok ? "right" : "wrong"); m.textContent = ok ? "✓" : "✗"; m.className = "pw-mark " + (ok ? "ok" : "no"); if(ok) right++; });
       if(!filled){ fb.className = "pw-fb"; fb.innerHTML = "Type your answer first."; return; }
-      PWS.unlock(); if(right === tp.asks.length){ PWS.good(); pwMark("y", i); fb.className = "pw-fb good"; fb.innerHTML = `<b>Correct!</b> ${s.ansTxt}. Try another with <b>New numbers</b>.`; }
+      PWS.unlock(); if(right === tp.asks.length){ PWS.good(); pwMark("y", i); fb.className = "pw-fb good"; const pr = pwProg(), nxt = [...Array(PW_N).keys()].map(k => (i + 1 + k) % PW_N).find(k => !(pr.w[k] && pr.y[k]));
+        fb.innerHTML = `<b>Correct!</b> ${s.ansTxt}. ${!pr.w[i] ? "Now watch this type's worked example to the end to complete it." : nxt != null ? `<button type="button" class="btn sm pw-nexttype">Next type: ${TYPES[nxt].name} &#8594;</button>` : "<b>All 8 types done!</b> You can carry on with the lesson."}`;
+        const nb = fb.querySelector(".pw-nexttype"); if(nb) nb.onclick = () => { load(nxt); el.scrollIntoView({behavior:"smooth", block:"start"}); }; }
       else { PWS.bad(); fb.className = "pw-fb bad"; fb.innerHTML = `<b>Not yet.</b> ${tp.hint} Give at least 3 significant figures.`; }
     };
     box.querySelector('[data-t="hint"]').onclick = () => { fb.className = "pw-fb"; fb.innerHTML = `<b>Hint:</b> ${tp.hint}`; };
