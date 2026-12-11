@@ -385,6 +385,10 @@ body.focus .catfaces,body.focus .peeker,body.focus .paws,body.focus .bgcats{disp
 .remclose{margin-top:10px;width:100%}
 .btn.late{border-color:#ad2a20!important;color:#ad2a20}.btn.late small{color:#ad2a20}
 .btn.done small{color:#1d7448}
+.pw-key{display:inline-block;background:#fff3c4;border:1.5px solid #e0b53a;border-radius:6px;padding:0 7px;font-weight:700;color:#5a3d00}
+.pw-bud{margin:4px 0 6px;max-width:420px}.pw-budt{font-size:12.5px;font-weight:700;color:#173f63;line-height:1.4}.pw-budt span{font-weight:400;color:var(--muted)}
+.pw-budb{display:flex;min-height:30px;border-radius:6px;overflow:hidden;border:2px solid #173f63;font-size:12px;line-height:1.2}.pw-budb span{display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;overflow-wrap:anywhere;font-size:11.5px;min-width:0;padding:2px 3px;border-right:1px solid rgba(0,0,0,.25);color:#1b2232}.pw-budb span:last-child{border-right:0}
+.pw .pw-rule>span{width:100%}
 /* 3.9 potentiometer worked-example player */
 .pw .pw-rule{font-size:13.5px;line-height:1.6;background:#f3f0fa;border-radius:8px;padding:8px 10px;margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
 .pw .pw-rule b{color:#6b4fa0;width:100%}
@@ -6922,92 +6926,104 @@ SIMS.potwe = el => {
 
   /* ---------- the 8 question types ---------- */
   const given = a => `<div class="pw-given">${a.map(x => `<span>${x}</span>`).join("")}</div>`;
+  const Vr = "V<sub>r</sub>", VR = "V<sub>R</sub>", C_XY = "#9fdccf", C_r = "#f4b98c", C_R = "#f2d49b";
+  const SUP = n => `<span class="pw-key">${e1} = ${VXY} + ${Vr} + ${VR}</span>${n ? ` &nbsp;<span class="pw-note">(supplier = sum of all its shares)</span>` : ""}`;
+  const bud = (top, parts) => { const tot = parts.reduce((a, q) => a + q[1], 0) || 1;
+    return `<div class="pw-bud"><div class="pw-budt">${top} <span>(supplier)</span></div><div class="pw-budb">${parts.map(q => `<span style="flex:${Math.max(q[1] / tot, 0.14)};background:${q[2]}">${q[0]}</span>`).join("")}</div></div>`; };
   const TYPES = [
   { name:"1. No resistance in the driver", clue:"Driver cell + wire only: find the balance length",
     ex:{E1:2.5, Rw:4.0, E2:1.6},
     rnd:() => { const E1 = pick([2.0,2.5,3.0,4.0,4.5]); return {E1, Rw:pick([2.0,4.0,5.0,6.0]), E2:+(E1*rr(0.3,0.9,0.05)).toFixed(1)}; },
     asks:[{k:"l", lab:lXP, u:"cm"}],
-    hint:`With nothing else in the driver circuit, ${VXY} = ${e1}. At balance ${VXP} = ${e2}. Then use ratio of V = ratio of l.`,
+    hint:`Start with the supplier: ${e1} = ${VXY} + ${Vr} + ${VR}. Here ${Vr} = 0 and ${VR} = 0, so ${VXY} = ${e1}. At balance ${VXP} = ${e2}. Then ${F(VXP, VXY)} = ${F(lXP, lXY)}.`,
     solve:p => { const l = p.E2 / p.E1 * 100;
       return { cfg:{sec:"cell", E1:`${g1(p.E1)} V`, E2:`${g1(p.E2)} V`},
       q:`The driver cell ${e1} has emf ${g1(p.E1)} V and negligible internal resistance. The uniform wire XY is 100 cm long with resistance ${g1(p.Rw)} ${OM}. The cell under test has emf ${e2} = ${g1(p.E2)} V. Find the balance length ${lXP} when the galvanometer reads zero.`,
       giv:[`${e1} = ${g1(p.E1)} V (r negligible)`, `${e2} = ${g1(p.E2)} V`, `${lXY} = 100 cm`, `${RXY} = ${g1(p.Rw)} ${OM}`],
       ans:{l}, ansTxt:`${lXP} = ${sf(l)} cm`,
       steps:[
-        {cap:`Two circuits share the wire XY. The top loop (driver cell and wire) is the <b>primary circuit</b>. The bottom loop (cell under test, galvanometer and jockey P) is the <b>secondary circuit</b>.`, st:{pri:1, sec:1, j:18}, w:[`<i>Given:</i> ${e1} = ${g1(p.E1)} V, ${e2} = ${g1(p.E2)} V, ${lXY} = 100 cm`]},
-        {cap:`Primary circuit first. Current flows from the driver cell through the whole wire. There is no internal resistance and no extra resistor, so the <b>whole emf</b> is across the wire.`, st:{sec:0, fP:1, tag:`V_XY = ${g1(p.E1)} V`}, w:[`${VXY} = ${e1} = ${g1(p.E1)} V &nbsp;<span class="pw-note">(no r, no R)</span>`]},
-        {cap:`Now the secondary circuit. The jockey is moved along the wire until the galvanometer reads <b>zero</b>. That point is the balance point.`, st:{pri:0, sec:1, slide:1, j:l, g:"0", L:"?"}, w:[`At balance, I<sub>G</sub> = 0`]},
-        {cap:`No current flows through ${e2}, so no voltage is lost inside it. The voltage across XP is exactly ${e2}.`, st:{}, w:[`${VXP} = ${e2} = ${g1(p.E2)} V`]},
-        {cap:`On a uniform wire, voltage is proportional to length. So the <b>ratio of voltages equals the ratio of lengths</b>.`, st:{pri:1}, w:[`${F(VXP, VXY)} = ${F(lXP, lXY)}`]},
-        {cap:`Rearrange for ${lXP} and substitute the numbers.`, st:{L:`${sf(l)} cm`}, w:[`${lXP} = ${F(VXP, VXY)} &times; ${lXY}`, `${lXP} = ${F(g1(p.E2), g1(p.E1))} &times; 100 = <b>${sf(l)} cm</b>`]},
-        {cap:`Check: ${e2} is smaller than ${VXY}, so the balance point lies on the wire. Notice the wire's resistance was not needed here.`, st:{}, w:[], end:1}
+        {cap:`Two circuits share the wire XY. The top loop (driver cell and wire) is the <b>primary circuit</b>. The bottom loop (cell under test, galvanometer and jockey P) is the <b>secondary circuit</b>.`, st:{pri:1, sec:1, j:18}, w:[`<i>Given:</i> ${e1} = ${g1(p.E1)} V, ${e2} = ${g1(p.E2)} V, ${lXY} = 100 cm, ${RXY} = ${g1(p.Rw)} ${OM}`]},
+        {cap:`Primary circuit first. The driver cell is the <b>supplier</b>. Its emf is shared among everything in the loop: the wire, its internal resistance and any resistor. Added together, they can never be more than ${e1}.`, st:{sec:0, fP:1}, w:[SUP(1), bud(`${e1} = ${g1(p.E1)} V`, [[VXY, p.E1, C_XY]])]},
+        {cap:`Look at what is in this loop. There is no internal resistance and no extra resistor, so nothing else takes a share. The <b>whole emf</b> goes to the wire.`, st:{tag:`V_XY = ${g1(p.E1)} V`}, w:[`${Vr} = I${r1} = 0 &nbsp;<span class="pw-note">(r negligible)</span> &nbsp;&nbsp; ${VR} = 0 &nbsp;<span class="pw-note">(no resistor)</span>`, `${e1} = ${VXY} + 0 + 0`, `${VXY} = ${e1} = <b>${g1(p.E1)} V</b>`]},
+        {cap:`Now the secondary circuit. The jockey is moved along the wire until the galvanometer reads <b>zero</b>. That point is the balance point.`, st:{pri:0, sec:1, slide:1, j:l, g:"0", L:"?"}, w:[`At balance, I<sub>G</sub> = 0 &nbsp;<span class="pw-note">(no current in the secondary circuit)</span>`]},
+        {cap:`Cell 2 is the supplier of the secondary loop: ${e2} = ${VXP} + I${r2}. With no current, I${r2} = 0, so the voltage across XP is exactly ${e2}.`, st:{}, w:[`${e2} = ${VXP} + I${r2} = ${VXP} + 0`, `${VXP} = ${e2} = <b>${g1(p.E2)} V</b>`]},
+        {cap:`On a uniform wire, voltage is proportional to length (V = IR and R &prop; l). So the <b>ratio of voltages equals the ratio of lengths</b>.`, st:{pri:1}, w:[`${F(VXP, VXY)} = ${F(lXP, lXY)}`]},
+        {cap:`Substitute the numbers you know, then rearrange for ${lXP}.`, st:{L:`${sf(l)} cm`}, w:[`${F(g1(p.E2), g1(p.E1))} = ${F(lXP, "100")}`, `${lXP} = ${F(g1(p.E2), g1(p.E1))} &times; 100 = <b>${sf(l)} cm</b>`]},
+        {cap:`Check: ${e2} (${g1(p.E2)} V) is smaller than ${VXY} (${g1(p.E1)} V), so the balance point lies on the wire. Notice the wire's resistance was not needed here.`, st:{}, w:[], end:1}
       ]}; } },
 
-  { name:"2. Driver cell has internal resistance", clue:"r₁ in the driver: find I first, then V_XY",
+  { name:"2. Driver cell has internal resistance", clue:"r₁ in the driver: the emf is shared between r₁ and the wire",
     ex:{E1:4.0, r1:1.0, Rw:6.0, l:55.0},
     rnd:() => ({E1:pick([2.0,3.0,4.0,6.0]), r1:pick([0.5,1.0,1.5,2.0]), Rw:pick([4.0,5.0,6.0,8.0]), l:rr(30,90,0.5)}),
     asks:[{k:"E2", lab:e2, u:"V"}],
-    hint:`${VXY} is not ${e1} because of ${r1}. Find I = ${e1}/(${r1} + ${RXY}), then ${VXY} = I${RXY}, then ${e2} = (${lXP}/${lXY})${VXY}.`,
-    solve:p => { const I = p.E1 / (p.r1 + p.Rw), V = I * p.Rw, E2 = p.l / 100 * V;
+    hint:`Supplier: ${e1} = ${VXY} + ${Vr} = I${RXY} + I${r1} = I(${RXY} + ${r1}). Find I, then ${VXY} = I${RXY}, then ${e2} = ${F(lXP, lXY)} &times; ${VXY}.`,
+    solve:p => { const I = p.E1 / (p.r1 + p.Rw), V = I * p.Rw, Vr1 = I * p.r1, E2 = p.l / 100 * V;
       return { cfg:{sec:"cell", E1:`${g1(p.E1)} V`, r1:`${g1(p.r1)} ${OM}`, E2:"?"},
       q:`The driver cell has emf ${g1(p.E1)} V and internal resistance ${g1(p.r1)} ${OM}. The uniform wire XY is 100 cm long with resistance ${g1(p.Rw)} ${OM}. The galvanometer reads zero when ${lXP} = ${g1(p.l)} cm. Find the emf ${e2} of the cell under test.`,
       giv:[`${e1} = ${g1(p.E1)} V`, `${r1} = ${g1(p.r1)} ${OM}`, `${lXY} = 100 cm`, `${RXY} = ${g1(p.Rw)} ${OM}`, `${lXP} = ${g1(p.l)} cm`],
       ans:{E2}, ansTxt:`${e2} = ${sf(E2)} V`,
       steps:[
-        {cap:`Read the circuit. This time the driver cell has an internal resistance ${r1}. That changes the primary circuit.`, st:{pri:1, j:p.l, L:`${g1(p.l)} cm`}, w:[`<i>Given:</i> ${e1} = ${g1(p.E1)} V, ${r1} = ${g1(p.r1)} ${OM}, ${RXY} = ${g1(p.Rw)} ${OM}, ${lXP} = ${g1(p.l)} cm`]},
-        {cap:`Some of the emf is used up inside the cell (across ${r1}). So the voltage across the wire is <b>less than</b> ${e1}. We must find the current first.`, st:{fP:1}, w:[`${VXY} &ne; ${e1} &nbsp;<span class="pw-note">(because of ${r1})</span>`]},
-        {cap:`The primary circuit is a simple series loop: ${e1} = I(${r1} + ${RXY}).`, st:{tag:`I = ${sf(I)} A`}, w:[`I = ${F(e1, `${r1} + ${RXY}`)} = ${F(g1(p.E1), `${g1(p.r1)} + ${g1(p.Rw)}`)} = <b>${sf(I)} A</b>`]},
-        {cap:`Use Ohm's law on the <b>wire only</b> to get the voltage across XY.`, st:{tag:`V_XY = ${sf(V)} V`}, w:[`${VXY} = I${RXY} = (${sf(I)})(${g1(p.Rw)}) = <b>${sf(V)} V</b>`]},
-        {cap:`Secondary circuit: at balance the galvanometer reads zero, so no current flows through ${e2}. The voltage across XP equals ${e2}.`, st:{pri:0, sec:1, g:"0"}, w:[`${VXP} = ${e2}`]},
-        {cap:`Ratio of voltages equals ratio of lengths. Rearrange for ${e2}.`, st:{pri:1}, w:[`${F(e2, VXY)} = ${F(lXP, lXY)}`, `${e2} = ${F(g1(p.l), "100")} &times; ${sf(V)} = <b>${sf(E2)} V</b>`]},
-        {cap:`Check: ${e2} must be smaller than ${VXY} (${sf(V)} V), and it is. Using ${e1} instead of ${VXY} here is the most common mistake.`, st:{}, w:[], end:1}
+        {cap:`Read the circuit. This time the driver cell has an internal resistance ${r1}. That changes how the emf is shared in the primary circuit.`, st:{pri:1, j:p.l, L:`${g1(p.l)} cm`}, w:[`<i>Given:</i> ${e1} = ${g1(p.E1)} V, ${r1} = ${g1(p.r1)} ${OM}, ${RXY} = ${g1(p.Rw)} ${OM}, ${lXY} = 100 cm, ${lXP} = ${g1(p.l)} cm`]},
+        {cap:`The driver cell is the <b>supplier</b>. Write down how its emf is shared. All the shares added together can never be more than ${e1}.`, st:{fP:1}, w:[SUP(1), bud(`${e1} = ${g1(p.E1)} V`, [[Vr, Vr1, C_r], [VXY, V, C_XY]])]},
+        {cap:`There is no extra resistor, so ${VR} = 0. The emf is shared between the internal resistance and the wire only. This is why ${VXY} is <b>less than</b> ${e1}.`, st:{}, w:[`${VR} = 0 &nbsp;<span class="pw-note">(no resistor)</span>`, `${e1} = ${VXY} + ${Vr}`, `${VXY} &ne; ${e1} &nbsp;<span class="pw-note">(some voltage is used up inside the cell)</span>`]},
+        {cap:`Expand each voltage with V = IR. The same current I flows through ${r1} and the wire because they are in series.`, st:{}, w:[`${VXY} = I${RXY} &nbsp;&nbsp; ${Vr} = I${r1}`, `${e1} = I${RXY} + I${r1}`, `${e1} = I(${RXY} + ${r1})`]},
+        {cap:`Substitute the values and solve for the current I.`, st:{tag:`I = ${sf(I)} A`}, w:[`${g1(p.E1)} = I(${g1(p.Rw)} + ${g1(p.r1)})`, `${g1(p.E1)} = ${g1(p.Rw + p.r1)}I`, `I = ${F(g1(p.E1), g1(p.Rw + p.r1))} = <b>${sf(I)} A</b>`]},
+        {cap:`Now find each share. The wire's share is ${VXY} = I${RXY}. Check that the shares add back up to ${e1}.`, st:{tag:`V_XY = ${sf(V)} V`}, w:[`${VXY} = I${RXY} = (${sf(I)})(${g1(p.Rw)}) = <b>${sf(V)} V</b>`, `${Vr} = I${r1} = (${sf(I)})(${g1(p.r1)}) = ${sf(Vr1)} V`, `<span class="pw-note">Check:</span> ${sf(V)} + ${sf(Vr1)} = ${g1(V + Vr1)} V = ${e1} &#10003;`, bud(`${e1} = ${g1(p.E1)} V`, [[`${Vr} = ${sf(Vr1)} V`, Vr1, C_r], [`${VXY} = ${sf(V)} V`, V, C_XY]])]},
+        {cap:`Secondary circuit. At balance the galvanometer reads zero, so no current flows through cell 2. Its supplier equation is ${e2} = ${VXP} + I${r2}, and I${r2} = 0.`, st:{pri:0, sec:1, g:"0"}, w:[`At balance, I<sub>G</sub> = 0`, `${e2} = ${VXP} + 0 &nbsp;&#8658;&nbsp; ${VXP} = ${e2}`]},
+        {cap:`Ratio of voltages equals ratio of lengths. Use ${VXY} = ${sf(V)} V, <b>not</b> ${e1}.`, st:{pri:1}, w:[`${F(VXP, VXY)} = ${F(lXP, lXY)} &nbsp;&#8658;&nbsp; ${F(e2, sf(V))} = ${F(g1(p.l), "100")}`, `${e2} = ${F(g1(p.l), "100")} &times; ${sf(V)} = <b>${sf(E2)} V</b>`]},
+        {cap:`Check: ${e2} must be smaller than ${VXY} (${sf(V)} V), and it is. Using ${e1} instead of ${VXY} is the most common mistake.`, st:{}, w:[], end:1}
       ]}; } },
 
   { name:"3. Resistor added to the driver", clue:"Find the balance length, then the new one after R is added",
     ex:{E1:3.0, Rw:4.0, E2:1.8, R:2.0},
     rnd:() => { for(;;){ const E1 = pick([2.0,3.0,4.0,6.0]), Rw = pick([4.0,5.0,6.0,8.0]), R = pick([1.0,2.0,3.0,4.0]); const V2 = E1*Rw/(Rw+R); const E2 = +(V2*rr(0.4,0.92,0.04)).toFixed(1); if(E2 > 0.2 && E2 < V2*0.97) return {E1, Rw, R, E2}; } },
     asks:[{k:"la", lab:`(a) ${lXP}`, u:"cm"}, {k:"lb", lab:`(b) new ${lXP}`, u:"cm"}],
-    hint:`(a) ${VXY} = ${e1}. (b) With R in series, I = ${e1}/(R + ${RXY}) and ${VXY} = I${RXY} is smaller, so the balance length gets longer.`,
-    solve:p => { const la = p.E2 / p.E1 * 100, I = p.E1 / (p.R + p.Rw), V = I * p.Rw, lb = p.E2 / V * 100;
+    hint:`(a) ${e1} = ${VXY} (nothing else in the loop). (b) ${e1} = ${VXY} + ${VR} = I(${RXY} + R). Find I, then ${VXY} = I${RXY} is smaller, so the balance length gets longer.`,
+    solve:p => { const la = p.E2 / p.E1 * 100, I = p.E1 / (p.R + p.Rw), V = I * p.Rw, VRv = I * p.R, lb = p.E2 / V * 100;
       return { cfg:{sec:"cell", E1:`${g1(p.E1)} V`, R:`${g1(p.R)} ${OM}`, E2:`${g1(p.E2)} V`},
       q:`The driver cell has emf ${g1(p.E1)} V and negligible internal resistance. Wire XY is 100 cm long with resistance ${g1(p.Rw)} ${OM}. The cell under test has emf ${g1(p.E2)} V.<br>(a) Find the balance length ${lXP}.<br>(b) A ${g1(p.R)} ${OM} resistor is connected in series with the driver cell. Find the new balance length.`,
       giv:[`${e1} = ${g1(p.E1)} V (r negligible)`, `${e2} = ${g1(p.E2)} V`, `${lXY} = 100 cm`, `${RXY} = ${g1(p.Rw)} ${OM}`, `R = ${g1(p.R)} ${OM} (part b)`],
       ans:{la, lb}, ansTxt:`(a) ${sf(la)} cm &nbsp; (b) ${sf(lb)} cm`,
       steps:[
-        {cap:`Part (a) first. The resistor is not connected yet, so the primary circuit is just the driver cell and the wire.`, st:{pri:1, fP:1, Ron:0, j:15, tag:`V_XY = ${g1(p.E1)} V`}, w:[`<b>(a)</b> ${VXY} = ${e1} = ${g1(p.E1)} V`]},
-        {cap:`Find the balance point. At balance there is no current through ${e2}, so ${VXP} = ${e2}.`, st:{pri:0, sec:1, slide:1, j:la, g:"0", L:"?"}, w:[`${VXP} = ${e2} = ${g1(p.E2)} V`]},
-        {cap:`Ratio of voltages equals ratio of lengths.`, st:{L:`${sf(la)} cm`}, w:[`${lXP} = ${F(VXP, VXY)} &times; ${lXY} = ${F(g1(p.E2), g1(p.E1))} &times; 100 = <b>${sf(la)} cm</b>`]},
-        {cap:`Part (b). A resistor R is added in series with the driver cell. The total resistance of the primary circuit goes up, so the current along the wire goes <b>down</b>.`, st:{Ron:1, pri:1, sec:0, g:null, tag:`I = ${sf(I)} A`}, w:[`<b>(b)</b> I = ${F(e1, `R + ${RXY}`)} = ${F(g1(p.E1), `${g1(p.R)} + ${g1(p.Rw)}`)} = <b>${sf(I)} A</b>`]},
-        {cap:`Less current means less voltage across the wire. ${VXY} is now smaller than ${e1}.`, st:{tag:`V_XY = ${sf(V)} V`}, w:[`${VXY} = I${RXY} = (${sf(I)})(${g1(p.Rw)}) = <b>${sf(V)} V</b>`]},
+        {cap:`Part (a) first. The resistor is not connected yet. The driver cell is the <b>supplier</b>, and the only thing in its loop is the wire.`, st:{pri:1, fP:1, Ron:0, j:15}, w:[`<b>(a)</b> ${SUP(0)}`, `${Vr} = 0 &nbsp;<span class="pw-note">(r negligible)</span> &nbsp;&nbsp; ${VR} = 0 &nbsp;<span class="pw-note">(no resistor yet)</span>`]},
+        {cap:`Nothing else takes a share, so the wire gets the whole emf.`, st:{tag:`V_XY = ${g1(p.E1)} V`}, w:[`${e1} = ${VXY} + 0 + 0 &nbsp;&#8658;&nbsp; ${VXY} = <b>${g1(p.E1)} V</b>`, bud(`${e1} = ${g1(p.E1)} V`, [[`${VXY} = ${g1(p.E1)} V`, p.E1, C_XY]])]},
+        {cap:`Find the balance point. At balance no current flows through cell 2, so I${r2} = 0 and ${VXP} = ${e2}.`, st:{pri:0, sec:1, slide:1, j:la, g:"0", L:"?"}, w:[`At balance: ${e2} = ${VXP} + 0 &nbsp;&#8658;&nbsp; ${VXP} = ${g1(p.E2)} V`]},
+        {cap:`Ratio of voltages equals ratio of lengths. Substitute and rearrange.`, st:{L:`${sf(la)} cm`}, w:[`${F(VXP, VXY)} = ${F(lXP, lXY)} &nbsp;&#8658;&nbsp; ${F(g1(p.E2), g1(p.E1))} = ${F(lXP, "100")}`, `${lXP} = ${F(g1(p.E2), g1(p.E1))} &times; 100 = <b>${sf(la)} cm</b>`]},
+        {cap:`Part (b). Resistor R is now in series with the driver. The supplier must now share its emf between R <b>and</b> the wire, so the wire gets less.`, st:{Ron:1, pri:1, sec:0, g:null, tag:null}, w:[`<b>(b)</b> ${SUP(0)}`, `${Vr} = 0 &nbsp;&#8658;&nbsp; ${e1} = ${VXY} + ${VR}`, bud(`${e1} = ${g1(p.E1)} V`, [[VR, VRv, C_R], [VXY, V, C_XY]])]},
+        {cap:`Expand with V = IR. R and the wire are in series, so they carry the same current I.`, st:{}, w:[`${VXY} = I${RXY} &nbsp;&nbsp; ${VR} = IR`, `${e1} = I${RXY} + IR = I(${RXY} + R)`]},
+        {cap:`Substitute and solve for I. The current is now smaller than before.`, st:{tag:`I = ${sf(I)} A`}, w:[`${g1(p.E1)} = I(${g1(p.Rw)} + ${g1(p.R)}) = ${g1(p.Rw + p.R)}I`, `I = ${F(g1(p.E1), g1(p.Rw + p.R))} = <b>${sf(I)} A</b>`]},
+        {cap:`Find the wire's share, and check that the shares add up to the supplier.`, st:{tag:`V_XY = ${sf(V)} V`}, w:[`${VXY} = I${RXY} = (${sf(I)})(${g1(p.Rw)}) = <b>${sf(V)} V</b>`, `${VR} = IR = (${sf(I)})(${g1(p.R)}) = ${sf(VRv)} V`, `<span class="pw-note">Check:</span> ${sf(V)} + ${sf(VRv)} = ${g1(V + VRv)} V = ${e1} &#10003;`, bud(`${e1} = ${g1(p.E1)} V`, [[`${VR} = ${sf(VRv)} V`, VRv, C_R], [`${VXY} = ${sf(V)} V`, V, C_XY]])]},
         {cap:`Each centimetre of wire now has less voltage, so the jockey must move <b>further from X</b> to collect the same ${g1(p.E2)} V.`, st:{pri:0, sec:1, slide:1, j:lb, g:"0", L:"?"}, w:[`${VXP} = ${e2} = ${g1(p.E2)} V &nbsp;<span class="pw-note">(${e2} itself does not change)</span>`]},
-        {cap:`Use the ratio again with the new ${VXY}.`, st:{L:`${sf(lb)} cm`}, w:[`${lXP} = ${F(g1(p.E2), sf(V))} &times; 100 = <b>${sf(lb)} cm</b>`]},
-        {cap:`Check: the new balance length (${sf(lb)} cm) is longer than before (${sf(la)} cm). Adding resistance to the driver circuit always makes the balance length longer.`, st:{}, w:[], end:1}
+        {cap:`Use the ratio again with the new ${VXY}.`, st:{L:`${sf(lb)} cm`}, w:[`${F(g1(p.E2), sf(V))} = ${F(lXP, "100")}`, `${lXP} = ${F(g1(p.E2), sf(V))} &times; 100 = <b>${sf(lb)} cm</b>`]},
+        {cap:`Check: the new balance length (${sf(lb)} cm) is longer than before (${sf(la)} cm). Adding resistance to the driver loop takes part of the supplier's emf, so the balance length always gets longer.`, st:{}, w:[], end:1}
       ]}; } },
 
-  { name:"4. Driver has r and a resistor R", clue:"Both r₁ and R in the driver: I = ε₁/(r₁ + R + R_XY)",
+  { name:"4. Driver has r and a resistor R", clue:"Both r₁ and R in the driver: ε₁ = V<sub>XY</sub> + V<sub>r</sub> + V<sub>R</sub>",
     ex:{E1:6.0, r1:0.5, R:5.5, Rw:4.0, l:45.0},
     rnd:() => { for(;;){ const p = {E1:pick([3.0,4.0,6.0,9.0]), r1:pick([0.5,1.0,1.5]), R:pick([1.0,2.0,2.5,4.0,5.5]), Rw:pick([4.0,5.0,6.0]), l:rr(30,90,0.5)}; if(p.E1*p.Rw/(p.r1+p.R+p.Rw) > 0.6) return p; } },
     asks:[{k:"E2", lab:e2, u:"V"}],
-    hint:`I = ${e1}/(${r1} + R + ${RXY}). Then ${VXY} = I${RXY} and ${e2} = (${lXP}/${lXY})${VXY}.`,
-    solve:p => { const I = p.E1 / (p.r1 + p.R + p.Rw), V = I * p.Rw, E2 = p.l / 100 * V;
+    hint:`${e1} = ${VXY} + ${Vr} + ${VR} = I(${RXY} + ${r1} + R). Find I, then ${VXY} = I${RXY} and ${e2} = ${F(lXP, lXY)} &times; ${VXY}.`,
+    solve:p => { const I = p.E1 / (p.r1 + p.R + p.Rw), V = I * p.Rw, Vr1 = I * p.r1, VRv = I * p.R, E2 = p.l / 100 * V;
       return { cfg:{sec:"cell", E1:`${g1(p.E1)} V`, r1:`${g1(p.r1)} ${OM}`, R:`${g1(p.R)} ${OM}`, E2:"?"},
       q:`A driver cell of emf ${g1(p.E1)} V and internal resistance ${g1(p.r1)} ${OM} is connected in series with a ${g1(p.R)} ${OM} resistor and a uniform wire XY of length 100 cm and resistance ${g1(p.Rw)} ${OM}. The galvanometer reads zero when ${lXP} = ${g1(p.l)} cm. Find ${e2}.`,
       giv:[`${e1} = ${g1(p.E1)} V`, `${r1} = ${g1(p.r1)} ${OM}`, `R = ${g1(p.R)} ${OM}`, `${RXY} = ${g1(p.Rw)} ${OM}`, `${lXP} = ${g1(p.l)} cm`],
       ans:{E2}, ansTxt:`${e2} = ${sf(E2)} V`,
       steps:[
-        {cap:`The primary circuit now has <b>three</b> resistances in series: the internal resistance ${r1}, the resistor R and the wire.`, st:{pri:1, j:p.l, L:`${g1(p.l)} cm`}, w:[`<i>Given:</i> ${e1} = ${g1(p.E1)} V, ${r1} = ${g1(p.r1)} ${OM}, R = ${g1(p.R)} ${OM}, ${RXY} = ${g1(p.Rw)} ${OM}`]},
-        {cap:`Voltage is lost across ${r1} and across R, so ${VXY} is not ${e1}. Find the current with all three resistances.`, st:{fP:1, tag:`I = ${sf(I)} A`}, w:[`${e1} = I(${r1} + R + ${RXY})`, `I = ${F(g1(p.E1), `${g1(p.r1)} + ${g1(p.R)} + ${g1(p.Rw)}`)} = <b>${sf(I)} A</b>`]},
-        {cap:`Ohm's law on the wire only.`, st:{tag:`V_XY = ${sf(V)} V`}, w:[`${VXY} = I${RXY} = (${sf(I)})(${g1(p.Rw)}) = <b>${sf(V)} V</b>`]},
-        {cap:`At balance no current flows in the secondary circuit, so ${VXP} = ${e2}.`, st:{pri:0, sec:1, g:"0"}, w:[`${VXP} = ${e2}`]},
-        {cap:`Ratio of voltages equals ratio of lengths.`, st:{pri:1}, w:[`${F(e2, VXY)} = ${F(lXP, lXY)}`, `${e2} = ${F(g1(p.l), "100")} &times; ${sf(V)} = <b>${sf(E2)} V</b>`]},
-        {cap:`This is the same method as type 2. Just add every resistance in the primary loop when you find I.`, st:{}, w:[], end:1}
+        {cap:`The primary circuit now has <b>three</b> things in series: the internal resistance ${r1}, the resistor R and the wire.`, st:{pri:1, j:p.l, L:`${g1(p.l)} cm`}, w:[`<i>Given:</i> ${e1} = ${g1(p.E1)} V, ${r1} = ${g1(p.r1)} ${OM}, R = ${g1(p.R)} ${OM}, ${RXY} = ${g1(p.Rw)} ${OM}, ${lXP} = ${g1(p.l)} cm`]},
+        {cap:`The driver cell is the <b>supplier</b>. This time all three take a share of its emf. Added together they can never be more than ${e1}.`, st:{fP:1}, w:[SUP(1), bud(`${e1} = ${g1(p.E1)} V`, [[Vr, Vr1, C_r], [VR, VRv, C_R], [VXY, V, C_XY]])]},
+        {cap:`Expand every share with V = IR. All three are in series, so they carry the same current I.`, st:{}, w:[`${VXY} = I${RXY} &nbsp;&nbsp; ${Vr} = I${r1} &nbsp;&nbsp; ${VR} = IR`, `${e1} = I${RXY} + I${r1} + IR`, `${e1} = I(${RXY} + ${r1} + R)`]},
+        {cap:`Substitute and solve for I.`, st:{tag:`I = ${sf(I)} A`}, w:[`${g1(p.E1)} = I(${g1(p.Rw)} + ${g1(p.r1)} + ${g1(p.R)})`, `${g1(p.E1)} = ${g1(p.Rw + p.r1 + p.R)}I`, `I = ${F(g1(p.E1), g1(p.Rw + p.r1 + p.R))} = <b>${sf(I)} A</b>`]},
+        {cap:`Find the wire's share, then check that all three shares add back up to the supplier.`, st:{tag:`V_XY = ${sf(V)} V`}, w:[`${VXY} = I${RXY} = (${sf(I)})(${g1(p.Rw)}) = <b>${sf(V)} V</b>`, `${Vr} = (${sf(I)})(${g1(p.r1)}) = ${sf(Vr1)} V &nbsp;&nbsp; ${VR} = (${sf(I)})(${g1(p.R)}) = ${sf(VRv)} V`, `<span class="pw-note">Check:</span> ${sf(V)} + ${sf(Vr1)} + ${sf(VRv)} = ${g1(V + Vr1 + VRv)} V = ${e1} &#10003;`, bud(`${e1} = ${g1(p.E1)} V`, [[`${Vr} = ${sf(Vr1)} V`, Vr1, C_r], [`${VR} = ${sf(VRv)} V`, VRv, C_R], [`${VXY} = ${sf(V)} V`, V, C_XY]])]},
+        {cap:`Secondary circuit at balance: no current through cell 2, so I${r2} = 0 and ${VXP} = ${e2}.`, st:{pri:0, sec:1, g:"0"}, w:[`At balance: ${e2} = ${VXP} + 0 &nbsp;&#8658;&nbsp; ${VXP} = ${e2}`]},
+        {cap:`Ratio of voltages equals ratio of lengths. Substitute and rearrange for ${e2}.`, st:{pri:1}, w:[`${F(VXP, VXY)} = ${F(lXP, lXY)} &nbsp;&#8658;&nbsp; ${F(e2, sf(V))} = ${F(g1(p.l), "100")}`, `${e2} = ${F(g1(p.l), "100")} &times; ${sf(V)} = <b>${sf(E2)} V</b>`]},
+        {cap:`Same method as type 2. The only difference is one more share in the supplier equation.`, st:{}, w:[], end:1}
       ]}; } },
 
   { name:"5. Comparing two emfs", clue:"Two-way switch, two balance lengths: ε₁/ε₂ = l₁/l₂",
     ex:{Ea:1.20, l1:48.0, l2:72.0},
     rnd:() => { for(;;){ const p = {Ea:pick([1.02,1.08,1.20,1.50]), l1:rr(30,65,0.5), l2:rr(20,90,0.5)}; if(Math.abs(p.l1-p.l2) > 5) return p; } },
     asks:[{k:"Eb", lab:e2, u:"V"}],
-    hint:`The driver circuit is unchanged, so ${e1}/${e2} = l<sub>1</sub>/l<sub>2</sub>.`,
+    hint:`The driver circuit does not change, so the wire gets the same share of the supplier both times. Then ${F(e1, e2)} = ${F("l<sub>1</sub>", "l<sub>2</sub>")}.`,
     solve:p => { const Eb = p.Ea * p.l2 / p.l1;
       return { cfg:{sec:"two", Ea:`${g2(p.Ea)} V`, Eb:"?"},
       q:`A two-way switch connects either cell 1 (emf ${e1} = ${g2(p.Ea)} V) or cell 2 (emf ${e2}) to the potentiometer. Cell 1 balances at ${g1(p.l1)} cm and cell 2 balances at ${g1(p.l2)} cm from X. Find ${e2}.`,
@@ -7015,10 +7031,11 @@ SIMS.potwe = el => {
       ans:{Eb}, ansTxt:`${e2} = ${sf(Eb)} V`,
       steps:[
         {cap:`The two-way switch decides which cell is connected to the galvanometer. The driver circuit stays exactly the same the whole time.`, st:{pri:1, fP:1, sel:1, j:15}, w:[`<i>Given:</i> ${e1} = ${g2(p.Ea)} V, l<sub>1</sub> = ${g1(p.l1)} cm, l<sub>2</sub> = ${g1(p.l2)} cm`]},
-        {cap:`Switch to cell 1 and find its balance point. At balance, ${e1} equals the voltage across ${g1(p.l1)} cm of wire.`, st:{pri:0, sec:1, slide:1, j:p.l1, g:"0", L:`l₁ = ${g1(p.l1)} cm`}, w:[`${e1} = V across l<sub>1</sub>`]},
-        {cap:`Switch to cell 2 and find its new balance point.`, st:{sel:2, slide:1, j:p.l2, g:"0", L:`l₂ = ${g1(p.l2)} cm`}, w:[`${e2} = V across l<sub>2</sub>`]},
-        {cap:`Same driver, same current, so every centimetre of wire has the same voltage. The emfs are in the <b>same ratio as the balance lengths</b>.`, st:{pri:1}, w:[`${F(e1, e2)} = ${F("l<sub>1</sub>", "l<sub>2</sub>")}`]},
-        {cap:`Rearrange for ${e2} and substitute.`, st:{}, w:[`${e2} = ${e1} &times; ${F("l<sub>2</sub>", "l<sub>1</sub>")} = ${g2(p.Ea)} &times; ${F(g1(p.l2), g1(p.l1))} = <b>${sf(Eb)} V</b>`]},
+        {cap:`The driver is still the supplier, and nothing in its loop changes when we flip the switch. So the wire's share ${VXY}, and the voltage on every centimetre of wire, stays the same.`, st:{}, w:[`Driver loop unchanged &nbsp;&#8658;&nbsp; ${VXY} unchanged`, `V on each cm of wire is the same for both cells`]},
+        {cap:`Switch to cell 1 and find its balance point. No current through cell 1, so its emf equals the voltage across ${g1(p.l1)} cm of wire.`, st:{pri:0, sec:1, slide:1, j:p.l1, g:"0", L:`l₁ = ${g1(p.l1)} cm`}, w:[`${e1} = V across l<sub>1</sub>`, `${F(e1, VXY)} = ${F("l<sub>1</sub>", lXY)}`]},
+        {cap:`Switch to cell 2 and find its new balance point.`, st:{sel:2, slide:1, j:p.l2, g:"0", L:`l₂ = ${g1(p.l2)} cm`}, w:[`${e2} = V across l<sub>2</sub>`, `${F(e2, VXY)} = ${F("l<sub>2</sub>", lXY)}`]},
+        {cap:`Divide the two equations. ${VXY} and ${lXY} cancel, so the emfs are in the <b>same ratio as the balance lengths</b>.`, st:{pri:1}, w:[`${F(e1, e2)} = ${F("l<sub>1</sub>", "l<sub>2</sub>")}`]},
+        {cap:`Substitute and rearrange for ${e2}.`, st:{}, w:[`${F(g2(p.Ea), e2)} = ${F(g1(p.l1), g1(p.l2))}`, `${e2} = ${g2(p.Ea)} &times; ${F(g1(p.l2), g1(p.l1))} = <b>${sf(Eb)} V</b>`]},
         {cap:`Check: the longer balance length belongs to the bigger emf. You did not need the driver's emf or the wire's resistance at all.`, st:{}, w:[], end:1}
       ]}; } },
 
@@ -7027,20 +7044,22 @@ SIMS.potwe = el => {
     rnd:() => { for(;;){ const E1 = pick([3.0,4.0,6.0]), r1 = pick([0.5,1.0,2.0]), Rw = pick([4.0,5.0,6.0]), R = pick([2.0,3.0,4.0,5.0,6.0]), r2 = pick([0.5,1.0,1.5,2.0,2.5]);
       const l0 = rr(50,85,0.5), l1 = +(l0 * R / (R + r2)).toFixed(1); if(l0 - l1 > 3) return {E1, r1, Rw, l0, R, l1}; } },
     asks:[{k:"E2", lab:`(a) ${e2}`, u:"V"}, {k:"r2", lab:`(b) ${r2}`, u:OM}],
-    hint:`S open: ${VXP} = ${e2}. S closed: ${VXP}&prime; = ${e2} &minus; I<sub>2</sub>${r2}, with I<sub>2</sub> = ${VXP}&prime;/R. Shortcut: ${r2} = R(l<sub>0</sub> &minus; l)/l.`,
-    solve:p => { const I = p.E1 / (p.r1 + p.Rw), V = I * p.Rw, E2 = p.l0 / 100 * V, V1 = p.l1 / 100 * V, I2 = V1 / p.R, rr2 = (E2 - V1) / I2;
+    hint:`Primary: ${e1} = ${VXY} + ${Vr} = I(${RXY} + ${r1}). S open: ${VXP} = ${e2}. S closed: cell 2 supplies the small loop, ${e2} = ${VR} + V<sub>r2</sub> = I<sub>2</sub>R + I<sub>2</sub>${r2}, with ${VR} = ${VXP}&prime;.`,
+    solve:p => { const I = p.E1 / (p.r1 + p.Rw), V = I * p.Rw, Vr1 = I * p.r1, E2 = p.l0 / 100 * V, V1 = p.l1 / 100 * V, I2 = V1 / p.R, Vr2 = E2 - V1, rr2 = Vr2 / I2;
       return { cfg:{sec:"cellS", E1:`${g1(p.E1)} V`, r1:`${g1(p.r1)} ${OM}`, R:`${g1(p.R)} ${OM}`},
       q:`The driver cell has emf ${g1(p.E1)} V and internal resistance ${g1(p.r1)} ${OM}. Wire XY is 100 cm long with resistance ${g1(p.Rw)} ${OM}. With switch S open, the balance length is ${g1(p.l0)} cm. With S closed (a ${g1(p.R)} ${OM} resistor across cell 2), the balance length is ${g1(p.l1)} cm.<br>(a) Find the emf ${e2}.<br>(b) Find the internal resistance ${r2}.`,
       giv:[`${e1} = ${g1(p.E1)} V, ${r1} = ${g1(p.r1)} ${OM}`, `${RXY} = ${g1(p.Rw)} ${OM}, ${lXY} = 100 cm`, `S open: ${lXP} = ${g1(p.l0)} cm`, `S closed: ${lXP}&prime; = ${g1(p.l1)} cm, R = ${g1(p.R)} ${OM}`],
       ans:{E2, r2:rr2}, ansTxt:`(a) ${e2} = ${sf(E2)} V &nbsp; (b) ${r2} = ${sf(rr2)} ${OM}`,
       steps:[
-        {cap:`Start with the primary circuit. The driver has internal resistance, so find the current and then ${VXY}. This does <b>not</b> change when S is opened or closed.`, st:{pri:1, fP:1, j:15, S:0, tag:`I = ${sf(I)} A`}, w:[`I = ${F(e1, `${r1} + ${RXY}`)} = ${F(g1(p.E1), `${g1(p.r1)} + ${g1(p.Rw)}`)} = <b>${sf(I)} A</b>`]},
-        {cap:`Voltage across the wire:`, st:{tag:`V_XY = ${sf(V)} V`}, w:[`${VXY} = I${RXY} = (${sf(I)})(${g1(p.Rw)}) = <b>${sf(V)} V</b>`]},
-        {cap:`(a) Switch S <b>open</b>. No current can flow through cell 2 at balance, so there is no voltage drop across ${r2}. ${VXP} equals the emf.`, st:{pri:0, sec:1, slide:1, j:p.l0, g:"0", L:`${g1(p.l0)} cm`}, w:[`<b>(a)</b> ${VXP} = ${e2}`, `${e2} = ${F(g1(p.l0), "100")} &times; ${sf(V)} = <b>${sf(E2)} V</b>`]},
-        {cap:`(b) Now close S. Current I<sub>2</sub> flows round the small loop through cell 2 and R. Voltage is lost across ${r2}, so the balance point moves <b>closer to X</b>.`, st:{S:1, sec:0, fS:1, slide:1, j:p.l1, L:`${g1(p.l1)} cm`, g:"0"}, w:[`<b>(b)</b> ${VXP}&prime; = ${e2} &minus; I<sub>2</sub>${r2} &nbsp;<span class="pw-note">(terminal voltage)</span>`]},
-        {cap:`Find the new voltage across XP with the same ratio. ${VXY} is unchanged.`, st:{}, w:[`${VXP}&prime; = ${F(g1(p.l1), "100")} &times; ${sf(V)} = <b>${sf(V1)} V</b>`]},
-        {cap:`R is connected across the cell's terminals, so the voltage across R is ${VXP}&prime;. Ohm's law gives I<sub>2</sub>.`, st:{}, w:[`I<sub>2</sub> = ${F(`${VXP}&prime;`, "R")} = ${F(sf(V1), g1(p.R))} = <b>${sf(I2)} A</b>`]},
-        {cap:`Rearrange ${VXP}&prime; = ${e2} &minus; I<sub>2</sub>${r2} for the internal resistance.`, st:{}, w:[`${r2} = ${F(`${e2} &minus; ${VXP}&prime;`, "I<sub>2</sub>")} = ${F(`${sf(E2)} &minus; ${sf(V1)}`, sf(I2))} = <b>${sf(rr2)} ${OM}</b>`]},
+        {cap:`Start with the primary circuit. The driver cell is the <b>supplier</b>. It shares its emf between its internal resistance and the wire. This does <b>not</b> change when S is opened or closed.`, st:{pri:1, fP:1, j:15, S:0}, w:[SUP(1), `${VR} = 0 &nbsp;<span class="pw-note">(no resistor in the driver loop)</span> &nbsp;&#8658;&nbsp; ${e1} = ${VXY} + ${Vr}`]},
+        {cap:`Expand with V = IR, substitute, and solve for the current in the primary circuit.`, st:{tag:`I = ${sf(I)} A`}, w:[`${e1} = I${RXY} + I${r1} = I(${RXY} + ${r1})`, `${g1(p.E1)} = I(${g1(p.Rw)} + ${g1(p.r1)}) = ${g1(p.Rw + p.r1)}I`, `I = ${F(g1(p.E1), g1(p.Rw + p.r1))} = <b>${sf(I)} A</b>`]},
+        {cap:`The wire's share of the supplier. Check the shares add back up to ${e1}.`, st:{tag:`V_XY = ${sf(V)} V`}, w:[`${VXY} = I${RXY} = (${sf(I)})(${g1(p.Rw)}) = <b>${sf(V)} V</b>`, `${Vr} = (${sf(I)})(${g1(p.r1)}) = ${sf(Vr1)} V &nbsp;&#8658;&nbsp; ${sf(V)} + ${sf(Vr1)} = ${g1(V + Vr1)} V = ${e1} &#10003;`, bud(`${e1} = ${g1(p.E1)} V`, [[`${Vr} = ${sf(Vr1)} V`, Vr1, C_r], [`${VXY} = ${sf(V)} V`, V, C_XY]])]},
+        {cap:`(a) Switch S <b>open</b>. At balance no current flows through cell 2, so it loses nothing across ${r2}. ${VXP} equals the emf.`, st:{pri:0, sec:1, slide:1, j:p.l0, g:"0", L:`${g1(p.l0)} cm`}, w:[`<b>(a)</b> ${e2} = ${VXP} + I${r2} = ${VXP} + 0 &nbsp;&#8658;&nbsp; ${VXP} = ${e2}`]},
+        {cap:`Ratio of voltages equals ratio of lengths.`, st:{}, w:[`${F(VXP, VXY)} = ${F(lXP, lXY)} &nbsp;&#8658;&nbsp; ${F(e2, sf(V))} = ${F(g1(p.l0), "100")}`, `${e2} = ${F(g1(p.l0), "100")} &times; ${sf(V)} = <b>${sf(E2)} V</b>`]},
+        {cap:`(b) Close S. Now cell 2 becomes a <b>supplier</b> too: current I<sub>2</sub> flows round the small loop through R. Its emf is shared between R and its own internal resistance ${r2}.`, st:{S:1, sec:0, fS:1, slide:1, j:p.l1, L:`${g1(p.l1)} cm`, g:"0"}, w:[`<b>(b)</b> <span class="pw-key">${e2} = ${VR} + V<sub>r2</sub></span>`, `${e2} = I<sub>2</sub>R + I<sub>2</sub>${r2}`, bud(`${e2} = ${sf(E2)} V`, [[`${VR}`, V1, C_R], [`V<sub>r2</sub>`, Vr2, C_r]])]},
+        {cap:`The balance point moved closer to X because the potentiometer now measures only R's share, ${VR}. R is connected across XP, so ${VR} = ${VXP}&prime;.`, st:{}, w:[`${VR} = ${VXP}&prime;`, `${F(`${VXP}&prime;`, VXY)} = ${F(`${lXP}&prime;`, lXY)} &nbsp;&#8658;&nbsp; ${VXP}&prime; = ${F(g1(p.l1), "100")} &times; ${sf(V)} = <b>${sf(V1)} V</b>`]},
+        {cap:`Find I<sub>2</sub> from R's share using V = IR.`, st:{}, w:[`${VR} = I<sub>2</sub>R &nbsp;&#8658;&nbsp; I<sub>2</sub> = ${F(VR, "R")} = ${F(sf(V1), g1(p.R))} = <b>${sf(I2)} A</b>`]},
+        {cap:`Whatever the supplier gives that R did not get is lost inside the cell. Find that share, then ${r2}.`, st:{}, w:[`V<sub>r2</sub> = ${e2} &minus; ${VR} = ${sf(E2)} &minus; ${sf(V1)} = ${sf(Vr2)} V`, `V<sub>r2</sub> = I<sub>2</sub>${r2} &nbsp;&#8658;&nbsp; ${r2} = ${F("V<sub>r2</sub>", "I<sub>2</sub>")} = ${F(sf(Vr2), sf(I2))} = <b>${sf(rr2)} ${OM}</b>`, bud(`${e2} = ${sf(E2)} V`, [[`${VR} = ${sf(V1)} V`, V1, C_R], [`V<sub>r2</sub> = ${sf(Vr2)} V`, Vr2, C_r]])]},
         {cap:`Quick check with the shortcut formula: ${r2} = R(l<sub>0</sub> &minus; l)/l. It gives the same answer.`, st:{}, w:[`<span class="pw-note">Check:</span> ${r2} = R ${F("l<sub>0</sub> &minus; l", "l")} = ${g1(p.R)} &times; ${F(`${g1(p.l0)} &minus; ${g1(p.l1)}`, g1(p.l1))} = ${sf(p.R * (p.l0 - p.l1) / p.l1)} ${OM}`], end:1}
       ]}; } },
 
@@ -7048,37 +7067,40 @@ SIMS.potwe = el => {
     ex:{E1:9.0, Rw:6.0, E2:2.4, r2:1.5, l:50.0},
     rnd:() => { for(;;){ const E1 = pick([6.0,9.0,12.0]), Rw = pick([4.0,5.0,6.0,8.0]), rt = pick([1.0,2.0,3.0,4.0,5.0,6.0]); const V = E1*Rw/(Rw+rt); const E2 = pick([1.5,2.0,2.4,3.0]); const l = +(E2/V*100).toFixed(1); if(l > 20 && l < 95) return {E1, Rw, E2, r2:pick([0.5,1.0,1.5,2.0]), l}; } },
     asks:[{k:"r1", lab:r1, u:OM}],
-    hint:`At balance ${VXP} = ${e2} (${r2} does not matter). Work backwards: ${VXY} = ${e2}(${lXY}/${lXP}), I = ${VXY}/${RXY}, then ${r1} = ${e1}/I &minus; ${RXY}.`,
-    solve:p => { const V = p.E2 * 100 / p.l, I = V / p.Rw, rr1 = p.E1 / I - p.Rw;
+    hint:`At balance ${VXP} = ${e2} (${r2} does not matter). ${VXY} = ${e2} &times; ${F(lXY, lXP)}, I = ${F(VXY, RXY)}. Then the supplier: ${e1} = ${VXY} + ${Vr}, so ${Vr} = ${e1} &minus; ${VXY} and ${r1} = ${F(Vr, "I")}.`,
+    solve:p => { const V = p.E2 * 100 / p.l, I = V / p.Rw, Vr1 = p.E1 - V, rr1 = Vr1 / I;
       return { cfg:{sec:"cell", E1:`${g1(p.E1)} V`, r1:"?", E2:`${g1(p.E2)} V`, r2:`${g1(p.r2)} ${OM}`},
       q:`The driver cell has emf ${g1(p.E1)} V and an unknown internal resistance ${r1}. Wire XY is 100 cm long with resistance ${g1(p.Rw)} ${OM}. A cell of emf ${g1(p.E2)} V and internal resistance ${g1(p.r2)} ${OM} balances at ${g1(p.l)} cm. Find ${r1}.`,
       giv:[`${e1} = ${g1(p.E1)} V`, `${RXY} = ${g1(p.Rw)} ${OM}, ${lXY} = 100 cm`, `${e2} = ${g1(p.E2)} V, ${r2} = ${g1(p.r2)} ${OM}`, `${lXP} = ${g1(p.l)} cm`],
       ans:{r1:rr1}, ansTxt:`${r1} = ${sf(rr1)} ${OM}`,
       steps:[
-        {cap:`This time we work <b>backwards</b>: from the balance length to the wire, then to the driver cell.`, st:{pri:1, sec:1, j:p.l, L:`${g1(p.l)} cm`, g:"0"}, w:[`<i>Given:</i> ${e1} = ${g1(p.E1)} V, ${RXY} = ${g1(p.Rw)} ${OM}, ${e2} = ${g1(p.E2)} V, ${lXP} = ${g1(p.l)} cm`]},
-        {cap:`At balance no current flows through cell 2, so there is no voltage across ${r2}. ${VXP} is simply ${e2}. The value of ${r2} is a <b>distractor</b>.`, st:{pri:0}, w:[`${VXP} = ${e2} = ${g1(p.E2)} V &nbsp;<span class="pw-note">(${r2} not needed)</span>`]},
-        {cap:`Use the ratio to find the voltage across the whole wire.`, st:{pri:1, sec:0, tag:`V_XY = ${sf(V)} V`}, w:[`${F(VXP, VXY)} = ${F(lXP, lXY)} &nbsp;&#8658;&nbsp; ${VXY} = ${g1(p.E2)} &times; ${F("100", g1(p.l))} = <b>${sf(V)} V</b>`]},
-        {cap:`Ohm's law on the wire gives the current in the primary circuit.`, st:{fP:1, tag:`I = ${sf(I)} A`}, w:[`I = ${F(VXY, RXY)} = ${F(sf(V), g1(p.Rw))} = <b>${sf(I)} A</b>`]},
-        {cap:`Finally, the primary loop: ${e1} = I(${r1} + ${RXY}). Rearrange for ${r1}.`, st:{}, w:[`${r1} = ${F(e1, "I")} &minus; ${RXY} = ${F(g1(p.E1), sf(I))} &minus; ${g1(p.Rw)} = <b>${sf(rr1)} ${OM}</b>`]},
-        {cap:`Check: the voltage across the wire (${sf(V)} V) is less than ${e1} (${g1(p.E1)} V), which is what an internal resistance does.`, st:{}, w:[], end:1}
+        {cap:`This time we work <b>backwards</b>: from the balance length to the wire, then to the driver cell.`, st:{pri:1, sec:1, j:p.l, L:`${g1(p.l)} cm`, g:"0"}, w:[`<i>Given:</i> ${e1} = ${g1(p.E1)} V, ${RXY} = ${g1(p.Rw)} ${OM}, ${e2} = ${g1(p.E2)} V, ${r2} = ${g1(p.r2)} ${OM}, ${lXP} = ${g1(p.l)} cm`]},
+        {cap:`At balance no current flows through cell 2, so it loses nothing across ${r2}. ${VXP} is simply ${e2}. The value of ${r2} is a <b>distractor</b>.`, st:{pri:0}, w:[`${e2} = ${VXP} + I${r2} = ${VXP} + 0`, `${VXP} = ${e2} = ${g1(p.E2)} V &nbsp;<span class="pw-note">(${r2} not needed)</span>`]},
+        {cap:`Use the ratio of voltages and lengths to find the voltage across the whole wire.`, st:{pri:1, sec:0, tag:`V_XY = ${sf(V)} V`}, w:[`${F(VXP, VXY)} = ${F(lXP, lXY)} &nbsp;&#8658;&nbsp; ${F(g1(p.E2), VXY)} = ${F(g1(p.l), "100")}`, `${VXY} = ${g1(p.E2)} &times; ${F("100", g1(p.l))} = <b>${sf(V)} V</b>`]},
+        {cap:`Ohm's law on the wire gives the current in the primary circuit.`, st:{fP:1, tag:`I = ${sf(I)} A`}, w:[`${VXY} = I${RXY} &nbsp;&#8658;&nbsp; I = ${F(VXY, RXY)} = ${F(sf(V), g1(p.Rw))} = <b>${sf(I)} A</b>`]},
+        {cap:`Now the <b>supplier</b>. The driver's emf is shared between the wire and its internal resistance. The wire got ${sf(V)} V, so the rest was lost inside the cell.`, st:{}, w:[SUP(1), `${VR} = 0 &nbsp;&#8658;&nbsp; ${e1} = ${VXY} + ${Vr}`, `${Vr} = ${e1} &minus; ${VXY} = ${g1(p.E1)} &minus; ${sf(V)} = <b>${sf(Vr1)} V</b>`, bud(`${e1} = ${g1(p.E1)} V`, [[`${Vr} = ${sf(Vr1)} V`, Vr1, C_r], [`${VXY} = ${sf(V)} V`, V, C_XY]])]},
+        {cap:`Expand the internal resistance's share with V = IR and rearrange for ${r1}.`, st:{}, w:[`${Vr} = I${r1} &nbsp;&#8658;&nbsp; ${r1} = ${F(Vr, "I")} = ${F(sf(Vr1), sf(I))} = <b>${sf(rr1)} ${OM}</b>`, `<span class="pw-note">Same as: ${e1} = I(${RXY} + ${r1}) &nbsp;&#8658;&nbsp; ${r1} = ${F(e1, "I")} &minus; ${RXY} = ${F(g1(p.E1), sf(I))} &minus; ${g1(p.Rw)} = ${sf(rr1)} ${OM}</span>`]},
+        {cap:`Check: the shares add up to the supplier, and the wire's share (${sf(V)} V) is less than ${e1} (${g1(p.E1)} V), which is what an internal resistance does.`, st:{}, w:[], end:1}
       ]}; } },
 
   { name:"8. Voltmeter instead of a galvanometer", clue:"A voltmeter draws current: treat it as a resistor in parallel",
     ex:{E1:3.0, R:1.0, Rw:4.0, l:50.0, RV:10},
     rnd:() => ({E1:pick([2.0,3.0,4.0]), R:pick([0.5,1.0,1.5,2.0]), Rw:pick([2.4,4.0,5.0,6.0]), l:pick([40,50,60,70]), RV:pick([10,15,20,30])}),
     asks:[{k:"V", lab:"Voltmeter reading", u:"V"}],
-    hint:`R<sub>XP</sub> = (${lXP}/${lXY})${RXY}. Combine R<sub>XP</sub> with R<sub>V</sub> in parallel, add R and R<sub>PY</sub> in series, find I, then V = I &times; R<sub>parallel</sub>.`,
-    solve:p => { const Rxp = p.l / 100 * p.Rw, Rpy = p.Rw - Rxp, Rp = 1 / (1/Rxp + 1/p.RV), Rt = p.R + Rp + Rpy, I = p.E1 / Rt, Vv = I * Rp, V0 = p.E1 / (p.R + p.Rw) * Rxp;
+    hint:`R<sub>XP</sub> = ${F(lXP, lXY)} &times; ${RXY}. Combine R<sub>XP</sub> with R<sub>V</sub> in parallel. Supplier: ${e1} = ${VR} + V<sub>&#8741;</sub> + V<sub>PY</sub> = I(R + R<sub>&#8741;</sub> + R<sub>PY</sub>). Then V = IR<sub>&#8741;</sub>.`,
+    solve:p => { const Rxp = p.l / 100 * p.Rw, Rpy = p.Rw - Rxp, Rp = 1 / (1/Rxp + 1/p.RV), Rt = p.R + Rp + Rpy, I = p.E1 / Rt, Vv = I * Rp, VRv = I * p.R, Vpy = I * Rpy, V0 = p.E1 / (p.R + p.Rw) * Rxp;
+      const Vp = "V<sub>&#8741;</sub>", VPY = "V<sub>PY</sub>";
       return { cfg:{sec:"volt", E1:`${g1(p.E1)} V`, R:`${g1(p.R)} ${OM}`, RV:`${p.RV} ${OM}`},
       q:`A driver cell of emf ${g1(p.E1)} V (negligible internal resistance) is in series with a ${g1(p.R)} ${OM} resistor and a uniform wire XY of length 100 cm and resistance ${g1(p.Rw)} ${OM}. A voltmeter of resistance ${p.RV} ${OM} is connected between X and the jockey P, with ${lXP} = ${p.l} cm. Find the voltmeter reading.`,
       giv:[`${e1} = ${g1(p.E1)} V, R = ${g1(p.R)} ${OM}`, `${RXY} = ${g1(p.Rw)} ${OM}, ${lXY} = 100 cm`, `${lXP} = ${p.l} cm`, `R<sub>V</sub> = ${p.RV} ${OM}`],
       ans:{V:Vv}, ansTxt:`Voltmeter reading = ${sf(Vv)} V`,
       steps:[
         {cap:`A voltmeter is not a galvanometer at balance. It <b>draws current</b>, so it acts like a resistor R<sub>V</sub> connected across part XP of the wire.`, st:{pri:1, j:p.l, L:`${p.l} cm`}, w:[`<i>Given:</i> ${e1} = ${g1(p.E1)} V, R = ${g1(p.R)} ${OM}, ${RXY} = ${g1(p.Rw)} ${OM}, ${lXP} = ${p.l} cm, R<sub>V</sub> = ${p.RV} ${OM}`]},
-        {cap:`Split the wire at P. Resistance is proportional to length, so find the resistance of each part.`, st:{}, w:[`R<sub>XP</sub> = ${F(lXP, lXY)} &times; ${RXY} = ${F(String(p.l), "100")} &times; ${g1(p.Rw)} = <b>${sf(Rxp)} ${OM}</b>`, `R<sub>PY</sub> = ${g1(p.Rw)} &minus; ${sf(Rxp)} = <b>${sf(Rpy)} ${OM}</b>`]},
-        {cap:`The voltmeter and section XP are in <b>parallel</b>. Combine them.`, st:{pri:0, sec:1, fS:1}, w:[`R<sub>&#8741;</sub> = ${F("1", `${F("1", sf(Rxp))} + ${F("1", String(p.RV))}`)} = <b>${sf(Rp)} ${OM}</b>`]},
-        {cap:`Now the primary loop is a series circuit: R, the parallel part, and section PY. Find the current from the cell.`, st:{pri:1, fP:1, tag:`I = ${sf(I)} A`}, w:[`R<sub>total</sub> = ${g1(p.R)} + ${sf(Rp)} + ${sf(Rpy)} = ${sf(Rt)} ${OM}`, `I = ${F(g1(p.E1), sf(Rt))} = <b>${sf(I)} A</b>`]},
-        {cap:`The voltmeter reads the voltage across the parallel part.`, st:{sec:1}, w:[`V = I R<sub>&#8741;</sub> = (${sf(I)})(${sf(Rp)}) = <b>${sf(Vv)} V</b>`]},
+        {cap:`Split the wire at P. Resistance is proportional to length, so find the resistance of each part.`, st:{}, w:[`R<sub>XP</sub> = ${F(lXP, lXY)} &times; ${RXY} = ${F(String(p.l), "100")} &times; ${g1(p.Rw)} = <b>${sf(Rxp)} ${OM}</b>`, `R<sub>PY</sub> = ${RXY} &minus; R<sub>XP</sub> = ${g1(p.Rw)} &minus; ${sf(Rxp)} = <b>${sf(Rpy)} ${OM}</b>`]},
+        {cap:`The voltmeter and section XP are in <b>parallel</b>. Combine them into one resistance.`, st:{pri:0, sec:1, fS:1}, w:[`${F("1", "R<sub>&#8741;</sub>")} = ${F("1", "R<sub>XP</sub>")} + ${F("1", "R<sub>V</sub>")} = ${F("1", sf(Rxp))} + ${F("1", String(p.RV))}`, `R<sub>&#8741;</sub> = <b>${sf(Rp)} ${OM}</b>`]},
+        {cap:`The driver cell is the <b>supplier</b>. Its emf is shared between R, the parallel part and section PY. There is no internal resistance.`, st:{pri:1, fP:1}, w:[`<span class="pw-key">${e1} = ${VR} + ${Vp} + ${VPY}</span> &nbsp;<span class="pw-note">(${Vr} = 0)</span>`, bud(`${e1} = ${g1(p.E1)} V`, [[VR, VRv, C_R], [Vp, Vv, "#c9b8ef"], [VPY, Vpy, C_XY]])]},
+        {cap:`Expand each share with V = IR. They are in series, so the same current I flows through each. Solve for I.`, st:{tag:`I = ${sf(I)} A`}, w:[`${e1} = IR + IR<sub>&#8741;</sub> + IR<sub>PY</sub> = I(R + R<sub>&#8741;</sub> + R<sub>PY</sub>)`, `${g1(p.E1)} = I(${g1(p.R)} + ${sf(Rp)} + ${sf(Rpy)}) = ${sf(Rt)}I`, `I = ${F(g1(p.E1), sf(Rt))} = <b>${sf(I)} A</b>`]},
+        {cap:`The voltmeter reads the share across the parallel part. Check that the three shares add up to the supplier.`, st:{sec:1}, w:[`V = ${Vp} = IR<sub>&#8741;</sub> = (${sf(I)})(${sf(Rp)}) = <b>${sf(Vv)} V</b>`, `${VR} = ${sf(VRv)} V &nbsp;&nbsp; ${VPY} = ${sf(Vpy)} V &nbsp;&#8658;&nbsp; ${sf(VRv)} + ${sf(Vv)} + ${sf(Vpy)} = ${g1(VRv + Vv + Vpy)} V = ${e1} &#10003;`, bud(`${e1} = ${g1(p.E1)} V`, [[`${VR} = ${sf(VRv)} V`, VRv, C_R], [`${Vp} = ${sf(Vv)} V`, Vv, "#c9b8ef"], [`${VPY} = ${sf(Vpy)} V`, Vpy, C_XY]])]},
         {cap:`Without the voltmeter, ${VXP} would be ${sf(V0)} V. The voltmeter lowers it because it draws current. A potentiometer at balance draws <b>no</b> current, which is why it measures emf more accurately.`, st:{}, w:[`<span class="pw-note">Compare: without the voltmeter, ${VXP} = ${sf(V0)} V</span>`], end:1}
       ]}; } }
   ];
@@ -7086,7 +7108,7 @@ SIMS.potwe = el => {
   /* ---------- layout ---------- */
   el.classList.add("pw");
   el.innerHTML = `<div class="simh">Watch it: potentiometer worked examples</div>
-    <div class="pw-rule"><b>The method for every question:</b> <span>&#9312; Primary circuit: find ${VXY} (if anything else is in the driver loop, find I first).</span> <span>&#9313; Secondary circuit at balance: no current, so ${VXP} = emf of the cell.</span> <span>&#9314; V &prop; l, so ${F(VXP, VXY)} = ${F(lXP, lXY)}.</span></div>
+    <div class="pw-rule"><b>The method for every question:</b> <span>&#9312; The driver cell is the <b>supplier</b>: <span class="pw-key">${e1} = ${VXY} + ${Vr} + ${VR}</span>. The shares added together can never be more than ${e1}.</span> <span>&#9313; Expand with V = IR: ${e1} = I${RXY} + I${r1} + IR = I(${RXY} + ${r1} + R). Find I, then ${VXY} = I${RXY}.</span> <span>&#9314; At balance no current flows in the secondary circuit, so ${VXP} = emf of the cell.</span> <span>&#9315; V &prop; l, so ${F(VXP, VXY)} = ${F(lXP, lXY)}.</span></div>
     <div class="pw-tabs">${TYPES.map((t, i) => `<button type="button" class="pw-tab" data-i="${i}">${t.name}</button>`).join("")}</div>
     <div class="pw-clue"></div>
     <div class="exq pw-q"></div>
