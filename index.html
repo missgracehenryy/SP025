@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="site-version" content="2026-12-12a">
 <title>SP025 Physics with @missgracehenry</title>
 <style>
 :root{--bg:#f5f4ef;--card:#fff;--ink:#1b2232;--muted:#5b6476;--line:#e2dfd6;--brand:#173f63;--brand2:#2a6aa3;--ok:#1d7448;--okbg:#e5f3eb;--mid:#9a6200;--midbg:#fcf1db;--bad:#ad2a20;--badbg:#fbe8e5}
@@ -7445,6 +7446,37 @@ new MutationObserver(syncFocus).observe(app, {childList:true});
 
 if(location.hash === "#teacher") renderTeacher(); else renderHome();
 pvBar(); syncFocus();
+
+/* ---------- "New version available" banner ----------
+   Checks the live page now and then. If it differs from the copy this browser is running, asks the student to refresh.
+   Bump the site-version meta tag in <head> with every update (the content check below also catches a missed bump). */
+(function(){
+  if(!/^https?:$/.test(location.protocol)) return;
+  const mine = (document.querySelector('meta[name="site-version"]') || {}).content || "";
+  let base = null, shown = false;
+  const hash = t => { let h = 0; for(let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h; };
+  function show(){ if(shown) return; shown = true;
+    const d = document.createElement("div"); d.id = "newver";
+    d.innerHTML = '<span><b>The site has been updated.</b> Refresh to get the latest version. Your progress is saved.</span><button type="button">Refresh now</button>';
+    d.querySelector("button").onclick = async () => { try{ await flushQueue(); }catch(e){} location.reload(); };
+    document.body.appendChild(d); }
+  async function check(){
+    if(shown) return;
+    try{ const r = await fetch(location.pathname + "?v=" + Date.now(), { cache:"no-store" }); if(!r.ok) return;
+      const t = await r.text(), v = (t.match(/<meta name="site-version" content="([^"]*)"/) || [])[1] || "", h = hash(t);
+      if(v && mine && v !== mine) return show();
+      if(base === null) base = h; else if(h !== base) show();
+    }catch(e){} }
+  setTimeout(check, 4000);
+  setInterval(check, 10 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") check(); });
+})();
 </script>
+<style>
+#newver{position:fixed;left:12px;right:12px;top:12px;z-index:100;max-width:620px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:#173f63;color:#fff;border-radius:12px;padding:10px 12px 10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.25);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;animation:nvIn .35s ease}
+#newver button{background:#ffd98a;color:#173f63;border:0;border-radius:999px;padding:7px 14px;font:700 13.5px inherit;cursor:pointer;flex:none}
+@keyframes nvIn{from{transform:translateY(-20px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#newver{animation:none}}
+</style>
 </body>
 </html>
