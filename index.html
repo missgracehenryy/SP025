@@ -6906,7 +6906,7 @@ SIMS.potwe = el => {
       wires += `<path d="M${X} ${W} V255 M${X} 205 H${gx} V255 H${X} M${gx} 205 V${gy+13}" fill="none" stroke="${INK}" stroke-width="2"/>`;
       comps += cellS(105, 205) + ST(105, 232, E, 2, c.E2 ? ` = ${c.E2}` : "");
       comps += zig(140, 176, 205) + ST(158, 232, "r", 2, c.r2 ? ` = ${c.r2}` : "");
-      comps += box(85, 130, 255) + `<text x="107" y="276" font-size="12" text-anchor="middle" fill="${INK}">R = ${c.R}</text>`;
+      comps += box(85, 130, 255) + `<text x="107" y="276" font-size="12" text-anchor="middle" fill="${INK}">R = ${c.RS}</text>`;
       comps += `<rect x="168" y="244" width="40" height="16" fill="#fff"/><circle cx="172" cy="255" r="3" fill="${INK}"/><circle cx="204" cy="255" r="3" fill="${INK}"/><line id="pwSw" x1="172" y1="255" x2="201" y2="238" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/><text x="188" y="276" font-size="12" text-anchor="middle" fill="${INK}">S</text>`;
       comps += meter(gx, gy, "G", "pwG");
       leadD = x => `M${gx} ${gy-13} V${Lh} H${x} V${jy}`;
@@ -7066,7 +7066,7 @@ SIMS.potwe = el => {
     asks:[{k:"E2", lab:`(a) ${e2}`, u:"V"}, {k:"r2", lab:`(b) ${r2}`, u:OM}],
     hint:`Primary: ${e1} = ${VXY} + ${Vr} = I(${RXY} + ${r1}). S open: ${VXP} = ${e2}. S closed: cell 2 supplies the small loop, ${e2} = ${VR} + V<sub>r2</sub> = I<sub>2</sub>R + I<sub>2</sub>${r2}, with ${VR} = ${VXP}&prime;.`,
     solve:p => { const I = p.E1 / (p.r1 + p.Rw), V = I * p.Rw, Vr1 = I * p.r1, E2 = p.l0 / 100 * V, V1 = p.l1 / 100 * V, I2 = V1 / p.R, Vr2 = E2 - V1, rr2 = Vr2 / I2;
-      return { cfg:{sec:"cellS", E1:`${g1(p.E1)} V`, r1:`${g1(p.r1)} ${OM}`, R:`${g1(p.R)} ${OM}`},
+      return { cfg:{sec:"cellS", E1:`${g1(p.E1)} V`, r1:`${g1(p.r1)} ${OM}`, RS:`${g1(p.R)} ${OM}`},
       q:`The driver cell has emf ${g1(p.E1)} V and internal resistance ${g1(p.r1)} ${OM}. Wire XY is 100 cm long with resistance ${g1(p.Rw)} ${OM}. With switch S open, the balance length is ${g1(p.l0)} cm. With S closed (a ${g1(p.R)} ${OM} resistor across cell 2), the balance length is ${g1(p.l1)} cm.<br>(a) Find the emf ${e2}.<br>(b) Find the internal resistance ${r2}.`,
       giv:[`${e1} = ${g1(p.E1)} V, ${r1} = ${g1(p.r1)} ${OM}`, `${RXY} = ${g1(p.Rw)} ${OM}, ${lXY} = 100 cm`, `S open: ${lXP} = ${g1(p.l0)} cm`, `S closed: ${lXP}&prime; = ${g1(p.l1)} cm, R = ${g1(p.R)} ${OM}`],
       ans:{E2, r2:rr2}, ansTxt:`(a) ${e2} = ${sf(E2)} V &nbsp; (b) ${r2} = ${sf(rr2)} ${OM}`,
