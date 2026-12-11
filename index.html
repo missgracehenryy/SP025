@@ -385,6 +385,56 @@ body.focus .catfaces,body.focus .peeker,body.focus .paws,body.focus .bgcats{disp
 .remclose{margin-top:10px;width:100%}
 .btn.late{border-color:#ad2a20!important;color:#ad2a20}.btn.late small{color:#ad2a20}
 .btn.done small{color:#1d7448}
+/* 3.9 potentiometer worked-example player */
+.pw .pw-rule{font-size:13.5px;line-height:1.6;background:#f3f0fa;border-radius:8px;padding:8px 10px;margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.pw .pw-rule b{color:#6b4fa0;width:100%}
+.pw-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.pw-tab{border:1px solid #6b4fa0;background:#fff;color:#6b4fa0;border-radius:999px;padding:6px 11px;font:600 12.5px/1.2 system-ui,sans-serif;cursor:pointer;text-align:left}
+.pw-tab.on{background:#6b4fa0;color:#fff}
+.pw-clue{font-size:13px;color:var(--muted);margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pw-pill{background:#6b4fa0;color:#fff;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:700}
+.pw .pw-q{margin:8px 0 10px}.pw .pw-q p{margin:4px 0 6px;line-height:1.55}
+.pw-given{display:flex;flex-wrap:wrap;gap:5px}.pw-given span{background:#eef2f7;border-radius:6px;padding:2px 8px;font-size:13px}
+.pw-stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:760px){.pw-stage{grid-template-columns:1fr}}
+.pw-screen{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.pw-svg{width:100%;height:auto;display:block;font-family:system-ui,sans-serif}
+.pw-fade{transition:opacity .45s}
+.pw-flow{stroke-dasharray:3 13;stroke-linecap:round;animation:pwdash .8s linear infinite}
+@keyframes pwdash{to{stroke-dashoffset:-16}}
+.pw-cap{background:#1b2232;color:#fff;padding:10px 12px;font-size:14.5px;line-height:1.5;min-height:5.2em}
+.pw-cap b{color:#ffd98a}.pw-cap.in{animation:pwin .4s ease}
+@keyframes pwin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.pw-ctl{display:flex;align-items:center;gap:5px;padding:7px 8px;background:#262f43}
+.pw-b{width:34px;height:30px;border:0;border-radius:7px;background:#3a4560;color:#fff;font-size:12px;cursor:pointer;flex:0 0 auto;padding:0}
+.pw-b:hover{background:#4c5a7c}.pw-play{width:42px;background:#6b4fa0;font-size:14px}.pw-play:hover{background:#7d61b4}
+.pw-prog{flex:1;display:flex;gap:3px;min-width:60px}
+.pw-seg{flex:1;height:7px;border-radius:4px;background:#4a5470;cursor:pointer;overflow:hidden;position:relative}
+.pw-seg i{position:absolute;left:0;top:0;bottom:0;width:0;background:#b9a3e3}
+.pw-seg.done i{width:100%}.pw-seg.cur{background:#5d6787}.pw-seg.cur i{background:#d7c8f5}
+@keyframes pwfill{from{width:0}to{width:100%}}
+.pw-cnt{color:#c9cfdd;font-size:12px;min-width:30px;text-align:right;font-variant-numeric:tabular-nums}
+.pw-work{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;font-size:15px;line-height:1.9;overflow-x:auto;min-height:120px}
+.pw-line{padding:1px 6px;border-left:3px solid transparent;margin:2px 0}
+.pw-line.new{border-left-color:#6b4fa0;background:#f3f0fa;animation:pwin .45s ease}
+.pw-note{color:var(--muted);font-size:13px}
+.pw-ans{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--okbg);color:var(--ok);font-weight:700;animation:pwin .45s ease}
+.pw-try{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
+.pw-th{font-weight:700;color:var(--brand);font-size:15px}.pw-th .pw-note{font-weight:400;margin-left:6px}
+.pw-tq{line-height:1.55;margin:6px 0 8px}
+.pw-ins{display:grid;gap:8px}
+.pw-in{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}
+.pw-in input{width:120px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.pw-in input.right{border-color:var(--ok);background:var(--okbg)}.pw-in input.wrong{border-color:var(--bad);background:var(--badbg)}
+.pw-u{color:var(--muted)}.pw-mark.ok{color:var(--ok)}.pw-mark.no{color:var(--bad)}
+.pw-tb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pw-fb{margin-top:8px;font-size:14px;line-height:1.6;border-radius:8px}
+.pw-fb.good,.pw-fb.bad{padding:8px 10px}.pw-fb.good{background:var(--okbg);color:var(--ok)}.pw-fb.bad{background:var(--badbg);color:var(--bad)}
+.pw-sol{margin-top:8px;font-size:15px;line-height:1.9;overflow-x:auto}
+.pw-backex{padding:5px 10px!important;font-size:12.5px!important}
+@media(prefers-reduced-motion:reduce){.pw-flow{animation:none;stroke-dasharray:none}.pw-cap.in,.pw-line.new,.pw-ans{animation:none}}
+@media(max-width:560px){.pw-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}.pw-tab{flex:0 0 auto}}
+@media(max-width:480px){.pw-cap{font-size:14px}.pw-b{width:30px}.pw-play{width:38px}}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" onload="window.renderTex&&renderTex()"></script>
@@ -4125,7 +4175,10 @@ ${fx("V\\propto l||V=kl||\\dfrac{\\varepsilon_1}{\\varepsilon_2}=\\dfrac{l_1}{l_
 <li><b>Comparing two emfs:</b> find the balance length for each cell. Since k is the same, &epsilon;<sub>1</sub>/&epsilon;<sub>2</sub> = l<sub>1</sub>/l<sub>2</sub>.</li>
 <li><b>Measuring internal resistance:</b> find the balance length l<sub>0</sub> for the cell alone (its emf), then l with a known resistor R connected across the cell (its terminal p.d.). Then r = R(l<sub>0</sub> &minus; l)/l.</li></ul>
 ${ex("balance length", `<div class="exq"><div class="exh">Question</div><p>In a potentiometer, a driver cell of emf 2.0 V (negligible internal resistance) is connected across a uniform wire 100 cm long with resistance 4.0 &Omega;. A cell of emf 1.2 V is being tested.</p><ol class="parts"><li><span class="pl">(a)</span> Calculate the balance length.</li><li><span class="pl">(b)</span> A 1.0 &Omega; resistor is now connected in series with the driver cell. Calculate the new balance length.</li></ol></div><div class="exh">Solution</div><div class="pl2">(a)</div><p>The full 2.0 V is across the 1.00 m wire:</p><div class="calc"><div>k = V/l</div><div>k = 2.0/1.00</div><div><b>k = 2.0 V m<sup>&minus;1</sup></b></div></div><div class="calc"><div>l = &epsilon;/k</div><div>l = 1.2/2.0</div><div><b>l = 0.60 m (60 cm)</b></div></div><div class="pl2">(b)</div><div class="calc"><div>I = 2.0/(4.0 + 1.0)</div><div><b>I = 0.40 A</b></div></div><div class="calc"><div>V<sub>wire</sub> = IR<sub>wire</sub></div><div>V<sub>wire</sub> = 0.40 &times; 4.0</div><div><b>V<sub>wire</sub> = 1.6 V</b></div></div><div class="calc"><div>k = 1.6/1.00</div><div><b>k = 1.6 V m<sup>&minus;1</sup></b></div></div><div class="calc"><div>l = 1.2/1.6</div><div><b>l = 0.75 m (75 cm)</b></div></div>`)}
-${trap(`Forgetting that adding resistance to the <b>driver</b> circuit changes k. Less current along the wire means a smaller potential drop per metre, so the balance length gets longer.`)}`;
+${trap(`Forgetting that adding resistance to the <b>driver</b> circuit changes k. Less current along the wire means a smaller potential drop per metre, so the balance length gets longer.`)}
+<h4>Worked examples: every type of potentiometer question</h4>
+<p>Choose a question type, press &#9654; and watch the solution build up step by step, like a short video. You can pause, go back a step, or tap the bar to jump. Then do the <b>Your turn</b> question underneath: same type, new numbers.</p>
+<div class="sim" data-sim="potwe"></div>`;
 
 })();
 (function(){
@@ -6778,6 +6831,388 @@ SIMS.grating = el => {
       <table class="cmp simtab"><tr><th>Order m</th><th>&theta; from d sin &theta; = m&lambda;</th></tr>${rows}</table>`;
   });
 };
+/* 3.9 Potentiometer: animated worked examples (video-style player) + Your turn practice */
+const PW_MEM = { tab:0, rnd:{} };
+SIMS.potwe = el => {
+  const E = "&#949;", OM = "&#937;", F = simFr;
+  const sb = t => `<sub>${t}</sub>`;
+  const e1 = E+sb(1), e2 = E+sb(2), r1 = "r"+sb(1), r2 = "r"+sb(2);
+  const lXP = "l"+sb("XP"), lXY = "l"+sb("XY"), RXY = "R"+sb("XY"), VXY = "V"+sb("XY"), VXP = "V"+sb("XP");
+  const sf = (v, n=3) => { if(!isFinite(v)) return "?"; let s = Math.abs(v) >= 1000 ? v.toFixed(0) : v.toPrecision(n); return /e/.test(s) ? v.toFixed(4) : s; };
+  const g1 = v => (+v).toFixed(1), g2 = v => (+v).toFixed(2);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const rr = (a, b, st) => { const n = Math.round((b - a) / st); return +(a + st * Math.floor(Math.random() * (n + 1))).toFixed(3); };
+  /* SVG text with subscript: "ε" + "1" + " = 4.0 V" */
+  const ST = (x, y, main, sub, rest="", o={}) => `<text x="${x}" y="${y}" font-size="${o.s||12}" fill="${o.c||"#1b2232"}" text-anchor="${o.a||"middle"}"${o.b?' font-weight="700"':""}>${main}${sub!=null&&sub!==""?`<tspan dy="3" font-size="${(o.s||12)-3}">${sub}</tspan><tspan dy="-3">${rest}</tspan>`:rest}</text>`;
+
+  /* ---------- circuit drawing ---------- */
+  const X = 50, Y = 330, T = 40, W = 118, INK = "#1b2232", PUR = "#6b4fa0";
+  const HI1 = "rgba(56,184,160,.32)", HI2 = "rgba(236,104,164,.30)", FLW = "#e07a1f";
+  const cellS = (x, y) => `<rect x="${x-4}" y="${y-15}" width="8" height="30" fill="#fff"/><line x1="${x-4}" y1="${y-12}" x2="${x-4}" y2="${y+12}" stroke="${INK}" stroke-width="2"/><line x1="${x+4}" y1="${y-6}" x2="${x+4}" y2="${y+6}" stroke="${INK}" stroke-width="5"/>`;
+  const zig = (x1, x2, y) => { const n = 6, d = (x2 - x1) / n; let p = `M${x1} ${y}`; for(let i = 0; i < n; i++) p += ` L${x1 + d*(i+.5)} ${y + (i%2 ? 6 : -6)}`; p += ` L${x2} ${y}`;
+    return `<rect x="${x1}" y="${y-8}" width="${x2-x1}" height="16" fill="#fff"/><path d="${p}" fill="none" stroke="${INK}" stroke-width="1.8"/>`; };
+  const box = (x1, x2, y) => `<rect x="${x1}" y="${y-8}" width="${x2-x1}" height="16" rx="3" fill="#f6e3c8" stroke="${INK}" stroke-width="1.5"/>`;
+  const meter = (x, y, t, id) => `<g id="${id}"><circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="${INK}" stroke-width="2" class="pw-gc"/><text x="${x}" y="${y+5}" font-size="14" font-weight="700" text-anchor="middle" fill="${INK}">${t}</text></g>`;
+
+  function buildSVG(c){
+    const sec = c.sec, H = {cell:252, two:284, cellS:284, volt:252}[sec];
+    let gx, gy, Lh, wires = "", comps = "", secHi, secFlow = null, leadD;
+    const jy = W + 15;
+    if(sec === "cell"){
+      gx = 250; gy = 212; Lh = 168;
+      wires += `<path d="M${X} ${W} V${gy} H${gx}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+      comps += cellS(118, gy) + ST(118, gy+30, E, 2, c.E2 ? ` = ${c.E2}` : "", {s:12});
+      if(c.r2){ comps += zig(160, 196, gy) + ST(178, gy+30, "r", 2, ` = ${c.r2}`, {s:12}); }
+      comps += meter(gx, gy, "G", "pwG");
+      leadD = x => `M${gx} ${gy-13} V${Lh} H${x} V${jy}`;
+      secHi = x => `M${X} ${W} V${gy} H${gx} V${Lh} H${x} V${W} Z`;
+    } else if(sec === "two"){
+      gx = 285; gy = 228; Lh = 168;
+      wires += `<path d="M${X} ${W} V255 M${X} 200 H196 M${X} 255 H196 M240 ${gy} H${gx}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+      comps += cellS(118, 200) + ST(155, 192, E, 1, c.Ea ? ` = ${c.Ea}` : "");
+      comps += cellS(118, 255) + ST(155, 247, E, 2, c.Eb ? ` = ${c.Eb}` : "");
+      comps += `<circle cx="200" cy="200" r="3.5" fill="${INK}"/><circle cx="200" cy="255" r="3.5" fill="${INK}"/><circle cx="240" cy="${gy}" r="3.5" fill="${INK}"/>`;
+      comps += `<text x="200" y="192" font-size="11" text-anchor="middle" fill="${INK}">1</text><text x="200" y="272" font-size="11" text-anchor="middle" fill="${INK}">2</text>`;
+      comps += `<line id="pwBlade" x1="240" y1="${gy}" x2="203" y2="202" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`;
+      comps += meter(gx, gy, "G", "pwG");
+      leadD = x => `M${gx} ${gy-13} V${Lh} H${x} V${jy}`;
+      secHi = (x, sel) => sel === 2 ? `M${X} ${W} V255 H200 L240 ${gy} H${gx} V${Lh} H${x} V${W} Z` : `M${X} ${W} V200 H200 L240 ${gy} H${gx} V${Lh} H${x} V${W} Z`;
+    } else if(sec === "cellS"){
+      gx = 250; gy = 176; Lh = 150;
+      wires += `<path d="M${X} ${W} V255 M${X} 205 H${gx} V255 H${X} M${gx} 205 V${gy+13}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+      comps += cellS(105, 205) + ST(105, 232, E, 2, c.E2 ? ` = ${c.E2}` : "");
+      comps += zig(140, 176, 205) + ST(158, 232, "r", 2, c.r2 ? ` = ${c.r2}` : "");
+      comps += box(85, 130, 255) + `<text x="107" y="276" font-size="12" text-anchor="middle" fill="${INK}">R = ${c.R}</text>`;
+      comps += `<rect x="168" y="244" width="40" height="16" fill="#fff"/><circle cx="172" cy="255" r="3" fill="${INK}"/><circle cx="204" cy="255" r="3" fill="${INK}"/><line id="pwSw" x1="172" y1="255" x2="201" y2="238" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/><text x="188" y="276" font-size="12" text-anchor="middle" fill="${INK}">S</text>`;
+      comps += meter(gx, gy, "G", "pwG");
+      leadD = x => `M${gx} ${gy-13} V${Lh} H${x} V${jy}`;
+      secHi = x => `M${X} ${W} V205 H${gx} V${Lh} H${x} V${W} Z`;
+      secFlow = `M98 205 H${X} V255 H${gx} V205 H112`;
+    } else { /* volt */
+      gx = 130; gy = 205;
+      comps += meter(gx, gy, "V", "pwG") + ST(gx, gy+31, "R", "V", ` = ${c.RV}`);
+      leadD = x => `M${X} ${W} V${gy} H${x} V${jy}`;
+      secHi = x => `M${X} ${W} V${gy} H${x} V${W} Z`;
+      secFlow = "dyn";
+    }
+    /* primary components */
+    let pc = cellS(98, T) + (c.E1 ? ST(98, T-18, E, 1, ` = ${c.E1}`) : `<text x="98" y="${T-18}" font-size="12" text-anchor="middle" fill="${INK}">driver cell</text>`);
+    if(c.r1) pc += zig(152, 188, T) + ST(172, T-18, "r", 1, ` = ${c.r1}`);
+    if(c.R) pc += `<g id="pwR">${box(225, 265, T)}<text x="245" y="${T-18}" font-size="12" text-anchor="middle" fill="${INK}">R = ${c.R}</text></g>`;
+    const priPath = `M${X} ${W} V${T} H${Y} V${W} Z`;
+    const priFlow = `M94 ${T} H${X} V${W} H${Y} V${T} H102`;
+    return { H, gx, gy, secHi, leadD, secFlow, svg: `<svg class="pw-svg" viewBox="0 0 380 ${H}" aria-label="Potentiometer circuit">
+      <path id="pwHi1" d="${priPath}" fill="none" stroke="${HI1}" stroke-width="12" stroke-linejoin="round" class="pw-fade" opacity="0"/>
+      <path id="pwHi2" d="" fill="none" stroke="${HI2}" stroke-width="12" stroke-linejoin="round" class="pw-fade" opacity="0"/>
+      <path d="M${X} ${W} V${T} H${Y} V${W}" fill="none" stroke="${INK}" stroke-width="2"/>
+      ${wires}
+      <path id="pwLead" d="" fill="none" stroke="${INK}" stroke-width="2"/>
+      <line x1="${X}" y1="${W}" x2="${Y}" y2="${W}" stroke="#8a6d3b" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="${X}" cy="${W}" r="4" fill="${INK}"/><circle cx="${Y}" cy="${W}" r="4" fill="${INK}"/>
+      <text x="${X-12}" y="${W+5}" font-size="14" font-weight="700" text-anchor="middle">X</text><text x="${Y+12}" y="${W+5}" font-size="14" font-weight="700" text-anchor="middle">Y</text>
+      ${pc}${comps}
+      <path id="pwF1" d="${priFlow}" fill="none" stroke="${FLW}" stroke-width="3" class="pw-flow pw-fade" opacity="0"/>
+      <path id="pwF2" d="${secFlow && secFlow !== "dyn" ? secFlow : ""}" fill="none" stroke="#2a8a3a" stroke-width="3" class="pw-flow pw-fade" opacity="0"/>
+      <g id="pwBr" class="pw-fade" opacity="0"><path id="pwBrL" d="" fill="none" stroke="${PUR}" stroke-width="1.5"/><text id="pwBrT" x="0" y="${W-26}" font-size="12" font-weight="700" text-anchor="middle" fill="${PUR}"></text></g>
+      <g id="pwJ"><path d="M0 ${W+3} L-7 ${W+16} L7 ${W+16} Z" fill="${PUR}"/><text x="0" y="${W-8}" font-size="13" font-weight="700" text-anchor="middle" fill="${PUR}">P</text></g>
+      <text id="pwTag" x="190" y="68" font-size="13" font-weight="700" text-anchor="middle" fill="#b5651d" class="pw-fade" opacity="0"></text>
+      <text id="pwGt" x="${gx + 18}" y="${gy + 4}" font-size="12" font-weight="700" text-anchor="start" fill="#1d7448" class="pw-fade" opacity="0"></text>
+    </svg>` };
+  }
+
+  /* ---------- the 8 question types ---------- */
+  const given = a => `<div class="pw-given">${a.map(x => `<span>${x}</span>`).join("")}</div>`;
+  const TYPES = [
+  { name:"1. No resistance in the driver", clue:"Driver cell + wire only: find the balance length",
+    ex:{E1:2.5, Rw:4.0, E2:1.6},
+    rnd:() => { const E1 = pick([2.0,2.5,3.0,4.0,4.5]); return {E1, Rw:pick([2.0,4.0,5.0,6.0]), E2:+(E1*rr(0.3,0.9,0.05)).toFixed(1)}; },
+    asks:[{k:"l", lab:lXP, u:"cm"}],
+    hint:`With nothing else in the driver circuit, ${VXY} = ${e1}. At balance ${VXP} = ${e2}. Then use ratio of V = ratio of l.`,
+    solve:p => { const l = p.E2 / p.E1 * 100;
+      return { cfg:{sec:"cell", E1:`${g1(p.E1)} V`, E2:`${g1(p.E2)} V`},
+      q:`The driver cell ${e1} has emf ${g1(p.E1)} V and negligible internal resistance. The uniform wire XY is 100 cm long with resistance ${g1(p.Rw)} ${OM}. The cell under test has emf ${e2} = ${g1(p.E2)} V. Find the balance length ${lXP} when the galvanometer reads zero.`,
+      giv:[`${e1} = ${g1(p.E1)} V (r negligible)`, `${e2} = ${g1(p.E2)} V`, `${lXY} = 100 cm`, `${RXY} = ${g1(p.Rw)} ${OM}`],
+      ans:{l}, ansTxt:`${lXP} = ${sf(l)} cm`,
+      steps:[
+        {cap:`Two circuits share the wire XY. The top loop (driver cell and wire) is the <b>primary circuit</b>. The bottom loop (cell under test, galvanometer and jockey P) is the <b>secondary circuit</b>.`, st:{pri:1, sec:1, j:18}, w:[`<i>Given:</i> ${e1} = ${g1(p.E1)} V, ${e2} = ${g1(p.E2)} V, ${lXY} = 100 cm`]},
+        {cap:`Primary circuit first. Current flows from the driver cell through the whole wire. There is no internal resistance and no extra resistor, so the <b>whole emf</b> is across the wire.`, st:{sec:0, fP:1, tag:`V_XY = ${g1(p.E1)} V`}, w:[`${VXY} = ${e1} = ${g1(p.E1)} V &nbsp;<span class="pw-note">(no r, no R)</span>`]},
+        {cap:`Now the secondary circuit. The jockey is moved along the wire until the galvanometer reads <b>zero</b>. That point is the balance point.`, st:{pri:0, sec:1, slide:1, j:l, g:"0", L:"?"}, w:[`At balance, I<sub>G</sub> = 0`]},
+        {cap:`No current flows through ${e2}, so no voltage is lost inside it. The voltage across XP is exactly ${e2}.`, st:{}, w:[`${VXP} = ${e2} = ${g1(p.E2)} V`]},
+        {cap:`On a uniform wire, voltage is proportional to length. So the <b>ratio of voltages equals the ratio of lengths</b>.`, st:{pri:1}, w:[`${F(VXP, VXY)} = ${F(lXP, lXY)}`]},
+        {cap:`Rearrange for ${lXP} and substitute the numbers.`, st:{L:`${sf(l)} cm`}, w:[`${lXP} = ${F(VXP, VXY)} &times; ${lXY}`, `${lXP} = ${F(g1(p.E2), g1(p.E1))} &times; 100 = <b>${sf(l)} cm</b>`]},
+        {cap:`Check: ${e2} is smaller than ${VXY}, so the balance point lies on the wire. Notice the wire's resistance was not needed here.`, st:{}, w:[], end:1}
+      ]}; } },
+
+  { name:"2. Driver cell has internal resistance", clue:"r₁ in the driver: find I first, then V_XY",
+    ex:{E1:4.0, r1:1.0, Rw:6.0, l:55.0},
+    rnd:() => ({E1:pick([2.0,3.0,4.0,6.0]), r1:pick([0.5,1.0,1.5,2.0]), Rw:pick([4.0,5.0,6.0,8.0]), l:rr(30,90,0.5)}),
+    asks:[{k:"E2", lab:e2, u:"V"}],
+    hint:`${VXY} is not ${e1} because of ${r1}. Find I = ${e1}/(${r1} + ${RXY}), then ${VXY} = I${RXY}, then ${e2} = (${lXP}/${lXY})${VXY}.`,
+    solve:p => { const I = p.E1 / (p.r1 + p.Rw), V = I * p.Rw, E2 = p.l / 100 * V;
+      return { cfg:{sec:"cell", E1:`${g1(p.E1)} V`, r1:`${g1(p.r1)} ${OM}`, E2:"?"},
+      q:`The driver cell has emf ${g1(p.E1)} V and internal resistance ${g1(p.r1)} ${OM}. The uniform wire XY is 100 cm long with resistance ${g1(p.Rw)} ${OM}. The galvanometer reads zero when ${lXP} = ${g1(p.l)} cm. Find the emf ${e2} of the cell under test.`,
+      giv:[`${e1} = ${g1(p.E1)} V`, `${r1} = ${g1(p.r1)} ${OM}`, `${lXY} = 100 cm`, `${RXY} = ${g1(p.Rw)} ${OM}`, `${lXP} = ${g1(p.l)} cm`],
+      ans:{E2}, ansTxt:`${e2} = ${sf(E2)} V`,
+      steps:[
+        {cap:`Read the circuit. This time the driver cell has an internal resistance ${r1}. That changes the primary circuit.`, st:{pri:1, j:p.l, L:`${g1(p.l)} cm`}, w:[`<i>Given:</i> ${e1} = ${g1(p.E1)} V, ${r1} = ${g1(p.r1)} ${OM}, ${RXY} = ${g1(p.Rw)} ${OM}, ${lXP} = ${g1(p.l)} cm`]},
+        {cap:`Some of the emf is used up inside the cell (across ${r1}). So the voltage across the wire is <b>less than</b> ${e1}. We must find the current first.`, st:{fP:1}, w:[`${VXY} &ne; ${e1} &nbsp;<span class="pw-note">(because of ${r1})</span>`]},
+        {cap:`The primary circuit is a simple series loop: ${e1} = I(${r1} + ${RXY}).`, st:{tag:`I = ${sf(I)} A`}, w:[`I = ${F(e1, `${r1} + ${RXY}`)} = ${F(g1(p.E1), `${g1(p.r1)} + ${g1(p.Rw)}`)} = <b>${sf(I)} A</b>`]},
+        {cap:`Use Ohm's law on the <b>wire only</b> to get the voltage across XY.`, st:{tag:`V_XY = ${sf(V)} V`}, w:[`${VXY} = I${RXY} = (${sf(I)})(${g1(p.Rw)}) = <b>${sf(V)} V</b>`]},
+        {cap:`Secondary circuit: at balance the galvanometer reads zero, so no current flows through ${e2}. The voltage across XP equals ${e2}.`, st:{pri:0, sec:1, g:"0"}, w:[`${VXP} = ${e2}`]},
+        {cap:`Ratio of voltages equals ratio of lengths. Rearrange for ${e2}.`, st:{pri:1}, w:[`${F(e2, VXY)} = ${F(lXP, lXY)}`, `${e2} = ${F(g1(p.l), "100")} &times; ${sf(V)} = <b>${sf(E2)} V</b>`]},
+        {cap:`Check: ${e2} must be smaller than ${VXY} (${sf(V)} V), and it is. Using ${e1} instead of ${VXY} here is the most common mistake.`, st:{}, w:[], end:1}
+      ]}; } },
+
+  { name:"3. Resistor added to the driver", clue:"Find the balance length, then the new one after R is added",
+    ex:{E1:3.0, Rw:4.0, E2:1.8, R:2.0},
+    rnd:() => { for(;;){ const E1 = pick([2.0,3.0,4.0,6.0]), Rw = pick([4.0,5.0,6.0,8.0]), R = pick([1.0,2.0,3.0,4.0]); const V2 = E1*Rw/(Rw+R); const E2 = +(V2*rr(0.4,0.92,0.04)).toFixed(1); if(E2 > 0.2 && E2 < V2*0.97) return {E1, Rw, R, E2}; } },
+    asks:[{k:"la", lab:`(a) ${lXP}`, u:"cm"}, {k:"lb", lab:`(b) new ${lXP}`, u:"cm"}],
+    hint:`(a) ${VXY} = ${e1}. (b) With R in series, I = ${e1}/(R + ${RXY}) and ${VXY} = I${RXY} is smaller, so the balance length gets longer.`,
+    solve:p => { const la = p.E2 / p.E1 * 100, I = p.E1 / (p.R + p.Rw), V = I * p.Rw, lb = p.E2 / V * 100;
+      return { cfg:{sec:"cell", E1:`${g1(p.E1)} V`, R:`${g1(p.R)} ${OM}`, E2:`${g1(p.E2)} V`},
+      q:`The driver cell has emf ${g1(p.E1)} V and negligible internal resistance. Wire XY is 100 cm long with resistance ${g1(p.Rw)} ${OM}. The cell under test has emf ${g1(p.E2)} V.<br>(a) Find the balance length ${lXP}.<br>(b) A ${g1(p.R)} ${OM} resistor is connected in series with the driver cell. Find the new balance length.`,
+      giv:[`${e1} = ${g1(p.E1)} V (r negligible)`, `${e2} = ${g1(p.E2)} V`, `${lXY} = 100 cm`, `${RXY} = ${g1(p.Rw)} ${OM}`, `R = ${g1(p.R)} ${OM} (part b)`],
+      ans:{la, lb}, ansTxt:`(a) ${sf(la)} cm &nbsp; (b) ${sf(lb)} cm`,
+      steps:[
+        {cap:`Part (a) first. The resistor is not connected yet, so the primary circuit is just the driver cell and the wire.`, st:{pri:1, fP:1, Ron:0, j:15, tag:`V_XY = ${g1(p.E1)} V`}, w:[`<b>(a)</b> ${VXY} = ${e1} = ${g1(p.E1)} V`]},
+        {cap:`Find the balance point. At balance there is no current through ${e2}, so ${VXP} = ${e2}.`, st:{pri:0, sec:1, slide:1, j:la, g:"0", L:"?"}, w:[`${VXP} = ${e2} = ${g1(p.E2)} V`]},
+        {cap:`Ratio of voltages equals ratio of lengths.`, st:{L:`${sf(la)} cm`}, w:[`${lXP} = ${F(VXP, VXY)} &times; ${lXY} = ${F(g1(p.E2), g1(p.E1))} &times; 100 = <b>${sf(la)} cm</b>`]},
+        {cap:`Part (b). A resistor R is added in series with the driver cell. The total resistance of the primary circuit goes up, so the current along the wire goes <b>down</b>.`, st:{Ron:1, pri:1, sec:0, g:null, tag:`I = ${sf(I)} A`}, w:[`<b>(b)</b> I = ${F(e1, `R + ${RXY}`)} = ${F(g1(p.E1), `${g1(p.R)} + ${g1(p.Rw)}`)} = <b>${sf(I)} A</b>`]},
+        {cap:`Less current means less voltage across the wire. ${VXY} is now smaller than ${e1}.`, st:{tag:`V_XY = ${sf(V)} V`}, w:[`${VXY} = I${RXY} = (${sf(I)})(${g1(p.Rw)}) = <b>${sf(V)} V</b>`]},
+        {cap:`Each centimetre of wire now has less voltage, so the jockey must move <b>further from X</b> to collect the same ${g1(p.E2)} V.`, st:{pri:0, sec:1, slide:1, j:lb, g:"0", L:"?"}, w:[`${VXP} = ${e2} = ${g1(p.E2)} V &nbsp;<span class="pw-note">(${e2} itself does not change)</span>`]},
+        {cap:`Use the ratio again with the new ${VXY}.`, st:{L:`${sf(lb)} cm`}, w:[`${lXP} = ${F(g1(p.E2), sf(V))} &times; 100 = <b>${sf(lb)} cm</b>`]},
+        {cap:`Check: the new balance length (${sf(lb)} cm) is longer than before (${sf(la)} cm). Adding resistance to the driver circuit always makes the balance length longer.`, st:{}, w:[], end:1}
+      ]}; } },
+
+  { name:"4. Driver has r and a resistor R", clue:"Both r₁ and R in the driver: I = ε₁/(r₁ + R + R_XY)",
+    ex:{E1:6.0, r1:0.5, R:5.5, Rw:4.0, l:45.0},
+    rnd:() => { for(;;){ const p = {E1:pick([3.0,4.0,6.0,9.0]), r1:pick([0.5,1.0,1.5]), R:pick([1.0,2.0,2.5,4.0,5.5]), Rw:pick([4.0,5.0,6.0]), l:rr(30,90,0.5)}; if(p.E1*p.Rw/(p.r1+p.R+p.Rw) > 0.6) return p; } },
+    asks:[{k:"E2", lab:e2, u:"V"}],
+    hint:`I = ${e1}/(${r1} + R + ${RXY}). Then ${VXY} = I${RXY} and ${e2} = (${lXP}/${lXY})${VXY}.`,
+    solve:p => { const I = p.E1 / (p.r1 + p.R + p.Rw), V = I * p.Rw, E2 = p.l / 100 * V;
+      return { cfg:{sec:"cell", E1:`${g1(p.E1)} V`, r1:`${g1(p.r1)} ${OM}`, R:`${g1(p.R)} ${OM}`, E2:"?"},
+      q:`A driver cell of emf ${g1(p.E1)} V and internal resistance ${g1(p.r1)} ${OM} is connected in series with a ${g1(p.R)} ${OM} resistor and a uniform wire XY of length 100 cm and resistance ${g1(p.Rw)} ${OM}. The galvanometer reads zero when ${lXP} = ${g1(p.l)} cm. Find ${e2}.`,
+      giv:[`${e1} = ${g1(p.E1)} V`, `${r1} = ${g1(p.r1)} ${OM}`, `R = ${g1(p.R)} ${OM}`, `${RXY} = ${g1(p.Rw)} ${OM}`, `${lXP} = ${g1(p.l)} cm`],
+      ans:{E2}, ansTxt:`${e2} = ${sf(E2)} V`,
+      steps:[
+        {cap:`The primary circuit now has <b>three</b> resistances in series: the internal resistance ${r1}, the resistor R and the wire.`, st:{pri:1, j:p.l, L:`${g1(p.l)} cm`}, w:[`<i>Given:</i> ${e1} = ${g1(p.E1)} V, ${r1} = ${g1(p.r1)} ${OM}, R = ${g1(p.R)} ${OM}, ${RXY} = ${g1(p.Rw)} ${OM}`]},
+        {cap:`Voltage is lost across ${r1} and across R, so ${VXY} is not ${e1}. Find the current with all three resistances.`, st:{fP:1, tag:`I = ${sf(I)} A`}, w:[`${e1} = I(${r1} + R + ${RXY})`, `I = ${F(g1(p.E1), `${g1(p.r1)} + ${g1(p.R)} + ${g1(p.Rw)}`)} = <b>${sf(I)} A</b>`]},
+        {cap:`Ohm's law on the wire only.`, st:{tag:`V_XY = ${sf(V)} V`}, w:[`${VXY} = I${RXY} = (${sf(I)})(${g1(p.Rw)}) = <b>${sf(V)} V</b>`]},
+        {cap:`At balance no current flows in the secondary circuit, so ${VXP} = ${e2}.`, st:{pri:0, sec:1, g:"0"}, w:[`${VXP} = ${e2}`]},
+        {cap:`Ratio of voltages equals ratio of lengths.`, st:{pri:1}, w:[`${F(e2, VXY)} = ${F(lXP, lXY)}`, `${e2} = ${F(g1(p.l), "100")} &times; ${sf(V)} = <b>${sf(E2)} V</b>`]},
+        {cap:`This is the same method as type 2. Just add every resistance in the primary loop when you find I.`, st:{}, w:[], end:1}
+      ]}; } },
+
+  { name:"5. Comparing two emfs", clue:"Two-way switch, two balance lengths: ε₁/ε₂ = l₁/l₂",
+    ex:{Ea:1.20, l1:48.0, l2:72.0},
+    rnd:() => { for(;;){ const p = {Ea:pick([1.02,1.08,1.20,1.50]), l1:rr(30,65,0.5), l2:rr(20,90,0.5)}; if(Math.abs(p.l1-p.l2) > 5) return p; } },
+    asks:[{k:"Eb", lab:e2, u:"V"}],
+    hint:`The driver circuit is unchanged, so ${e1}/${e2} = l<sub>1</sub>/l<sub>2</sub>.`,
+    solve:p => { const Eb = p.Ea * p.l2 / p.l1;
+      return { cfg:{sec:"two", Ea:`${g2(p.Ea)} V`, Eb:"?"},
+      q:`A two-way switch connects either cell 1 (emf ${e1} = ${g2(p.Ea)} V) or cell 2 (emf ${e2}) to the potentiometer. Cell 1 balances at ${g1(p.l1)} cm and cell 2 balances at ${g1(p.l2)} cm from X. Find ${e2}.`,
+      giv:[`${e1} = ${g2(p.Ea)} V`, `l<sub>1</sub> = ${g1(p.l1)} cm`, `l<sub>2</sub> = ${g1(p.l2)} cm`],
+      ans:{Eb}, ansTxt:`${e2} = ${sf(Eb)} V`,
+      steps:[
+        {cap:`The two-way switch decides which cell is connected to the galvanometer. The driver circuit stays exactly the same the whole time.`, st:{pri:1, fP:1, sel:1, j:15}, w:[`<i>Given:</i> ${e1} = ${g2(p.Ea)} V, l<sub>1</sub> = ${g1(p.l1)} cm, l<sub>2</sub> = ${g1(p.l2)} cm`]},
+        {cap:`Switch to cell 1 and find its balance point. At balance, ${e1} equals the voltage across ${g1(p.l1)} cm of wire.`, st:{pri:0, sec:1, slide:1, j:p.l1, g:"0", L:`l₁ = ${g1(p.l1)} cm`}, w:[`${e1} = V across l<sub>1</sub>`]},
+        {cap:`Switch to cell 2 and find its new balance point.`, st:{sel:2, slide:1, j:p.l2, g:"0", L:`l₂ = ${g1(p.l2)} cm`}, w:[`${e2} = V across l<sub>2</sub>`]},
+        {cap:`Same driver, same current, so every centimetre of wire has the same voltage. The emfs are in the <b>same ratio as the balance lengths</b>.`, st:{pri:1}, w:[`${F(e1, e2)} = ${F("l<sub>1</sub>", "l<sub>2</sub>")}`]},
+        {cap:`Rearrange for ${e2} and substitute.`, st:{}, w:[`${e2} = ${e1} &times; ${F("l<sub>2</sub>", "l<sub>1</sub>")} = ${g2(p.Ea)} &times; ${F(g1(p.l2), g1(p.l1))} = <b>${sf(Eb)} V</b>`]},
+        {cap:`Check: the longer balance length belongs to the bigger emf. You did not need the driver's emf or the wire's resistance at all.`, st:{}, w:[], end:1}
+      ]}; } },
+
+  { name:"6. Internal resistance of the test cell", clue:"Switch S open, then closed across R: find ε₂ and r₂",
+    ex:{E1:4.0, r1:1.0, Rw:4.0, l0:50.0, R:4.0, l1:40.0},
+    rnd:() => { for(;;){ const E1 = pick([3.0,4.0,6.0]), r1 = pick([0.5,1.0,2.0]), Rw = pick([4.0,5.0,6.0]), R = pick([2.0,3.0,4.0,5.0,6.0]), r2 = pick([0.5,1.0,1.5,2.0,2.5]);
+      const l0 = rr(50,85,0.5), l1 = +(l0 * R / (R + r2)).toFixed(1); if(l0 - l1 > 3) return {E1, r1, Rw, l0, R, l1}; } },
+    asks:[{k:"E2", lab:`(a) ${e2}`, u:"V"}, {k:"r2", lab:`(b) ${r2}`, u:OM}],
+    hint:`S open: ${VXP} = ${e2}. S closed: ${VXP}&prime; = ${e2} &minus; I<sub>2</sub>${r2}, with I<sub>2</sub> = ${VXP}&prime;/R. Shortcut: ${r2} = R(l<sub>0</sub> &minus; l)/l.`,
+    solve:p => { const I = p.E1 / (p.r1 + p.Rw), V = I * p.Rw, E2 = p.l0 / 100 * V, V1 = p.l1 / 100 * V, I2 = V1 / p.R, rr2 = (E2 - V1) / I2;
+      return { cfg:{sec:"cellS", E1:`${g1(p.E1)} V`, r1:`${g1(p.r1)} ${OM}`, R:`${g1(p.R)} ${OM}`},
+      q:`The driver cell has emf ${g1(p.E1)} V and internal resistance ${g1(p.r1)} ${OM}. Wire XY is 100 cm long with resistance ${g1(p.Rw)} ${OM}. With switch S open, the balance length is ${g1(p.l0)} cm. With S closed (a ${g1(p.R)} ${OM} resistor across cell 2), the balance length is ${g1(p.l1)} cm.<br>(a) Find the emf ${e2}.<br>(b) Find the internal resistance ${r2}.`,
+      giv:[`${e1} = ${g1(p.E1)} V, ${r1} = ${g1(p.r1)} ${OM}`, `${RXY} = ${g1(p.Rw)} ${OM}, ${lXY} = 100 cm`, `S open: ${lXP} = ${g1(p.l0)} cm`, `S closed: ${lXP}&prime; = ${g1(p.l1)} cm, R = ${g1(p.R)} ${OM}`],
+      ans:{E2, r2:rr2}, ansTxt:`(a) ${e2} = ${sf(E2)} V &nbsp; (b) ${r2} = ${sf(rr2)} ${OM}`,
+      steps:[
+        {cap:`Start with the primary circuit. The driver has internal resistance, so find the current and then ${VXY}. This does <b>not</b> change when S is opened or closed.`, st:{pri:1, fP:1, j:15, S:0, tag:`I = ${sf(I)} A`}, w:[`I = ${F(e1, `${r1} + ${RXY}`)} = ${F(g1(p.E1), `${g1(p.r1)} + ${g1(p.Rw)}`)} = <b>${sf(I)} A</b>`]},
+        {cap:`Voltage across the wire:`, st:{tag:`V_XY = ${sf(V)} V`}, w:[`${VXY} = I${RXY} = (${sf(I)})(${g1(p.Rw)}) = <b>${sf(V)} V</b>`]},
+        {cap:`(a) Switch S <b>open</b>. No current can flow through cell 2 at balance, so there is no voltage drop across ${r2}. ${VXP} equals the emf.`, st:{pri:0, sec:1, slide:1, j:p.l0, g:"0", L:`${g1(p.l0)} cm`}, w:[`<b>(a)</b> ${VXP} = ${e2}`, `${e2} = ${F(g1(p.l0), "100")} &times; ${sf(V)} = <b>${sf(E2)} V</b>`]},
+        {cap:`(b) Now close S. Current I<sub>2</sub> flows round the small loop through cell 2 and R. Voltage is lost across ${r2}, so the balance point moves <b>closer to X</b>.`, st:{S:1, sec:0, fS:1, slide:1, j:p.l1, L:`${g1(p.l1)} cm`, g:"0"}, w:[`<b>(b)</b> ${VXP}&prime; = ${e2} &minus; I<sub>2</sub>${r2} &nbsp;<span class="pw-note">(terminal voltage)</span>`]},
+        {cap:`Find the new voltage across XP with the same ratio. ${VXY} is unchanged.`, st:{}, w:[`${VXP}&prime; = ${F(g1(p.l1), "100")} &times; ${sf(V)} = <b>${sf(V1)} V</b>`]},
+        {cap:`R is connected across the cell's terminals, so the voltage across R is ${VXP}&prime;. Ohm's law gives I<sub>2</sub>.`, st:{}, w:[`I<sub>2</sub> = ${F(`${VXP}&prime;`, "R")} = ${F(sf(V1), g1(p.R))} = <b>${sf(I2)} A</b>`]},
+        {cap:`Rearrange ${VXP}&prime; = ${e2} &minus; I<sub>2</sub>${r2} for the internal resistance.`, st:{}, w:[`${r2} = ${F(`${e2} &minus; ${VXP}&prime;`, "I<sub>2</sub>")} = ${F(`${sf(E2)} &minus; ${sf(V1)}`, sf(I2))} = <b>${sf(rr2)} ${OM}</b>`]},
+        {cap:`Quick check with the shortcut formula: ${r2} = R(l<sub>0</sub> &minus; l)/l. It gives the same answer.`, st:{}, w:[`<span class="pw-note">Check:</span> ${r2} = R ${F("l<sub>0</sub> &minus; l", "l")} = ${g1(p.R)} &times; ${F(`${g1(p.l0)} &minus; ${g1(p.l1)}`, g1(p.l1))} = ${sf(p.R * (p.l0 - p.l1) / p.l1)} ${OM}`], end:1}
+      ]}; } },
+
+  { name:"7. Internal resistance of the driver", clue:"Balance length given, find r₁ of the driver cell",
+    ex:{E1:9.0, Rw:6.0, E2:2.4, r2:1.5, l:50.0},
+    rnd:() => { for(;;){ const E1 = pick([6.0,9.0,12.0]), Rw = pick([4.0,5.0,6.0,8.0]), rt = pick([1.0,2.0,3.0,4.0,5.0,6.0]); const V = E1*Rw/(Rw+rt); const E2 = pick([1.5,2.0,2.4,3.0]); const l = +(E2/V*100).toFixed(1); if(l > 20 && l < 95) return {E1, Rw, E2, r2:pick([0.5,1.0,1.5,2.0]), l}; } },
+    asks:[{k:"r1", lab:r1, u:OM}],
+    hint:`At balance ${VXP} = ${e2} (${r2} does not matter). Work backwards: ${VXY} = ${e2}(${lXY}/${lXP}), I = ${VXY}/${RXY}, then ${r1} = ${e1}/I &minus; ${RXY}.`,
+    solve:p => { const V = p.E2 * 100 / p.l, I = V / p.Rw, rr1 = p.E1 / I - p.Rw;
+      return { cfg:{sec:"cell", E1:`${g1(p.E1)} V`, r1:"?", E2:`${g1(p.E2)} V`, r2:`${g1(p.r2)} ${OM}`},
+      q:`The driver cell has emf ${g1(p.E1)} V and an unknown internal resistance ${r1}. Wire XY is 100 cm long with resistance ${g1(p.Rw)} ${OM}. A cell of emf ${g1(p.E2)} V and internal resistance ${g1(p.r2)} ${OM} balances at ${g1(p.l)} cm. Find ${r1}.`,
+      giv:[`${e1} = ${g1(p.E1)} V`, `${RXY} = ${g1(p.Rw)} ${OM}, ${lXY} = 100 cm`, `${e2} = ${g1(p.E2)} V, ${r2} = ${g1(p.r2)} ${OM}`, `${lXP} = ${g1(p.l)} cm`],
+      ans:{r1:rr1}, ansTxt:`${r1} = ${sf(rr1)} ${OM}`,
+      steps:[
+        {cap:`This time we work <b>backwards</b>: from the balance length to the wire, then to the driver cell.`, st:{pri:1, sec:1, j:p.l, L:`${g1(p.l)} cm`, g:"0"}, w:[`<i>Given:</i> ${e1} = ${g1(p.E1)} V, ${RXY} = ${g1(p.Rw)} ${OM}, ${e2} = ${g1(p.E2)} V, ${lXP} = ${g1(p.l)} cm`]},
+        {cap:`At balance no current flows through cell 2, so there is no voltage across ${r2}. ${VXP} is simply ${e2}. The value of ${r2} is a <b>distractor</b>.`, st:{pri:0}, w:[`${VXP} = ${e2} = ${g1(p.E2)} V &nbsp;<span class="pw-note">(${r2} not needed)</span>`]},
+        {cap:`Use the ratio to find the voltage across the whole wire.`, st:{pri:1, sec:0, tag:`V_XY = ${sf(V)} V`}, w:[`${F(VXP, VXY)} = ${F(lXP, lXY)} &nbsp;&#8658;&nbsp; ${VXY} = ${g1(p.E2)} &times; ${F("100", g1(p.l))} = <b>${sf(V)} V</b>`]},
+        {cap:`Ohm's law on the wire gives the current in the primary circuit.`, st:{fP:1, tag:`I = ${sf(I)} A`}, w:[`I = ${F(VXY, RXY)} = ${F(sf(V), g1(p.Rw))} = <b>${sf(I)} A</b>`]},
+        {cap:`Finally, the primary loop: ${e1} = I(${r1} + ${RXY}). Rearrange for ${r1}.`, st:{}, w:[`${r1} = ${F(e1, "I")} &minus; ${RXY} = ${F(g1(p.E1), sf(I))} &minus; ${g1(p.Rw)} = <b>${sf(rr1)} ${OM}</b>`]},
+        {cap:`Check: the voltage across the wire (${sf(V)} V) is less than ${e1} (${g1(p.E1)} V), which is what an internal resistance does.`, st:{}, w:[], end:1}
+      ]}; } },
+
+  { name:"8. Voltmeter instead of a galvanometer", clue:"A voltmeter draws current: treat it as a resistor in parallel",
+    ex:{E1:3.0, R:1.0, Rw:4.0, l:50.0, RV:10},
+    rnd:() => ({E1:pick([2.0,3.0,4.0]), R:pick([0.5,1.0,1.5,2.0]), Rw:pick([2.4,4.0,5.0,6.0]), l:pick([40,50,60,70]), RV:pick([10,15,20,30])}),
+    asks:[{k:"V", lab:"Voltmeter reading", u:"V"}],
+    hint:`R<sub>XP</sub> = (${lXP}/${lXY})${RXY}. Combine R<sub>XP</sub> with R<sub>V</sub> in parallel, add R and R<sub>PY</sub> in series, find I, then V = I &times; R<sub>parallel</sub>.`,
+    solve:p => { const Rxp = p.l / 100 * p.Rw, Rpy = p.Rw - Rxp, Rp = 1 / (1/Rxp + 1/p.RV), Rt = p.R + Rp + Rpy, I = p.E1 / Rt, Vv = I * Rp, V0 = p.E1 / (p.R + p.Rw) * Rxp;
+      return { cfg:{sec:"volt", E1:`${g1(p.E1)} V`, R:`${g1(p.R)} ${OM}`, RV:`${p.RV} ${OM}`},
+      q:`A driver cell of emf ${g1(p.E1)} V (negligible internal resistance) is in series with a ${g1(p.R)} ${OM} resistor and a uniform wire XY of length 100 cm and resistance ${g1(p.Rw)} ${OM}. A voltmeter of resistance ${p.RV} ${OM} is connected between X and the jockey P, with ${lXP} = ${p.l} cm. Find the voltmeter reading.`,
+      giv:[`${e1} = ${g1(p.E1)} V, R = ${g1(p.R)} ${OM}`, `${RXY} = ${g1(p.Rw)} ${OM}, ${lXY} = 100 cm`, `${lXP} = ${p.l} cm`, `R<sub>V</sub> = ${p.RV} ${OM}`],
+      ans:{V:Vv}, ansTxt:`Voltmeter reading = ${sf(Vv)} V`,
+      steps:[
+        {cap:`A voltmeter is not a galvanometer at balance. It <b>draws current</b>, so it acts like a resistor R<sub>V</sub> connected across part XP of the wire.`, st:{pri:1, j:p.l, L:`${p.l} cm`}, w:[`<i>Given:</i> ${e1} = ${g1(p.E1)} V, R = ${g1(p.R)} ${OM}, ${RXY} = ${g1(p.Rw)} ${OM}, ${lXP} = ${p.l} cm, R<sub>V</sub> = ${p.RV} ${OM}`]},
+        {cap:`Split the wire at P. Resistance is proportional to length, so find the resistance of each part.`, st:{}, w:[`R<sub>XP</sub> = ${F(lXP, lXY)} &times; ${RXY} = ${F(String(p.l), "100")} &times; ${g1(p.Rw)} = <b>${sf(Rxp)} ${OM}</b>`, `R<sub>PY</sub> = ${g1(p.Rw)} &minus; ${sf(Rxp)} = <b>${sf(Rpy)} ${OM}</b>`]},
+        {cap:`The voltmeter and section XP are in <b>parallel</b>. Combine them.`, st:{pri:0, sec:1, fS:1}, w:[`R<sub>&#8741;</sub> = ${F("1", `${F("1", sf(Rxp))} + ${F("1", String(p.RV))}`)} = <b>${sf(Rp)} ${OM}</b>`]},
+        {cap:`Now the primary loop is a series circuit: R, the parallel part, and section PY. Find the current from the cell.`, st:{pri:1, fP:1, tag:`I = ${sf(I)} A`}, w:[`R<sub>total</sub> = ${g1(p.R)} + ${sf(Rp)} + ${sf(Rpy)} = ${sf(Rt)} ${OM}`, `I = ${F(g1(p.E1), sf(Rt))} = <b>${sf(I)} A</b>`]},
+        {cap:`The voltmeter reads the voltage across the parallel part.`, st:{sec:1}, w:[`V = I R<sub>&#8741;</sub> = (${sf(I)})(${sf(Rp)}) = <b>${sf(Vv)} V</b>`]},
+        {cap:`Without the voltmeter, ${VXP} would be ${sf(V0)} V. The voltmeter lowers it because it draws current. A potentiometer at balance draws <b>no</b> current, which is why it measures emf more accurately.`, st:{}, w:[`<span class="pw-note">Compare: without the voltmeter, ${VXP} = ${sf(V0)} V</span>`], end:1}
+      ]}; } }
+  ];
+
+  /* ---------- layout ---------- */
+  el.classList.add("pw");
+  el.innerHTML = `<div class="simh">Watch it: potentiometer worked examples</div>
+    <div class="pw-rule"><b>The method for every question:</b> <span>&#9312; Primary circuit: find ${VXY} (if anything else is in the driver loop, find I first).</span> <span>&#9313; Secondary circuit at balance: no current, so ${VXP} = emf of the cell.</span> <span>&#9314; V &prop; l, so ${F(VXP, VXY)} = ${F(lXP, lXY)}.</span></div>
+    <div class="pw-tabs">${TYPES.map((t, i) => `<button type="button" class="pw-tab" data-i="${i}">${t.name}</button>`).join("")}</div>
+    <div class="pw-clue"></div>
+    <div class="exq pw-q"></div>
+    <div class="pw-stage">
+      <div class="pw-screen"><div class="pw-svgw"></div><div class="pw-cap" aria-live="polite"></div>
+        <div class="pw-ctl"><button type="button" class="pw-b" data-a="restart" title="Start again">&#10226;</button><button type="button" class="pw-b" data-a="prev" title="Previous step">&#9664;&#9664;</button><button type="button" class="pw-b pw-play" data-a="play" title="Play">&#9654;</button><button type="button" class="pw-b" data-a="next" title="Next step">&#9654;&#9654;</button><div class="pw-prog"></div><span class="pw-cnt"></span></div>
+      </div>
+      <div class="pw-work"><div class="exh">Working</div><div class="pw-lines"></div></div>
+    </div>
+    <div class="pw-try"></div>`;
+  const $ = s => el.querySelector(s);
+  let C = null, steps = [], ex = null, cur = 0, playing = false, timer = null, jNow = 15, tw = null, states = [];
+
+  function load(i, data){
+    PW_MEM.tab = i; stop();
+    el.querySelectorAll(".pw-tab").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
+    const tp = TYPES[i]; ex = tp.solve(data || tp.ex); steps = ex.steps;
+    $(".pw-clue").innerHTML = `${tp.clue}${data ? ` &nbsp;<span class="pw-pill">your numbers</span>` : ""}`;
+    $(".pw-q").innerHTML = `<div class="exh">Question${data ? " (Your turn numbers)" : ""}</div><p>${ex.q}</p>${given(ex.giv)}`;
+    C = buildSVG(ex.cfg); $(".pw-svgw").innerHTML = C.svg;
+    $(".pw-prog").innerHTML = steps.map((s, k) => `<span class="pw-seg" data-k="${k}"><i></i></span>`).join("");
+    el.querySelectorAll(".pw-seg").forEach(s => s.onclick = () => { stop(); go(+s.dataset.k); });
+    /* cumulative states */
+    const base = {pri:0, sec:0, fP:0, fS:0, j:15, L:null, g:null, tag:null, Ron:1, S:0, sel:1, slide:0};
+    states = []; let acc = Object.assign({}, base);
+    steps.forEach(s => { acc = Object.assign({}, acc, {slide:0}, s.st); states.push(acc); });
+    jNow = states[0].j; cur = 0; go(0, true);
+    if(!data) renderTry(i);
+  }
+  const q = id => el.querySelector("#" + id);
+  function setJ(v){
+    jNow = v; const x = X + (Y - X) * Math.max(0, Math.min(100, v)) / 100, s = states[cur] || {};
+    q("pwJ").setAttribute("transform", `translate(${x} 0)`);
+    q("pwLead").setAttribute("d", C.leadD(x));
+    q("pwHi2").setAttribute("d", C.secHi(x, s.sel));
+    if(C.secFlow === "dyn") q("pwF2").setAttribute("d", `M${X} ${W} V205 H${x} V${W+15}`);
+    q("pwBrL").setAttribute("d", `M${X} ${W-24} v8 M${X} ${W-20} H${x} M${x} ${W-24} v8`);
+    const t = q("pwBrT"); t.setAttribute("x", (X + x) / 2);
+    if(s.L === "?" || tw) t.textContent = `l = ${(+v).toFixed(1)} cm`;
+  }
+  function op(id, on){ const n = q(id); if(n) n.setAttribute("opacity", on ? 1 : 0); }
+  function applyState(s, instant){
+    op("pwHi1", s.pri); op("pwHi2", s.sec); op("pwF1", s.fP); op("pwF2", s.fS);
+    const R = q("pwR"); if(R) R.style.display = s.Ron ? "" : "none";
+    const sw = q("pwSw"); if(sw){ sw.setAttribute("x2", s.S ? 204 : 201); sw.setAttribute("y2", s.S ? 255 : 238); }
+    const bl = q("pwBlade"); if(bl){ bl.setAttribute("x2", 203); bl.setAttribute("y2", s.sel === 2 ? 253 : 202); }
+    const tg = q("pwTag"); if(s.tag){ tg.innerHTML = s.tag.replace(/_XY/, '<tspan dy="3" font-size="10">XY</tspan><tspan dy="-3"></tspan>'); } op("pwTag", !!s.tag);
+    op("pwBr", s.L != null); if(s.L && s.L !== "?" && !(s.slide && !instant)) q("pwBrT").textContent = /^l/.test(s.L) ? s.L : `l = ${s.L}`;
+    const G = q("pwG"), gt = q("pwGt");
+    if(tw){ cancelAnimationFrame(tw); tw = null; }
+    const setG = z => { if(!G) return; const c = G.querySelector(".pw-gc");
+      if(s.g === "0" && z){ c.setAttribute("stroke", "#1d7448"); gt.setAttribute("fill", "#1d7448"); gt.textContent = "I = 0"; op("pwGt", 1); }
+      else if(s.g === "0"){ c.setAttribute("stroke", "#c0392b"); gt.setAttribute("fill", "#c0392b"); gt.textContent = "I ≠ 0"; op("pwGt", 1); }
+      else { c.setAttribute("stroke", INK); op("pwGt", 0); } };
+    const target = s.j;
+    if(s.slide && !instant && Math.abs(target - jNow) > 0.2){
+      setG(false); const from = jNow, t0 = performance.now(), dur = 900 + Math.abs(target - from) * 22;
+      const stp = now => { const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2; setJ(from + (target - from) * e);
+        if(k < 1) tw = requestAnimationFrame(stp); else { tw = null; setG(true); if(s.L && s.L !== "?") q("pwBrT").textContent = /^l/.test(s.L) ? s.L : `l = ${s.L}`; } };
+      tw = requestAnimationFrame(stp);
+    } else { setJ(target); setG(true); }
+  }
+  function go(k, instant){
+    cur = Math.max(0, Math.min(steps.length - 1, k));
+    applyState(states[cur], instant);
+    const cap = $(".pw-cap"); cap.classList.remove("in"); void cap.offsetWidth; cap.innerHTML = steps[cur].cap; cap.classList.add("in");
+    let h = "";
+    steps.forEach((s, i) => { if(i > cur) return; s.w.forEach(line => { h += `<div class="pw-line${i === cur ? " new" : ""}">${line}</div>`; }); });
+    if(steps[cur].end) h += `<div class="pw-ans">Answer: ${ex.ansTxt}</div>`;
+    $(".pw-lines").innerHTML = h || `<div class="pw-note">Press &#9654; to start.</div>`;
+    el.querySelectorAll(".pw-seg").forEach((s, i) => { s.classList.toggle("done", i < cur); s.classList.toggle("cur", i === cur); s.querySelector("i").style.animation = "none"; });
+    $(".pw-cnt").textContent = `${cur + 1}/${steps.length}`;
+    if(playing) sched();
+  }
+  function dur(){ const t = steps[cur].cap.replace(/<[^>]+>/g, "").length; return Math.min(11000, 2600 + t * 48) + (states[cur].slide ? 1400 : 0); }
+  function sched(){ clearTimeout(timer); const d = dur(); const bar = el.querySelector(`.pw-seg[data-k="${cur}"] i`);
+    if(bar){ bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = `pwfill ${d}ms linear forwards`; }
+    timer = setTimeout(() => { if(cur < steps.length - 1) go(cur + 1); else stop(true); }, d); }
+  function stop(ended){ playing = false; clearTimeout(timer); const b = $(".pw-play"); if(b){ b.innerHTML = ended ? "&#10226;" : "&#9654;"; b.title = ended ? "Replay" : "Play"; b.dataset.end = ended ? "1" : ""; }
+    const bar = el.querySelector(".pw-seg.cur i"); if(bar && !ended) bar.style.animation = "none"; }
+  function play(){ const b = $(".pw-play"); if(b.dataset.end === "1" || cur === steps.length - 1){ cur = 0; jNow = states[0].j; go(0, true); }
+    playing = true; b.innerHTML = "&#10074;&#10074;"; b.title = "Pause"; b.dataset.end = ""; sched(); }
+  el.querySelectorAll(".pw-b").forEach(b => b.onclick = () => {
+    const a = b.dataset.a;
+    if(a === "play"){ playing ? stop() : play(); }
+    else if(a === "restart"){ stop(); jNow = states[0].j; go(0, true); }
+    else if(a === "prev"){ stop(); go(cur - 1, true); }
+    else if(a === "next"){ stop(); go(cur + 1); }
+  });
+  el.querySelectorAll(".pw-tab").forEach(b => b.onclick = () => load(+b.dataset.i));
+
+  /* ---------- Your turn ---------- */
+  function renderTry(i){
+    const tp = TYPES[i], box = $(".pw-try");
+    const p = PW_MEM.rnd[i] || (PW_MEM.rnd[i] = tp.rnd());
+    const s = tp.solve(p);
+    box.innerHTML = `<div class="pw-th">Your turn <span class="pw-note">Same type, new numbers. Use the method above, then check.</span></div>
+      <p class="pw-tq">${s.q}</p>
+      <div class="pw-ins">${tp.asks.map(a => `<label class="pw-in"><span>${a.lab} =</span><input type="text" inputmode="decimal" autocomplete="off" data-k="${a.k}"><span class="pw-u">${a.u}</span><b class="pw-mark" data-m="${a.k}"></b></label>`).join("")}</div>
+      <div class="pw-tb"><button type="button" class="btn sm" data-t="check">Check</button><button type="button" class="btn sm ghost" data-t="hint">Hint</button><button type="button" class="btn sm ghost" data-t="show">Show working</button><button type="button" class="btn sm ghost" data-t="watch">Watch it played</button><button type="button" class="btn sm ghost" data-t="new">New numbers</button></div>
+      <div class="pw-fb"></div><div class="pw-sol"></div>`;
+    const fb = box.querySelector(".pw-fb"), sol = box.querySelector(".pw-sol");
+    box.querySelectorAll("input").forEach(inp => inp.onkeydown = e => { if(e.key === "Enter") box.querySelector('[data-t="check"]').click(); });
+    box.querySelector('[data-t="check"]').onclick = () => {
+      let right = 0, filled = 0;
+      tp.asks.forEach(a => { const inp = box.querySelector(`input[data-k="${a.k}"]`), m = box.querySelector(`[data-m="${a.k}"]`);
+        const v = parseFloat(String(inp.value).replace(",", ".").replace(/[^0-9.eE+-]/g, "")), t = s.ans[a.k];
+        inp.classList.remove("right", "wrong"); m.textContent = "";
+        if(!isFinite(v)) return; filled++;
+        const ok = Math.abs(v - t) <= Math.max(0.02 * Math.abs(t), 0.006);
+        inp.classList.add(ok ? "right" : "wrong"); m.textContent = ok ? "✓" : "✗"; m.className = "pw-mark " + (ok ? "ok" : "no"); if(ok) right++; });
+      if(!filled){ fb.className = "pw-fb"; fb.innerHTML = "Type your answer first."; return; }
+      if(right === tp.asks.length){ fb.className = "pw-fb good"; fb.innerHTML = `<b>Correct!</b> ${s.ansTxt}. Try another with <b>New numbers</b>.`; }
+      else { fb.className = "pw-fb bad"; fb.innerHTML = `<b>Not yet.</b> ${tp.hint} Give at least 3 significant figures.`; }
+    };
+    box.querySelector('[data-t="hint"]').onclick = () => { fb.className = "pw-fb"; fb.innerHTML = `<b>Hint:</b> ${tp.hint}`; };
+    box.querySelector('[data-t="show"]').onclick = () => {
+      sol.innerHTML = `<div class="exh">Full working</div>${s.steps.map(st => st.w.map(l => `<div class="pw-line">${l}</div>`).join("")).join("")}<div class="pw-ans">Answer: ${s.ansTxt}</div>`; };
+    box.querySelector('[data-t="watch"]').onclick = () => { load(i, p); el.scrollIntoView({behavior:"smooth", block:"start"}); setTimeout(play, 500);
+      const back = document.createElement("button"); back.type = "button"; back.className = "btn sm ghost pw-backex"; back.textContent = "Back to the worked example"; back.onclick = () => load(i);
+      $(".pw-clue").appendChild(back); };
+    box.querySelector('[data-t="new"]').onclick = () => { PW_MEM.rnd[i] = tp.rnd(); renderTry(i); };
+  }
+  load(PW_MEM.tab || 0);
+};
+
 function renderTex(){
   if(!window.katex) return;
   document.querySelectorAll(".formula[data-tex]:not(.tex)").forEach(el => {
