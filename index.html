@@ -5931,6 +5931,13 @@ async function pull(){
     if(m){ const cur = P[m[1]][m[2]]; if(!cur || (v.savedAt||0) > (cur.savedAt||0)){ P[m[1]][m[2]] = v; changed = true; } }
     else if(/^hist:/.test(it.key) && !have.has(v.at)){ H.push(v); have.add(v.at); changed = true; } });
   lsSet(mkey("prog"), P); if(changed) storeHist(H);
+  try{ /* potentiometer worked examples: merge device and server (a type done anywhere counts as done) */
+    const sv = onServer["potwe"], lc = lsGet(mkey("potwe"), null);
+    if(sv && Array.isArray(sv.w)){ const m = { w:[], y:[], savedAt: Date.now() };
+      for(let i = 0; i < PW_N; i++){ m.w[i] = !!(sv.w[i] || (lc && lc.w && lc.w[i])); m.y[i] = !!(sv.y[i] || (lc && lc.y && lc.y[i])); }
+      lsSet(mkey("potwe"), m); if(m.w.some((v, i) => v !== !!sv.w[i]) || m.y.some((v, i) => v !== !!sv.y[i])) queuePut("potwe", m); }
+    else if(lc && Array.isArray(lc.w)) queuePut("potwe", lc);
+  }catch(e){}
   ["theory","diag"].forEach(k => Object.keys(P[k]).forEach(c => { const sv = onServer["prog:"+k+":"+c];
     if(!sv || (P[k][c].savedAt||0) > (sv.savedAt||0)) queuePut("prog:"+k+":"+c, P[k][c]); }));
   getHist().forEach(h => { if(!onServer["hist:"+h.at]) queuePut("hist:"+h.at, h); });
@@ -6852,7 +6859,7 @@ const PW_MEM = { tab:0, rnd:{} };
 const PW_N = 8;
 function pwProg(){ let p = null; try{ p = lsGet(mkey("potwe"), null); }catch(e){}
   return p && Array.isArray(p.w) && Array.isArray(p.y) ? p : { w:Array(PW_N).fill(false), y:Array(PW_N).fill(false) }; }
-function pwSave(p){ try{ lsSet(mkey("potwe"), p); }catch(e){} }
+function pwSave(p){ try{ p.savedAt = Date.now(); lsSet(mkey("potwe"), p); queuePut("potwe", p); }catch(e){} }
 function pwDoneCount(){ const p = pwProg(); let n = 0; for(let i = 0; i < PW_N; i++) if(p.w[i] && p.y[i]) n++; return n; }
 function pwBanner(){ const n = pwDoneCount(), all = n >= PW_N;
   return `<div class="pw-banner${all ? " ok" : ""}" id="pwbanner"><div><b>${all ? "All 8 potentiometer worked examples done &#10003;" : `This part has 8 worked examples you must finish (${n} of 8 done)`}</b><br><span>${all ? "You can carry on with the lesson." : "Each one: watch it to the end, then get its Your turn question right. You can't finish the lesson until all 8 are done."}</span></div><button type="button" class="btn sm" onclick="pwJump()">${all ? "Review them" : "Go to worked examples &#8595;"}</button></div>`; }
