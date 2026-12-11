@@ -5913,6 +5913,7 @@ async function flushQueue(){
       const data = lsGet(qk, {})[key]; if(data == null) continue;
       const r = await api({action:"put", matric:st.matric, token:getTok(st.matric), key, data});
       if(r.ok){ const q = lsGet(qk, {}); if(q[key] === data){ delete q[key]; lsSet(qk, q); } }
+      else if(r.auth !== false && !r.offline && !/^(prog|hist):/.test(key)){ const q = lsGet(qk, {}); delete q[key]; lsSet(qk, q); continue; } /* a key the server doesn't accept must never hold up lesson syncing */
       else { if(r.auth === false) authFailed(); clearTimeout(flushTimer); flushTimer = setTimeout(flushQueue, 15000); return; }
     }
   } finally { flushing = false; }
