@@ -6949,7 +6949,7 @@ SIMS.potwe = el => {
   const Vr = "V<sub>r</sub>", VR = "V<sub>R</sub>", C_XY = "#9fdccf", C_r = "#f4b98c", C_R = "#f2d49b";
   const SUP = n => `<span class="pw-key">${e1} = ${VXY} + ${Vr} + ${VR}</span>${n ? ` &nbsp;<span class="pw-note">(supplier = sum of all its shares)</span>` : ""}`;
   const bud = (top, parts) => { const tot = parts.reduce((a, q) => a + q[1], 0) || 1;
-    return `<div class="pw-bud"><div class="pw-budt">${top} <span>(supplier)</span></div><div class="pw-budb">${parts.map(q => `<span style="flex:${Math.max(q[1] / tot, 0.14)};background:${q[2]}">${q[0]}</span>`).join("")}</div></div>`; };
+    return `<div class="pw-bud"><div class="pw-budt">${top} <span>(supplier)</span></div><div class="pw-budb">${parts.map(q => `<span style="flex:${Math.max(q[1] / tot, 0.24)};background:${q[2]}">${q[0]}</span>`).join("")}</div></div>`; };
   const TYPES = [
   { name:"1. No resistance in the driver", clue:"Driver cell + wire only: find the balance length",
     ex:{E1:2.5, Rw:4.0, E2:1.6},
