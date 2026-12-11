@@ -7270,7 +7270,17 @@ SIMS.potwe = el => {
   });
   sndBtn();
   el.querySelectorAll(".pw-tab").forEach(b => b.onclick = () => load(+b.dataset.i));
-  function pwMark(k, i){ const p = pwProg(); if(p[k][i]) return; p[k][i] = true; pwSave(p); pwTicks(); pwGateUpdate(); }
+  function pwMark(k, i){ const p = pwProg(); if(p[k][i]) return; p[k][i] = true; pwSave(p); pwTicks(); pwGateUpdate();
+    if(p.w[i] && p.y[i]) pwReport(p); }
+  function pwReport(p){ /* one "Worked examples" row in the results Sheet each time a type is completed (signed-in students only) */
+    try{ const st = state.student; if(!st || !st.matric || !signedIn()) return;
+      const ch = CHAPTERS.find(c => c.id === 3) || {id:3, title:""}, done = [], left = [];
+      TYPES.forEach((t, k) => (p.w[k] && p.y[k] ? done : left).push(t.name));
+      api({ type:"Worked examples", name:st.name, matric:st.matric, group:st.group, token:getTok(st.matric),
+        chapter: ch.id + " " + ch.title + " (3.9 Potentiometer worked examples)", score: done.length, total: PW_N,
+        subtopics:[{id:"3.9 WE", name:"Potentiometer worked examples (watched + Your turn correct)", correct: done.length, total: PW_N, status:""}],
+        skills:[], weak: left, confidentWrong:"", misconceptions:["Done: " + (done.join("; ") || "none")], minutes:"" }).catch(() => {});
+    }catch(e){} }
   function pwTicks(){ const p = pwProg(), n = pwDoneCount();
     el.querySelectorAll(".pw-tab").forEach(b => { const i = +b.dataset.i, d = p.w[i] && p.y[i], h = (p.w[i] || p.y[i]) && !d;
       b.classList.toggle("done", d); b.classList.toggle("half", h); b.dataset.st = d ? "✓" : h ? "½" : ""; });
