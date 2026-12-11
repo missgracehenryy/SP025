@@ -441,7 +441,7 @@ body.focus .catfaces,body.focus .peeker,body.focus .paws,body.focus .bgcats{disp
 .pw-in input{width:120px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
 .pw-in input.right{border-color:var(--ok);background:var(--okbg)}.pw-in input.wrong{border-color:var(--bad);background:var(--badbg)}
 .pw-u{color:var(--muted)}.pw-mark.ok{color:var(--ok)}.pw-mark.no{color:var(--bad)}
-.pw-tb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pw-tb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
 .pw-fb{margin-top:8px;font-size:14px;line-height:1.6;border-radius:8px}
 .pw-fb.good,.pw-fb.bad{padding:8px 10px}.pw-fb.good{background:var(--okbg);color:var(--ok)}.pw-fb.bad{background:var(--badbg);color:var(--bad)}
 .pw-sol{margin-top:8px;font-size:15px;line-height:1.9;overflow-x:auto}
@@ -6854,7 +6854,7 @@ SIMS.grating = el => {
   });
 };
 /* 3.9 Potentiometer: animated worked examples (video-style player) + Your turn practice */
-const PW_MEM = { tab:0, rnd:{}, burn:{} };
+const PW_MEM = { tab:0, rnd:{}, burn:{}, wrong:{} };
 /* completion: a type is done when the worked example was played to its last step AND the Your turn question was answered correctly */
 const PW_N = 8;
 function pwProg(){ let p = null; try{ p = lsGet(mkey("potwe"), null); }catch(e){}
@@ -7282,10 +7282,10 @@ SIMS.potwe = el => {
     const tp = TYPES[i], box = $(".pw-try");
     const p = PW_MEM.rnd[i] || (PW_MEM.rnd[i] = tp.rnd());
     const s = tp.solve(p);
-    box.innerHTML = `<div class="pw-th">Your turn <span class="pw-note">Same type, new numbers. Use the method above, then check. Hint is free, but if you open the working the question won't count.</span></div>
+    box.innerHTML = `<div class="pw-th">Your turn <span class="pw-note">Same type, new numbers. Use the method above, then check. Hint is always free. The working unlocks after 2 wrong tries, but once you open it, these numbers won't count.</span></div>
       <p class="pw-tq">${s.q}</p>
       <div class="pw-ins">${tp.asks.map(a => `<label class="pw-in"><span>${a.lab} =</span><input type="text" inputmode="decimal" autocomplete="off" data-k="${a.k}"><span class="pw-u">${a.u}</span><b class="pw-mark" data-m="${a.k}"></b></label>`).join("")}</div>
-      <div class="pw-tb"><button type="button" class="btn sm" data-t="check">Check</button><button type="button" class="btn sm ghost" data-t="hint">Hint</button><button type="button" class="btn sm ghost" data-t="show" title="This question won't count after you look">Show working</button><button type="button" class="btn sm ghost" data-t="watch" title="This question won't count after you look">Watch it played</button><button type="button" class="btn sm ghost" data-t="new">New numbers</button></div>
+      <div class="pw-tb"><button type="button" class="btn sm" data-t="check">Check</button><button type="button" class="btn sm ghost" data-t="hint">Hint</button><button type="button" class="btn sm ghost pw-lock" data-t="show" title="This question won't count after you look">Show me the working</button><button type="button" class="btn sm ghost pw-lock" data-t="watch" title="This question won't count after you look">Watch it played</button><button type="button" class="btn sm ghost" data-t="new">New numbers</button><span class="pw-note pw-locknote"></span></div>
       <div class="pw-fb"></div><div class="pw-sol"></div>`;
     const fb = box.querySelector(".pw-fb"), sol = box.querySelector(".pw-sol");
     box.querySelectorAll("input").forEach(inp => inp.onkeydown = e => { if(e.key === "Enter") box.querySelector('[data-t="check"]').click(); });
@@ -7299,19 +7299,23 @@ SIMS.potwe = el => {
         inp.classList.add(ok ? "right" : "wrong"); m.textContent = ok ? "✓" : "✗"; m.className = "pw-mark " + (ok ? "ok" : "no"); if(ok) right++; });
       if(!filled){ fb.className = "pw-fb"; fb.innerHTML = "Type your answer first."; return; }
       PWS.unlock(); if(right === tp.asks.length && PW_MEM.burn[i] && !pwProg().y[i]){ fb.className = "pw-fb bad"; fb.innerHTML = `<b>Right answer, but it doesn't count</b> because you opened the working for these numbers. Press <b>New numbers</b> and solve the new question on your own to tick this type.`; }
-      else if(right === tp.asks.length){ PWS.good(); pwMark("y", i); fb.className = "pw-fb good"; const pr = pwProg(), nxt = [...Array(PW_N).keys()].map(k => (i + 1 + k) % PW_N).find(k => !(pr.w[k] && pr.y[k]));
+      else if(right === tp.asks.length){ PWS.good(); pwMark("y", i); pwLocks(); fb.className = "pw-fb good"; const pr = pwProg(), nxt = [...Array(PW_N).keys()].map(k => (i + 1 + k) % PW_N).find(k => !(pr.w[k] && pr.y[k]));
         fb.innerHTML = `<b>Correct!</b> ${s.ansTxt}. ${!pr.w[i] ? "Now watch this type's worked example to the end to complete it." : nxt != null ? `<button type="button" class="btn sm pw-nexttype">Next type: ${TYPES[nxt].name} &#8594;</button>` : "<b>All 8 types done!</b> You can carry on with the lesson."}`;
         const nb = fb.querySelector(".pw-nexttype"); if(nb) nb.onclick = () => { load(nxt); el.scrollIntoView({behavior:"smooth", block:"start"}); }; }
-      else { PWS.bad(); fb.className = "pw-fb bad"; fb.innerHTML = `<b>Not yet.</b> ${tp.hint} Give at least 3 significant figures.`; }
+      else { PWS.bad(); PW_MEM.wrong[i] = (PW_MEM.wrong[i] || 0) + 1; pwLocks(); fb.className = "pw-fb bad"; fb.innerHTML = `<b>Not yet.</b> ${tp.hint} Give at least 3 significant figures.`; }
     };
     box.querySelector('[data-t="hint"]').onclick = () => { fb.className = "pw-fb"; fb.innerHTML = `<b>Hint:</b> ${tp.hint}`; };
+    function pwLocks(){ const n = PW_MEM.wrong[i] || 0, open = n >= 2 || PW_MEM.burn[i] || pwProg().y[i];
+      box.querySelectorAll(".pw-lock").forEach(b => b.style.display = open ? "" : "none");
+      const lk = box.querySelector(".pw-locknote"); if(lk) lk.textContent = open ? "" : `Working unlocks after 2 wrong tries (${n} of 2).`; }
     const burnNote = () => { if(pwProg().y[i]) return; PW_MEM.burn[i] = true; fb.className = "pw-fb"; fb.innerHTML = `<b>Note:</b> you've seen the working for these numbers, so this question won't count. Study it, then press <b>New numbers</b> and solve one on your own.`; };
     box.querySelector('[data-t="show"]').onclick = () => { burnNote();
       sol.innerHTML = `<div class="exh">Full working</div>${s.steps.map(st => st.w.map(l => `<div class="pw-line">${l}</div>`).join("")).join("")}<div class="pw-ans">Answer: ${s.ansTxt}</div>`; };
     box.querySelector('[data-t="watch"]').onclick = () => { burnNote(); load(i, p); el.scrollIntoView({behavior:"smooth", block:"start"}); setTimeout(play, 500);
       const back = document.createElement("button"); back.type = "button"; back.className = "btn sm ghost pw-backex"; back.textContent = "Back to the worked example"; back.onclick = () => load(i);
       $(".pw-clue").appendChild(back); };
-    box.querySelector('[data-t="new"]').onclick = () => { PW_MEM.rnd[i] = tp.rnd(); PW_MEM.burn[i] = false; renderTry(i); };
+    box.querySelector('[data-t="new"]').onclick = () => { PW_MEM.rnd[i] = tp.rnd(); PW_MEM.burn[i] = false; PW_MEM.wrong[i] = 0; renderTry(i); };
+    pwLocks();
   }
   load(PW_MEM.tab || 0);
 };
