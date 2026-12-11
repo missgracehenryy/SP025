@@ -390,6 +390,9 @@ body.focus .catfaces,body.focus .peeker,body.focus .paws,body.focus .bgcats{disp
 .pw-budb{display:flex;min-height:30px;border-radius:6px;overflow:hidden;border:2px solid #173f63;font-size:12px;line-height:1.2}.pw-budb span{display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;overflow-wrap:anywhere;font-size:11.5px;min-width:0;padding:2px 3px;border-right:1px solid rgba(0,0,0,.25);color:#1b2232}.pw-budb span:last-child{border-right:0}
 .pw .pw-rule>span{width:100%}
 /* 3.9 potentiometer worked-example player */
+.pw-legend{display:flex;flex-direction:column;gap:3px;padding:6px 10px;font-size:12.5px;line-height:1.35;border-top:1px solid var(--line);background:#fafbfd}
+.pw-lg{display:flex;align-items:flex-start;gap:7px;color:var(--muted);transition:color .3s}.pw-lg i{flex:0 0 18px;height:9px;margin-top:4px;border-radius:5px}
+.pw-lg1 i{background:rgba(56,184,160,.55)}.pw-lg2 i{background:rgba(236,104,164,.5)}.pw-lg.on{color:var(--ink)}.pw-lg1.on b{color:#1f8a74}.pw-lg2.on b{color:#c2457f}
 .pw .pw-rule{font-size:13.5px;line-height:1.6;background:#f3f0fa;border-radius:8px;padding:8px 10px;margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
 .pw .pw-rule b{color:#6b4fa0;width:100%}
 .pw-tabs{display:flex;flex-wrap:wrap;gap:6px}
@@ -6939,7 +6942,8 @@ SIMS.potwe = el => {
       <path id="pwF2" d="${secFlow && secFlow !== "dyn" ? secFlow : ""}" fill="none" stroke="#2a8a3a" stroke-width="3" class="pw-flow pw-fade" opacity="0"/>
       <g id="pwBr" class="pw-fade" opacity="0"><path id="pwBrL" d="" fill="none" stroke="${PUR}" stroke-width="1.5"/><text id="pwBrT" x="0" y="${W-26}" font-size="12" font-weight="700" text-anchor="middle" fill="${PUR}"></text></g>
       <g id="pwJ"><path d="M0 ${W+3} L-7 ${W+16} L7 ${W+16} Z" fill="${PUR}"/><text x="0" y="${W-8}" font-size="13" font-weight="700" text-anchor="middle" fill="${PUR}">P</text></g>
-      <text id="pwTag" x="190" y="68" font-size="13" font-weight="700" text-anchor="middle" fill="#b5651d" class="pw-fade" opacity="0"></text>
+      <text x="60" y="60" font-size="11" font-weight="700" fill="#1f8a74" letter-spacing=".3">DRIVER LOOP (primary circuit)</text>
+      <text id="pwTag" x="190" y="82" font-size="13" font-weight="700" text-anchor="middle" fill="#b5651d" class="pw-fade" opacity="0"></text>
       <text id="pwGt" x="${gx + 18}" y="${gy + 4}" font-size="12" font-weight="700" text-anchor="start" fill="#1d7448" class="pw-fade" opacity="0"></text>
     </svg>` };
   }
@@ -7133,7 +7137,7 @@ SIMS.potwe = el => {
     <div class="pw-clue"></div>
     <div class="exq pw-q"></div>
     <div class="pw-stage">
-      <div class="pw-screen"><div class="pw-svgw"></div><div class="pw-cap" aria-live="polite"></div>
+      <div class="pw-screen"><div class="pw-svgw"></div><div class="pw-legend"></div><div class="pw-cap" aria-live="polite"></div>
         <div class="pw-ctl"><button type="button" class="pw-b" data-a="restart" title="Start again">&#10226;</button><button type="button" class="pw-b" data-a="prev" title="Previous step">&#9664;&#9664;</button><button type="button" class="pw-b pw-play" data-a="play" title="Play">&#9654;</button><button type="button" class="pw-b" data-a="next" title="Next step">&#9654;&#9654;</button><button type="button" class="pw-b pw-snd" data-a="snd" title="Sound on/off"></button><div class="pw-prog"></div><span class="pw-cnt"></span></div>
       </div>
       <div class="pw-work"><div class="exh">Working</div><div class="pw-lines"></div></div>
@@ -7149,6 +7153,8 @@ SIMS.potwe = el => {
     $(".pw-clue").innerHTML = `${tp.clue}${data ? ` &nbsp;<span class="pw-pill">your numbers</span>` : ""}`;
     $(".pw-q").innerHTML = `<div class="exh">Question${data ? " (Your turn numbers)" : ""}</div><p>${ex.q}</p>${given(ex.giv)}`;
     C = buildSVG(ex.cfg); $(".pw-svgw").innerHTML = C.svg;
+    const sec2 = {cell:`cell under test ${e2}, galvanometer G and jockey P`, two:`cell 1 or cell 2 (two-way switch), G and jockey P`, cellS:`cell under test ${e2}, G, jockey P, plus R and switch S`, volt:`voltmeter connected from X to jockey P`}[ex.cfg.sec];
+    $(".pw-legend").innerHTML = `<span class="pw-lg pw-lg1"><i></i><span><b>Driver loop</b> (primary circuit): driver cell${ex.cfg.E1 ? ` ${e1}` : ""}${ex.cfg.r1 ? `, ${r1}` : ""}${ex.cfg.R ? ", R" : ""} and wire XY</span></span><span class="pw-lg pw-lg2"><i></i><span><b>${ex.cfg.sec === "volt" ? "Voltmeter branch" : "Secondary circuit"}</b>: ${sec2}</span></span>`;
     $(".pw-prog").innerHTML = steps.map((s, k) => `<span class="pw-seg" data-k="${k}"><i></i></span>`).join("");
     el.querySelectorAll(".pw-seg").forEach(s => s.onclick = () => { stop(); go(+s.dataset.k); });
     /* cumulative states */
@@ -7171,7 +7177,7 @@ SIMS.potwe = el => {
   }
   function op(id, on){ const n = q(id); if(n) n.setAttribute("opacity", on ? 1 : 0); }
   function applyState(s, instant){
-    op("pwHi1", s.pri); op("pwHi2", s.sec); op("pwF1", s.fP); op("pwF2", s.fS);
+    op("pwHi1", s.pri); op("pwHi2", s.sec); const lg1 = $(".pw-lg1"), lg2 = $(".pw-lg2"); if(lg1){ lg1.classList.toggle("on", !!s.pri); lg2.classList.toggle("on", !!s.sec); } op("pwF1", s.fP); op("pwF2", s.fS);
     const R = q("pwR"); if(R) R.style.display = s.Ron ? "" : "none";
     const sw = q("pwSw"); if(sw){ sw.setAttribute("x2", s.S ? 204 : 201); sw.setAttribute("y2", s.S ? 255 : 238); }
     const bl = q("pwBlade"); if(bl){ bl.setAttribute("x2", 203); bl.setAttribute("y2", s.sel === 2 ? 253 : 202); }
