@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="site-version" content="2026-12-12c">
+<meta name="site-version" content="2026-12-12d">
 <title>SP025 Physics with @missgracehenry</title>
 <style>
 :root{--bg:#f5f4ef;--card:#fff;--ink:#1b2232;--muted:#5b6476;--line:#e2dfd6;--brand:#173f63;--brand2:#2a6aa3;--ok:#1d7448;--okbg:#e5f3eb;--mid:#9a6200;--midbg:#fcf1db;--bad:#ad2a20;--badbg:#fbe8e5}
@@ -3148,6 +3148,34 @@ function send(payload){
 /* One-time repair: lesson results finished on an older version of the site were labelled "(Week n lesson)" or
    never reached the Sheet, so the Roster could not count them. Re-send each finished lesson once with its
    "(Lesson n)" label, then mark it in the synced history so no device sends it again. */
+/* Self-repair: ask the Sheet which lessons (and how many potentiometer worked examples) it already has for this student,
+   then re-send anything finished on any device that never arrived. Needs the "have" action in the Apps Script. */
+let repairDone = false;
+async function repairMissing(){
+  const st = state.student; if(repairDone || !signedIn()) return; repairDone = true;
+  try{
+    await withTimeout(flushOutbox(), 20000);
+    const r = await api({ action:"have", matric:st.matric, token:getTok(st.matric) });
+    if(!r || !r.ok || !Array.isArray(r.lessons)) return;          /* older Apps Script without "have": do nothing */
+    const have = new Set(r.lessons), now = Date.now(), sent = new Set();
+    for(const e of getHist()){
+      if(e.type !== "Theory" || !e.wk || now - (e.at || 0) < 3 * 60000) continue;   /* give a fresh result time to arrive normally */
+      const L = weekOf(e.wk), ch = L && CHAPTERS.find(c => c.id === L.ch); if(!ch) continue;
+      const k = L.ch + "-" + L.n; if(have.has(k) || sent.has(k)) continue;
+      const x = await api({ type:"Theory", name:st.name, matric:st.matric, group:st.group, token:getTok(st.matric),
+        chapter: ch.id+" "+ch.title+" (Lesson "+L.n+")", score:e.score, total:e.total, subtopics:[], skills:[], weak:[], confidentWrong:"",
+        misconceptions:["Re-sent automatically: lesson finished " + new Date(e.at).toLocaleString("en-GB")], minutes:"" });
+      if(x && x.auth === false){ authFailed(); return; }
+      if(x && x.ok) sent.add(k);
+    }
+    const n = typeof pwDoneCount === "function" ? pwDoneCount() : 0;
+    if(n > (Number(r.weMax) || 0)){ const c3 = CHAPTERS.find(c => c.id === 3) || {id:3, title:""};
+      await api({ type:"Worked examples", name:st.name, matric:st.matric, group:st.group, token:getTok(st.matric),
+        chapter: c3.id + " " + c3.title + " (3.9 Potentiometer worked examples)", score:n, total:PW_N,
+        subtopics:[{id:"3.9 WE", name:"Potentiometer worked examples (watched + Your turn correct)", correct:n, total:PW_N, status:""}],
+        skills:[], weak:[], confidentWrong:"", misconceptions:["Re-sent automatically"], minutes:"" }); }
+  }catch(err){}
+}
 let resyncBusy = false;
 async function resyncLessons(){
   const st = state.student; if(resyncBusy || !signedIn()) return; resyncBusy = true;
@@ -3431,7 +3459,7 @@ function renderHome(){
     await withTimeout(flushQueue(), 8000);
     const m = s.matric; ["prog","hist","queue"].forEach(k => { try{ localStorage.removeItem("sp025_"+k+"_"+m); }catch(err){} });
     setTok(m, ""); saveStudent({name:"",matric:"",group:""}); state.student = null; renderHome(); };
-  if(signedIn()) withTimeout(pull(), 8000).then(ch => { if(ch === true && state.homeGen === homeGen && $("#f-name")) renderHome(); });
+  if(signedIn()) withTimeout(pull(), 8000).then(ch => { if(ch === true && state.homeGen === homeGen && $("#f-name")) renderHome(); setTimeout(() => { try{ repairMissing(); }catch(e){} }, 1500); });
   let busy = false;
   async function ready(){
     const err = $("#f-err"); err.textContent = "";
@@ -5948,9 +5976,10 @@ function api(payload){
     if(PREVIEW && payload.action !== "settings"){ res({ok:false, preview:true}); return; }
     if(GAS){ google.script.run.withSuccessHandler(r => res(r || {ok:false})).withFailureHandler(e => res({ok:false, offline:true, error:String(e && e.message || e)})).api(payload); return; }
     if(!ON_WEB_HOST){ res({ok:false, preview:true}); return; }
-    const attempt = n => fetch(EXEC_URL, { method:"POST", body: JSON.stringify(payload), headers:{ "Content-Type":"text/plain;charset=utf-8" }, credentials:"omit", redirect:"follow" })
-      .then(r => r.json()).then(res)
-      .catch(() => n > 0 ? setTimeout(() => attempt(n-1), 1500) : res({ok:false, offline:true, error:"no internet connection or server busy"}));
+    const attempt = n => { const ac = typeof AbortController === "function" ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 30000) : 0;   /* a stuck request must never hang the retry queue */
+      return fetch(EXEC_URL, { method:"POST", body: JSON.stringify(payload), headers:{ "Content-Type":"text/plain;charset=utf-8" }, credentials:"omit", redirect:"follow", signal: ac ? ac.signal : undefined })
+      .then(r => { clearTimeout(tm); return r.json(); }).then(res)
+      .catch(() => { clearTimeout(tm); n > 0 ? setTimeout(() => attempt(n-1), 1500) : res({ok:false, offline:true, error:"no internet connection or server busy"}); }); };
     attempt(1);
   });
 }
