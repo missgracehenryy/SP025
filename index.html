@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="site-version" content="2026-12-12e">
+<meta name="site-version" content="2026-12-12f">
 <title>SP025 Physics with @missgracehenry</title>
 <style>
 :root{--bg:#f5f4ef;--card:#fff;--ink:#1b2232;--muted:#5b6476;--line:#e2dfd6;--brand:#173f63;--brand2:#2a6aa3;--ok:#1d7448;--okbg:#e5f3eb;--mid:#9a6200;--midbg:#fcf1db;--bad:#ad2a20;--badbg:#fbe8e5}
@@ -3134,14 +3134,23 @@ function answered(p, r){ return p.type==="mcq" ? r!=null : (r!=null && rNum(r).t
 
 /* Results that fail to reach the Sheet (no signal, server busy, signed out) wait in an outbox and are re-sent automatically. */
 function outboxKey(m){ return "sp025_outbox_" + m; }
+/* Every result is saved in the outbox BEFORE it is sent, with its own id, and removed only when the Sheet confirms it.
+   A failed request, a locked phone, a closed tab or a second open tab can no longer lose a result. */
+function obRead(k){ try{ const o = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(o) ? o : []; }catch(e){ return []; } }
+function obWrite(k, o){ try{ localStorage.setItem(k, JSON.stringify(o.slice(-80))); }catch(e){} }
+function obId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function obAdd(m, payload){ const k = outboxKey(m), o = obRead(k), q = Object.assign({}, payload);
+  delete q.token; q.qid = obId(); q.qt = Date.now(); o.push(q); obWrite(k, o); return q.qid; }
+function obDrop(m, ids){ if(!ids.size) return; const k = outboxKey(m); obWrite(k, obRead(k).filter(x => !ids.has(x.qid))); }
 function send(payload){
-  payload.token = getTok(payload.matric);
+  const m = payload.matric, qid = (HAS_BACKEND && !PREVIEW && m) ? obAdd(m, payload) : null;
+  payload.token = getTok(m);
   return api(payload).then(r => {
+    r = r || {ok:false};
     if(r.auth === false) authFailed();
-    if(r.preview) return {ok:false, preview:true};
-    if(!r.ok){ try{ const k = outboxKey(payload.matric), o = JSON.parse(localStorage.getItem(k) || "[]"); const p = Object.assign({}, payload); delete p.token; o.push(p); localStorage.setItem(k, JSON.stringify(o.slice(-40))); }catch(e){}
-      return Object.assign({}, r, {queued:true}); }
-    return r;
+    if(r.preview){ if(qid) obDrop(m, new Set([qid])); return {ok:false, preview:true}; }
+    if(r.ok){ if(qid) obDrop(m, new Set([qid])); return r; }
+    return Object.assign({}, r, {queued: !!qid});   /* stays in the outbox; flushOutbox retries it */
   });
 }
 
@@ -3195,28 +3204,36 @@ async function resyncLessons(){
   resyncBusy = false;
 }
 let outboxBusy = false;
+const OB_LOCK = "sp025_outbox_lock", OB_FRESH = 90000;   /* a result younger than this may still be mid-send in send() */
 async function flushOutbox(){
   const st = state.student; if(outboxBusy || !st || !st.matric || !getTok(st.matric)) return;
-  const k = outboxKey(st.matric); let o; try{ o = JSON.parse(localStorage.getItem(k) || "[]"); }catch(e){ o = []; }
-  if(!o.length) return; outboxBusy = true;
-  const left = [];
-  for(let i = 0; i < o.length; i++){ const r = await api(Object.assign({}, o[i], {token:getTok(st.matric)}));
-    if(r && r.auth === false){ authFailed(); left.push(...o.slice(i)); break; }
-    if(!(r && r.ok)) left.push(o[i]); }
-  try{ let cur = []; try{ cur = JSON.parse(localStorage.getItem(k) || "[]"); }catch(e){}
-    const added = cur.slice(o.length);   /* results queued while this flush was running must not be overwritten */
-    localStorage.setItem(k, JSON.stringify(left.concat(added).slice(-60)));
-    if(added.length) setTimeout(() => { try{ flushOutbox(); }catch(e){} }, 500); }catch(e){}   /* send those straight after */
-  outboxBusy = false;
+  const m = st.matric, k = outboxKey(m), now = Date.now();
+  let o = obRead(k); if(!o.length) return;
+  outboxBusy = true;
+  const me = obId();
+  try{ const L = +(String(localStorage.getItem(OB_LOCK) || "0").split("|")[0]) || 0;   /* one tab at a time */
+    if(now - L < 120000){ outboxBusy = false; return; }
+    localStorage.setItem(OB_LOCK, now + "|" + me);
+    await new Promise(r => setTimeout(r, 250 + Math.random() * 250));   /* if two tabs grabbed it together, only the last writer keeps it */
+    if(String(localStorage.getItem(OB_LOCK) || "").split("|")[1] !== me){ outboxBusy = false; return; }
+  }catch(e){}
+  try{
+    o = obRead(k);
+    if(o.some(x => !x.qid)){ o.forEach(x => { if(!x.qid){ x.qid = obId(); x.qt = 0; } }); obWrite(k, o); }   /* older saved results get an id */
+    const sent = new Set();
+    for(const x of o){
+      if(x.qt && now - x.qt < OB_FRESH) continue;
+      const p = Object.assign({}, x, {token:getTok(m)}); delete p.qid; delete p.qt;
+      const r = await api(p);
+      if(r && r.auth === false){ authFailed(); break; }
+      if(r && r.ok){ sent.add(x.qid); obDrop(m, new Set([x.qid])); }   /* drop each one as soon as it is confirmed */
+    }
+  } finally {
+    outboxBusy = false; try{ if(String(localStorage.getItem(OB_LOCK) || "").split("|")[1] === me) localStorage.removeItem(OB_LOCK); }catch(e){}
+  }
 }
-/* Save first, then send: the result sits in the retry list until the Sheet confirms it, so a failed request,
-   a locked phone or a closed tab mid-send can't lose it. flushOutbox retries every minute and on sign-in. */
-function sendSafe(payload){
-  const st = state.student; if(!st || !st.matric) return;
-  try{ const k = outboxKey(st.matric), o = JSON.parse(localStorage.getItem(k) || "[]"), p = Object.assign({}, payload); delete p.token;
-    o.push(p); localStorage.setItem(k, JSON.stringify(o.slice(-60))); }catch(e){ api(payload); return; }
-  try{ flushOutbox(); }catch(e){}   /* if a flush is already running, it picks this up when it finishes */
-}
+/* Worked examples: send through the outbox without waiting for the answer. */
+function sendSafe(payload){ try{ send(payload).catch(() => {}); }catch(e){} }
 setInterval(() => { try{ flushOutbox(); }catch(e){} }, 60000);
 window.addEventListener("online", () => { try{ flushOutbox(); }catch(e){} });
 function sendOld(payload){
