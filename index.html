@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="site-version" content="2026-12-12d">
+<meta name="site-version" content="2026-12-12e">
 <title>SP025 Physics with @missgracehenry</title>
 <style>
 :root{--bg:#f5f4ef;--card:#fff;--ink:#1b2232;--muted:#5b6476;--line:#e2dfd6;--brand:#173f63;--brand2:#2a6aa3;--ok:#1d7448;--okbg:#e5f3eb;--mid:#9a6200;--midbg:#fcf1db;--bad:#ad2a20;--badbg:#fbe8e5}
@@ -3203,8 +3203,19 @@ async function flushOutbox(){
   for(let i = 0; i < o.length; i++){ const r = await api(Object.assign({}, o[i], {token:getTok(st.matric)}));
     if(r && r.auth === false){ authFailed(); left.push(...o.slice(i)); break; }
     if(!(r && r.ok)) left.push(o[i]); }
-  try{ localStorage.setItem(k, JSON.stringify(left)); }catch(e){}
+  try{ let cur = []; try{ cur = JSON.parse(localStorage.getItem(k) || "[]"); }catch(e){}
+    const added = cur.slice(o.length);   /* results queued while this flush was running must not be overwritten */
+    localStorage.setItem(k, JSON.stringify(left.concat(added).slice(-60)));
+    if(added.length) setTimeout(() => { try{ flushOutbox(); }catch(e){} }, 500); }catch(e){}   /* send those straight after */
   outboxBusy = false;
+}
+/* Save first, then send: the result sits in the retry list until the Sheet confirms it, so a failed request,
+   a locked phone or a closed tab mid-send can't lose it. flushOutbox retries every minute and on sign-in. */
+function sendSafe(payload){
+  const st = state.student; if(!st || !st.matric) return;
+  try{ const k = outboxKey(st.matric), o = JSON.parse(localStorage.getItem(k) || "[]"), p = Object.assign({}, payload); delete p.token;
+    o.push(p); localStorage.setItem(k, JSON.stringify(o.slice(-60))); }catch(e){ api(payload); return; }
+  try{ flushOutbox(); }catch(e){}   /* if a flush is already running, it picks this up when it finishes */
 }
 setInterval(() => { try{ flushOutbox(); }catch(e){} }, 60000);
 window.addEventListener("online", () => { try{ flushOutbox(); }catch(e){} });
@@ -7381,10 +7392,10 @@ SIMS.potwe = el => {
     try{ const st = state.student; if(!st || !st.matric || !signedIn()) return;
       const ch = CHAPTERS.find(c => c.id === 3) || {id:3, title:""}, done = [], left = [];
       TYPES.forEach((t, k) => (p.w[k] && p.y[k] ? done : left).push(t.name));
-      api({ type:"Worked examples", name:st.name, matric:st.matric, group:st.group, token:getTok(st.matric),
+      sendSafe({ type:"Worked examples", name:st.name, matric:st.matric, group:st.group, token:getTok(st.matric),
         chapter: ch.id + " " + ch.title + " (3.9 Potentiometer worked examples)", score: done.length, total: PW_N,
         subtopics:[{id:"3.9 WE", name:"Potentiometer worked examples (watched + Your turn correct)", correct: done.length, total: PW_N, status:""}],
-        skills:[], weak: left, confidentWrong:"", misconceptions:["Done: " + (done.join("; ") || "none")], minutes:"" }).catch(() => {});
+        skills:[], weak: left, confidentWrong:"", misconceptions:["Done: " + (done.join("; ") || "none")], minutes:"" });
     }catch(e){} }
   function pwTicks(){ const p = pwProg(), n = pwDoneCount();
     el.querySelectorAll(".pw-tab").forEach(b => { const i = +b.dataset.i, d = p.w[i] && p.y[i], h = (p.w[i] || p.y[i]) && !d;
