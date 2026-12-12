@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="site-version" content="2026-12-12a">
+<meta name="site-version" content="2026-12-12b">
 <title>SP025 Physics with @missgracehenry</title>
 <style>
 :root{--bg:#f5f4ef;--card:#fff;--ink:#1b2232;--muted:#5b6476;--line:#e2dfd6;--brand:#173f63;--brand2:#2a6aa3;--ok:#1d7448;--okbg:#e5f3eb;--mid:#9a6200;--midbg:#fcf1db;--bad:#ad2a20;--badbg:#fbe8e5}
@@ -403,6 +403,12 @@ body.focus .catfaces,body.focus .peeker,body.focus .paws,body.focus .bgcats{disp
 .pw-tab.done::after{background:#1d7448;color:#fff}.pw-tab.half::after{background:#f0c36a;color:#5a3d00}.pw-tab.done{border-color:#1d7448}
 .pw-done{font-size:13.5px;margin:2px 0 8px;padding:7px 10px;border-radius:8px;background:#eef6f1;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
 .pw-done .ok{color:#1d7448;font-weight:700}
+.jump{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 12px}
+.jump .jlab{font-size:13px;font-weight:700;color:var(--muted);margin-right:2px}
+.jchip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 11px;font:600 13px/1.2 inherit;cursor:pointer;min-height:32px}
+.jchip.d{border-color:#9fd0b5;background:#eef8f2}.jchip.on{background:var(--brand,#173f63);border-color:var(--brand,#173f63);color:#fff}
+.jchip:disabled{opacity:.45;cursor:not-allowed}
+.jump .jtip{width:100%;font-size:12.5px;color:var(--muted)}
 .pw-banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:8px 0 12px;padding:10px 12px;border-radius:10px;background:#f3f0fa;border:1.5px solid #6b4fa0;font-size:14px;line-height:1.45}
 .pw-banner b{color:#4a3380}.pw-banner span{color:var(--muted);font-size:13px}.pw-banner.ok{background:var(--okbg);border-color:var(--ok)}.pw-banner.ok b{color:var(--ok)}
 .pw-nexttype{margin-top:6px;display:block}
@@ -6167,12 +6173,13 @@ function renderTheory(keep){
   state.screen = "theory";
   const y = window.scrollY; if(!keep) toTop();
   const T = state.theory, ch = state.chapter, sec = T.secs[T.idx], ans = T.ans[T.idx];
-  const last = T.idx === T.secs.length-1, done = ans.every(a => a!=null) && (T.reviewing || pwGateOk(sec));
+  const last = T.idx === T.secs.length-1, done = theoryCanGo(T);
   const LW = state.lesson || {wk:0};
   if(!T.reviewing && LW.wk && (!doneLessons().has(LW.wk) || T.ans.some(s => s.some(x => x != null)))) setProg("theory", 100+LW.wk, theorySnap());
   app.innerHTML = `
   <div class="qhead"><span>${T.reviewing?"Reviewing ":""}${LW.n?`Lesson ${LW.n}, `:"Lesson, "}Chapter ${ch.id}</span><span>Part ${T.idx+1} of ${T.secs.length}</span></div>
   ${catBar(T.idx/T.secs.length)}
+  ${jumpBar(T, LW)}
   <section class="card note"><span class="tag">${sec.sub}</span><h2>${esc(sec.title)}</h2>${/data-sim="potwe"/.test(sec.html||"") && !T.reviewing ? pwBanner() : ""}${sec.html}${symTable(sec.sym, sec.review ? "All symbols in this lesson" : "Symbols and units")}</section>
   <h2 class="sec">Check your understanding</h2>
   <section class="card">
@@ -6186,6 +6193,7 @@ function renderTheory(keep){
   app.querySelectorAll(".opt:not(:disabled)").forEach(b => b.onclick = () => { ans[+b.dataset.p] = +b.dataset.k; renderTheory(true); });
   if(keep){ try{ window.scrollTo(0,y); }catch(e){} }
   $("#back").onclick = () => { T.idx--; renderTheory(); };
+  app.querySelectorAll("[data-j]").forEach(b => b.onclick = () => { const j = +b.dataset.j; if(j !== T.idx){ T.idx = j; renderTheory(); } });
   $("#nx").onclick = () => { if(last) finishTheory(T.reviewing); else { T.idx++; renderTheory(); } };
 }
 function finishTheory(review){
@@ -6867,14 +6875,25 @@ function pwBanner(){ const n = pwDoneCount(), all = n >= PW_N;
   return `<div class="pw-banner${all ? " ok" : ""}" id="pwbanner"><div><b>${all ? "All 8 potentiometer worked examples done &#10003;" : `This part has 8 worked examples you must finish (${n} of 8 done)`}</b><br><span>${all ? "You can carry on with the lesson." : "Each one: watch it to the end, then get its Your turn question right. You can't finish the lesson until all 8 are done."}</span></div><button type="button" class="btn sm" onclick="pwJump()">${all ? "Review them" : "Go to worked examples &#8595;"}</button></div>`; }
 function pwJump(){ const el = document.querySelector(".sim.pw"); if(el) el.scrollIntoView({behavior:"smooth", block:"start"}); }
 function pwGateOk(sec){ return !(sec && /data-sim="potwe"/.test(sec.html || "")) || pwDoneCount() >= PW_N; }
-function theoryGateMsg(T, sec, ans){ if(T.reviewing) return ""; const q = ans.every(a => a != null), pw = pwGateOk(sec);
-  if(q && pw) return ""; const bits = [];
+function theoryReach(T){ /* furthest part a student may open on a first attempt: every earlier part answered (and the 3.9 worked examples done) */
+  let r = 0; for(let i = 0; i < T.secs.length - 1; i++){ if(T.ans[i].every(a => a != null) && pwGateOk(T.secs[i])) r = i + 1; else break; } return r; }
+function theorySkipped(T){ return T.secs.filter((s, i) => i !== T.idx && T.ans[i].some(a => a == null)).map(s => s.sub === "Sym" ? "Symbols" : s.sub); }
+function theoryCanGo(T){ if(T.reviewing) return true; const sec = T.secs[T.idx], ans = T.ans[T.idx];
+  if(!ans.every(a => a != null) || !pwGateOk(sec)) return false;
+  if(T.idx === T.secs.length - 1 && theorySkipped(T).length) return false; return true; }
+function jumpBar(T, LW){ const open = T.reviewing || (LW.wk && doneLessons().has(LW.wk)), reach = theoryReach(T);
+  return `<div class="jump"><span class="jlab">Jump to</span>${T.secs.map((s, i) => { const ok = open || i <= reach, d = T.ans[i].every(a => a != null);
+    return `<button type="button" class="jchip${i === T.idx ? " on" : ""}${d ? " d" : ""}" data-j="${i}" ${ok ? "" : "disabled"} title="${ok ? "" : "Finish the parts before this to unlock it"}">${s.sub === "Sym" ? "Symbols" : s.sub}</button>`; }).join("")}
+    <span class="jtip">${open ? "You have finished this lesson, so you can jump to any part to revise." : "Parts unlock in order. Once you finish the lesson, you can jump to any part."}</span></div>`; }
+function theoryGateMsg(T, sec, ans){ if(T.reviewing) return ""; const q = ans.every(a => a != null), pw = pwGateOk(sec), sk = T.idx === T.secs.length - 1 ? theorySkipped(T) : [];
+  if(q && pw && !sk.length) return ""; const bits = [];
+  if(sk.length) bits.push(`answer the questions in the parts you skipped (${sk.join(", ")})`);
   if(!q) bits.push("answer every question above");
   if(!pw) bits.push(`finish all ${PW_N} potentiometer worked examples (<b>${pwDoneCount()} of ${PW_N}</b> done: watch each one to the end and get its Your turn question right) <button type="button" class="linkbtn" onclick="pwJump()">Go to them</button>`);
   return "To continue, " + bits.join(" and ") + ". Your progress is saved as you go."; }
 function pwGateUpdate(){ /* refresh the lesson's Next/Finish button without re-rendering the page */
   try{ const T = state.theory; if(!T || state.screen !== "theory") return; const sec = T.secs[T.idx], ans = T.ans[T.idx];
-    const ok = T.reviewing || (ans.every(a => a != null) && pwGateOk(sec)); const nx = document.getElementById("nx"); if(nx) nx.disabled = !ok;
+    const ok = theoryCanGo(T); const nx = document.getElementById("nx"); if(nx) nx.disabled = !ok;
     const m = document.getElementById("gatemsg"); if(m) m.innerHTML = theoryGateMsg(T, sec, ans); const bn = document.getElementById("pwbanner"); if(bn) bn.outerHTML = pwBanner(); }catch(e){} }
 /* sound effects (Web Audio): step tick, jockey slide, balance chime, right/wrong */
 const PWS = (() => {
