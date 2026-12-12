@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="site-version" content="2026-12-12b">
+<meta name="site-version" content="2026-12-12c">
 <title>SP025 Physics with @missgracehenry</title>
 <style>
 :root{--bg:#f5f4ef;--card:#fff;--ink:#1b2232;--muted:#5b6476;--line:#e2dfd6;--brand:#173f63;--brand2:#2a6aa3;--ok:#1d7448;--okbg:#e5f3eb;--mid:#9a6200;--midbg:#fcf1db;--bad:#ad2a20;--badbg:#fbe8e5}
@@ -103,6 +103,9 @@ summary{cursor:pointer;font-weight:600}
 .numrow{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
 .numrow input{width:200px;display:inline-block;margin:0}
 .numrow .unit{font-weight:600;color:var(--muted)}
+.unitsel{font:inherit;font-weight:600;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-height:40px;max-width:150px}
+.unitsel.empty{color:var(--muted);border-style:dashed}
+.unitsel:disabled{opacity:1;background:#f6f7f9}
 .numrow input.right{border-color:var(--ok);background:var(--okbg)}
 .numrow input.wrong{border-color:var(--bad);background:var(--badbg)}
 .tip{font-size:13px;color:var(--muted);margin-top:4px}
@@ -447,7 +450,7 @@ body.focus .catfaces,body.focus .peeker,body.focus .paws,body.focus .bgcats{disp
 .pw-in{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}
 .pw-in input{width:120px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
 .pw-in input.right{border-color:var(--ok);background:var(--okbg)}.pw-in input.wrong{border-color:var(--bad);background:var(--badbg)}
-.pw-u{color:var(--muted)}.pw-mark.ok{color:var(--ok)}.pw-mark.no{color:var(--bad)}
+.pw-u{color:var(--muted)}.pw-in .unitsel{padding:7px 8px;min-height:38px}.pw-mark.ok{color:var(--ok)}.pw-mark.no{color:var(--bad)}
 .pw-tb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
 .pw-fb{margin-top:8px;font-size:14px;line-height:1.6;border-radius:8px}
 .pw-fb.good,.pw-fb.bad{padding:8px 10px}.pw-fb.good{background:var(--okbg);color:var(--ok)}.pw-fb.bad{background:var(--badbg);color:var(--bad)}
@@ -3049,8 +3052,49 @@ const STATUS_COLOR = {Mastered:"var(--ok)", Developing:"var(--mid)", Weak:"var(-
 function statusOf(correct, total, guessed){ const f = total ? correct/total : 0; return (f===1 && !guessed) ? "Mastered" : (f>=0.6 ? "Developing" : "Weak"); }
 
 /* number parsing: accepts 1.05, -4.5e-4, 4.5x10^-4, 4.5 × 10^-4, 4.5*10-4 */
+/* ---------- Units: students pick the unit from a short list (number box takes the number only) ----------
+   A numeric response is stored as "number" + USEP + "unit". Older saved answers have no USEP and are marked as before. */
+const USEP = "\u0001";
+const rNum = r => String(r == null ? "" : r).split(USEP)[0];
+const rUnit = r => { const a = String(r == null ? "" : r).split(USEP); return a.length > 1 ? a[1] : null; };
+const setNum = (r, v) => v + (rUnit(r) != null ? USEP + rUnit(r) : "");
+const setUnit = (r, u) => rNum(r) + (u ? USEP + u : "");
+const UNIT_SKIP = new Set(["&times; &lambda;"]);
+const UNIT_FAM = { "V":"pd", "m":"len", "cm":"len", "A":"cur", "J":"en", "eV":"en", "MeV":"en", "&Omega;":"res", "&#937;":"res", "s":"time", "h":"time", "years":"time",
+  "H":"ind", "C":"chg", "W":"pow", "N":"force", "&deg;":"ang", "Wb":"flux", "N C<sup>&minus;1</sup>":"efield", "F":"cap", "&mu;F":"cap",
+  "s<sup>&minus;1</sup>":"freq", "Hz":"freq", "min<sup>&minus;1</sup>":"freq", "m s<sup>&minus;1</sup>":"vel", "m s<sup>&minus;2</sup>":"acc", "u":"mass", "kg":"mass",
+  "Bq":"freq", "&deg;C":"temp", "m<sup>&minus;1</sup>":"perlen", "&Omega; m":"rho", "T":"bfield", "":"none" };
+const UNIT_COMMON = ["V", "A", "J", "C", "N", "&Omega;", "s", "W", "F", "Wb", "T", "N C<sup>&minus;1</sup>", "m", "Hz", ""];
+const unitKey = u => (u == null || u === "(no unit)" || u === "none") ? "" : u;
+const unitFam = u => UNIT_FAM[unitKey(u)] || unitKey(u);
+const unitLabel = u => unitKey(u) === "" ? "no unit" : u;
+const SUPMAP = {"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","&minus;":"⁻","-":"⁻","+":"⁺"};
+function unitPlain(u){ if(unitKey(u) === "") return "no unit";
+  return String(u).replace(/<sup>(.*?)<\/sup>/g, (m, x) => x.replace(/&minus;|[-+0-9]/g, c => SUPMAP[c] || c))
+    .replace(/&Omega;|&#937;/g, "Ω").replace(/&mu;/g, "μ").replace(/&deg;/g, "°").replace(/&times;/g, "×").replace(/&lambda;/g, "λ").replace(/<[^>]+>/g, ""); }
+const CH_UNITS = {};
+function unitOpts(p){
+  if(p._uo) return p._uo;
+  const right = unitKey(p.unit), fam = unitFam(right);
+  let seed = 0; const key = (p.prompt || "") + "|" + right; for(let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) >>> 0;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const shuffle = a => { for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pick = [], fams = new Set([fam]);
+  const tryAdd = u => { const k = unitKey(u); if(pick.length < 3 && !fams.has(unitFam(k))){ pick.push(k); fams.add(unitFam(k)); } };
+  shuffle([...(CH_UNITS[p._ch] || [])]).forEach(tryAdd);
+  shuffle([...UNIT_COMMON]).forEach(tryAdd);
+  return (p._uo = shuffle([right, ...pick]));
+}
+function unitOk(p, resp){ const u = rUnit(resp); if(u == null || UNIT_SKIP.has(p.unit || "")) return true; return unitKey(u) === unitKey(p.unit); }
+function unitSelectHTML(p, pi, resp, locked){
+  if(UNIT_SKIP.has(p.unit || "")) return `<span class="unit">${p.unit}</span>`;
+  const cur = rUnit(resp);
+  return `<select class="unitsel${cur == null ? " empty" : ""}" data-p="${pi}" aria-label="Unit" ${locked ? "disabled" : ""}><option value="" ${cur == null ? "selected" : ""}>Choose unit</option>${unitOpts(p).map(u => { const v = u === "" ? "none" : u;
+    return `<option value="${esc(v)}" ${cur === v ? "selected" : ""}>${unitPlain(u)}</option>`; }).join("")}</select>`;
+}
 function parseNum(s){
   if(s==null) return NaN;
+  s = rNum(s);
   let t = String(s).trim().replace(/[−–—]/g,"-").replace(/,/g,"").replace(/\s+/g,"");
   const SUP = {"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁻":"-","⁺":"+"};
   t = t.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, m => "^" + m.split("").map(c => SUP[c]).join(""));   // 10⁻⁴ -> 10^-4
@@ -3072,16 +3116,21 @@ function fmt(v){
 function gradePart(p, resp){
   if(p.type==="mcq"){ const o = p.opts[resp]; return {ok:!!(o&&o.ok), mis:o&&!o.ok?o.mis:"", shown:o?o.t:""}; }
   const x = parseNum(resp);
-  if(isNaN(x)) return {ok:false, mis:"That answer could not be read as a number.", shown:esc(resp)};
-  const shown = fmt(x);
-  if(close(x, p.ans, p.tol)) return {ok:true, shown};
+  if(isNaN(x)) return {ok:false, mis:"That answer could not be read as a number.", shown:esc(rNum(resp))};
+  const cu = rUnit(resp), uok = unitOk(p, resp);
+  const shown = fmt(x) + (cu != null ? " " + (unitKey(cu) === "" ? "(no unit)" : cu) : (p.unit ? " " + p.unit : ""));
+  const uNote = uok ? "" : ` The unit is also wrong: it should be <b>${unitLabel(p.unit)}</b>.`;
+  if(close(x, p.ans, p.tol)) return uok ? {ok:true, shown} : {ok:false, unitOnly:true, mis:`Your number is right, but the unit is wrong. It should be <b>${unitLabel(p.unit)}</b>. A wrong unit gets no marks.`, shown};
+  const g = gradeNumWrong(p, x, shown); if(uNote) g.mis = (g.mis ? g.mis : "") + uNote; return g;
+}
+function gradeNumWrong(p, x, shown){
   for(const [v, m] of (p.wrong||[])) if(close(x, v, p.tol)) return {ok:false, mis:m, shown};
   if(p.ans!==0 && close(-x, p.ans, p.tol)) return {ok:false, mis:"The size is right but the sign is wrong. Check the signs of the charges and the direction of the change.", shown};
   if(p.ans!==0 && x/p.ans>0){ const r = Math.log10(x/p.ans), n = Math.round(r);
     if(n!==0 && Math.abs(r-n) < 0.022) return {ok:false, mis:`Your digits are right but the answer is off by a factor of 10<sup>${n}</sup>. Check your unit conversions (cm to m, &mu;C or nC to C, g to kg).`, shown}; }
   return {ok:false, mis:"", shown};
 }
-function answered(p, r){ return p.type==="mcq" ? r!=null : (r!=null && String(r).trim()!==""); }
+function answered(p, r){ return p.type==="mcq" ? r!=null : (r!=null && rNum(r).trim()!=="" && (UNIT_SKIP.has(p.unit||"") || rUnit(r)!=null)); }
 
 /* Results that fail to reach the Sheet (no signal, server busy, signed out) wait in an outbox and are re-sent automatically. */
 function outboxKey(m){ return "sp025_outbox_" + m; }
@@ -3168,7 +3217,7 @@ function readHTML(s, unit){
   if(s == null || String(s).trim() === "") return `<span class="muted">No superscripts needed: type 4.5e-4 or 4.5x10^-4</span>`;
   const v = parseNum(s);
   if(isNaN(v)) return `<span class="nr-bad">Not a number yet. Try 4.5e-4 or 4.5x10^-4</span>`;
-  return `Reads as: <b>${sciHTML(v)}</b> ${unit||""}`;
+  return `Reads as: <b>${sciHTML(v)}</b>`;
 }
 app.addEventListener("input", e => { const inp = e.target.closest && e.target.closest(".numrow input"); if(!inp) return;
   const r = inp.closest(".part") && inp.closest(".part").querySelector(".numread"); if(r) r.innerHTML = readHTML(inp.value, inp.dataset.u); });
@@ -3189,9 +3238,9 @@ function partHTML(p, pi, resp, opts){
       let c = "opt"; if(g){ if(o.ok) c+=" right"; else if(k===resp) c+=" wrong"; } else if(resp===k) c+=" sel";
       return `<button class="${c}" data-p="${pi}" data-k="${k}" ${opts.locked?"disabled":""}><span class="L">${LETTERS[k]}</span><span>${o.t}</span></button>`; }).join("")}</div>`;
   } else {
-    body = `<div class="numrow"><input type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-p="${pi}" data-u="${esc(p.unit)}" value="${esc(resp||"")}" placeholder="e.g. 4.5e-4 or 4.5x10^-4" class="${g?(g.ok?"right":"wrong"):""}" ${opts.locked?"disabled":""}>
-      <span class="unit">${p.unit}</span>${opts.checkBtn && !opts.locked ? `<button class="btn sm" data-check="${pi}">Check</button>` : ""}</div>
-      ${opts.locked ? "" : `<div class="numhelp"><button type="button" class="chip" data-ins="x10^">&times;10^</button><button type="button" class="chip" data-ins="-">&minus;</button><button type="button" class="chip" data-ins="e">e</button><span class="numread">${readHTML(resp, p.unit)}</span></div>`}`;
+    body = `<div class="numrow"><input type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-p="${pi}" data-u="" value="${esc(rNum(resp))}" placeholder="e.g. 4.5e-4 or 4.5x10^-4" class="${g?(g.ok?"right":"wrong"):""}" ${opts.locked?"disabled":""}>
+      ${unitSelectHTML(p, pi, resp, opts.locked)}${opts.checkBtn && !opts.locked ? `<button class="btn sm" data-check="${pi}">Check</button>` : ""}</div>
+      ${opts.locked ? "" : `<div class="numhelp"><button type="button" class="chip" data-ins="x10^">&times;10^</button><button type="button" class="chip" data-ins="-">&minus;</button><button type="button" class="chip" data-ins="e">e</button><span class="numread">${readHTML(resp, "")}</span></div>`}`;
   }
   let fb = "";
   if(g) fb = `<div class="fb ${g.ok?"good":"bad"}"><b>${g.ok?"Correct.":"Not quite."}</b> ${!g.ok && p.type==="num" ? `The answer is ${fmt(p.ans)} ${p.unit}. ` : ""}${g.mis ? g.mis+" " : ""}<br><span class="small">${p.exp}</span></div>`;
@@ -3540,6 +3589,7 @@ addDiag(7, "7.9", { stem:"White light including wavelengths from 360 nm to 750 n
 
 /* Chapter 9: stricter marking (1%) so missed electron masses are caught */
 [CH9.diagnostic, CH9.practice].forEach(set => set.forEach(q => q.parts.forEach(p => { if(p.type==="num") p.tol = 0.01; })));
+CHAPTERS.forEach(c => { const set = new Set(); [c.diagnostic || [], c.practice || []].forEach(L => L.forEach(q => (q.parts || []).forEach(p => { p._ch = c.id; if(p.type === "num" && !UNIT_SKIP.has(p.unit || "")) set.add(unitKey(p.unit)); }))); CH_UNITS[c.id] = [...set]; });
 
 /* Chapter 1 */
 addDiag(1, "1.1", { stem:"Three point charges are arranged as shown. Q<sub>3</sub> is 0.30 m from Q<sub>1</sub> and 0.37 m from Q<sub>2</sub>. The lines Q<sub>1</sub>Q<sub>3</sub> and Q<sub>2</sub>Q<sub>3</sub> make angles of 60&deg; and 45&deg; with the x-axis.", fig:FIG.ang3, parts:[
@@ -6262,9 +6312,11 @@ function renderQ(){
     <p class="err" id="qerr"></p>
   </section>`;
   const ready = () => q.parts.every((p,pi) => answered(p, a.resp[pi])) && a.sure!=null;
-  const upd = () => { $("#next").disabled = !ready(); setProg("diag", ch.id, diagSnap()); };
+  const upd = () => { $("#next").disabled = !ready(); setProg("diag", ch.id, diagSnap());
+    const nu = q.parts.some((p,pi) => p.type==="num" && rNum(a.resp[pi]).trim()!=="" && !answered(p, a.resp[pi])); const qe = $("#qerr"); if(qe) qe.textContent = nu ? "Choose a unit for each number answer." : ""; };
   app.querySelectorAll(".opt").forEach(b => b.onclick = () => { a.resp[+b.dataset.p] = +b.dataset.k; renderQKeep(); });
-  app.querySelectorAll(".numrow input").forEach(inp => inp.oninput = () => { a.resp[+inp.dataset.p] = inp.value; upd(); });
+  app.querySelectorAll(".numrow input").forEach(inp => inp.oninput = () => { a.resp[+inp.dataset.p] = setNum(a.resp[+inp.dataset.p], inp.value); upd(); });
+  app.querySelectorAll(".unitsel").forEach(sel => sel.onchange = () => { a.resp[+sel.dataset.p] = setUnit(a.resp[+sel.dataset.p], sel.value); sel.classList.toggle("empty", !sel.value); upd(); });
   app.querySelectorAll(".pill").forEach(b => b.onclick = () => { a.sure = b.dataset.s==="1"; app.querySelectorAll(".pill").forEach(x => x.classList.toggle("sel", x===b)); upd(); });
   $("#back").onclick = () => { state.i--; renderQ(); };
   $("#next").onclick = () => {
@@ -6357,7 +6409,7 @@ function renderResults(){
       return `<details><summary>${allOk?"&#10003;":"&#10007;"} Question ${i+1} <span class="muted">(${[...new Set(q.parts.map(p=>p.sub))].join(", ")})</span></summary>
         <div class="rev"><div class="q">${q.stem}</div>${q.fig||""}
         ${q.parts.map((p,pi) => { const g = gs[pi]; return `<div class="part"><span class="plabel">(${String.fromCharCode(97+pi)})</span>${p.prompt}
-          <div>Your answer: <b style="color:${g.ok?"var(--ok)":"var(--bad)"}">${g.shown}${p.type==="num"?" "+p.unit:""}</b> ${a.sure?"":"(guess)"}</div>
+          <div>Your answer: <b style="color:${g.ok?"var(--ok)":"var(--bad)"}">${g.shown}</b> ${a.sure?"":"(guess)"}</div>
           ${g.ok?"":`<div>Correct answer: <b style="color:var(--ok)">${p.type==="num"?fmt(p.ans)+" "+p.unit:p.opts.find(o=>o.ok).t}</b></div>`}
           <div class="fb ${g.ok?"good":"bad"}">${g.ok?"":(g.mis?g.mis+" ":"")}${p.exp}</div></div>`; }).join("")}
         </div></details>`; }).join("")}
@@ -6402,11 +6454,14 @@ function renderPractice(keep){
     const qi = +sec.dataset.q, A = ans[qi];
     sec.querySelectorAll(".opt:not(:disabled)").forEach(b => b.onclick = () => { const pi=+b.dataset.p; A.resp[pi]=+b.dataset.k; A.done[pi]=true; renderPractice(true); });
     sec.querySelectorAll(".numrow input:not(:disabled)").forEach(inp => {
-      inp.oninput = () => { A.resp[+inp.dataset.p] = inp.value; };
+      inp.oninput = () => { A.resp[+inp.dataset.p] = setNum(A.resp[+inp.dataset.p], inp.value); };
       inp.onkeydown = e => { if(e.key==="Enter"){ const b = sec.querySelector(`[data-check="${inp.dataset.p}"]`); if(b) b.click(); } };
     });
+    sec.querySelectorAll(".unitsel:not(:disabled)").forEach(sel => sel.onchange = () => { A.resp[+sel.dataset.p] = setUnit(A.resp[+sel.dataset.p], sel.value); sel.classList.toggle("empty", !sel.value); });
     sec.querySelectorAll("[data-check]").forEach(b => b.onclick = () => {
-      const pi = +b.dataset.check; if(!answered(qs[qi].parts[pi], A.resp[pi])) return;
+      const pi = +b.dataset.check;
+      if(rNum(A.resp[pi]).trim()!=="" && !answered(qs[qi].parts[pi], A.resp[pi])){ let e = sec.querySelector(".pnerr"); if(!e){ e = document.createElement("p"); e.className = "err pnerr"; b.closest(".numrow").after(e); } e.textContent = "Choose a unit too."; return; }
+      if(!answered(qs[qi].parts[pi], A.resp[pi])) return;
       if(isNaN(parseNum(A.resp[pi]))){ let e = sec.querySelector(".pnerr"); if(!e){ e = document.createElement("p"); e.className = "err pnerr"; b.closest(".numrow").after(e); }
         e.textContent = "That is not a number. Use a format like 4.5e-4 or 4.5x10^-4."; return; }
       A.done[pi] = true; renderPractice(true); });
@@ -7315,25 +7370,30 @@ SIMS.potwe = el => {
     const s = tp.solve(p);
     box.innerHTML = `<div class="pw-th">Your turn <span class="pw-note">Same type, new numbers. Use the method above, then check. Hint is always free. The working unlocks after 2 wrong tries, but once you open it, these numbers won't count.</span></div>
       <p class="pw-tq">${s.q}</p>
-      <div class="pw-ins">${tp.asks.map(a => `<label class="pw-in"><span>${a.lab} =</span><input type="text" inputmode="decimal" autocomplete="off" data-k="${a.k}"><span class="pw-u">${a.u}</span><b class="pw-mark" data-m="${a.k}"></b></label>`).join("")}</div>
+      <div class="pw-ins">${tp.asks.map(a => `<label class="pw-in"><span>${a.lab} =</span><input type="text" inputmode="decimal" autocomplete="off" data-k="${a.k}">${unitSelectHTML({prompt: tp.name + "|" + a.k, unit: a.u}, a.k, null, false).replace('data-p="', 'data-uk="')}<b class="pw-mark" data-m="${a.k}"></b></label>`).join("")}</div>
       <div class="pw-tb"><button type="button" class="btn sm" data-t="check">Check</button><button type="button" class="btn sm ghost" data-t="hint">Hint</button><button type="button" class="btn sm ghost pw-lock" data-t="show" title="This question won't count after you look">Show me the working</button><button type="button" class="btn sm ghost pw-lock" data-t="watch" title="This question won't count after you look">Watch it played</button><button type="button" class="btn sm ghost" data-t="new">New numbers</button><span class="pw-note pw-locknote"></span></div>
       <div class="pw-fb"></div><div class="pw-sol"></div>`;
     const fb = box.querySelector(".pw-fb"), sol = box.querySelector(".pw-sol");
     box.querySelectorAll("input").forEach(inp => inp.onkeydown = e => { if(e.key === "Enter") box.querySelector('[data-t="check"]').click(); });
+    box.querySelectorAll("select.unitsel").forEach(us => us.onchange = () => us.classList.toggle("empty", !us.value));
     box.querySelector('[data-t="check"]').onclick = () => {
-      let right = 0, filled = 0;
-      tp.asks.forEach(a => { const inp = box.querySelector(`input[data-k="${a.k}"]`), m = box.querySelector(`[data-m="${a.k}"]`);
+      let right = 0, filled = 0, noUnit = 0, unitWrong = 0;
+      tp.asks.forEach(a => { const inp = box.querySelector(`input[data-k="${a.k}"]`), m = box.querySelector(`[data-m="${a.k}"]`), us = box.querySelector(`select[data-uk="${a.k}"]`);
         const v = parseFloat(String(inp.value).replace(",", ".").replace(/[^0-9.eE+-]/g, "")), t = s.ans[a.k], tx = s.ansX[a.k];
         inp.classList.remove("right", "wrong"); m.textContent = "";
         if(!isFinite(v)) return; filled++;
-        const ok = [t, tx].some(z => Math.abs(v - z) <= Math.max(0.02 * Math.abs(z), 0.006));
+        if(us && !us.value){ noUnit++; us.classList.add("empty"); return; }
+        const numOk = [t, tx].some(z => Math.abs(v - z) <= Math.max(0.02 * Math.abs(z), 0.006)), uOk = !us || unitKey(us.value) === unitKey(a.u);
+        if(numOk && !uOk) unitWrong++;
+        const ok = numOk && uOk;
         inp.classList.add(ok ? "right" : "wrong"); m.textContent = ok ? "✓" : "✗"; m.className = "pw-mark " + (ok ? "ok" : "no"); if(ok) right++; });
       if(!filled){ fb.className = "pw-fb"; fb.innerHTML = "Type your answer first."; return; }
+      if(noUnit){ fb.className = "pw-fb"; fb.innerHTML = "Choose a unit for your answer too."; return; }
       PWS.unlock(); if(right === tp.asks.length && PW_MEM.burn[i] && !pwProg().y[i]){ fb.className = "pw-fb bad"; fb.innerHTML = `<b>Right answer, but it doesn't count</b> because you opened the working for these numbers. Press <b>New numbers</b> and solve the new question on your own to tick this type.`; }
       else if(right === tp.asks.length){ PWS.good(); pwMark("y", i); pwLocks(); fb.className = "pw-fb good"; const pr = pwProg(), nxt = [...Array(PW_N).keys()].map(k => (i + 1 + k) % PW_N).find(k => !(pr.w[k] && pr.y[k]));
         fb.innerHTML = `<b>Correct!</b> ${s.ansTxt}. ${!pr.w[i] ? "Now watch this type's worked example to the end to complete it." : nxt != null ? `<button type="button" class="btn sm pw-nexttype">Next type: ${TYPES[nxt].name} &#8594;</button>` : "<b>All 8 types done!</b> You can carry on with the lesson."}`;
         const nb = fb.querySelector(".pw-nexttype"); if(nb) nb.onclick = () => { load(nxt); el.scrollIntoView({behavior:"smooth", block:"start"}); }; }
-      else { PWS.bad(); PW_MEM.wrong[i] = (PW_MEM.wrong[i] || 0) + 1; pwLocks(); fb.className = "pw-fb bad"; fb.innerHTML = `<b>Not yet.</b> ${tp.hint} Give at least 3 significant figures.`; }
+      else { PWS.bad(); PW_MEM.wrong[i] = (PW_MEM.wrong[i] || 0) + 1; pwLocks(); fb.className = "pw-fb bad"; fb.innerHTML = unitWrong && right + unitWrong === tp.asks.length ? `<b>Your number is right, but the unit is wrong.</b> A wrong unit gets no marks. Check the unit and try again.` : `<b>Not yet.</b> ${tp.hint} Give at least 3 significant figures.${unitWrong ? " (One of your numbers is right but its unit is wrong.)" : ""}`; }
     };
     box.querySelector('[data-t="hint"]').onclick = () => { fb.className = "pw-fb"; fb.innerHTML = `<b>Hint:</b> ${tp.hint}`; };
     function pwLocks(){ const n = PW_MEM.wrong[i] || 0, open = n >= 2 || PW_MEM.burn[i] || pwProg().y[i];
