@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="site-version" content="2026-12-12f">
+<meta name="site-version" content="2026-12-15a">
 <title>SP025 Physics with @missgracehenry</title>
 <style>
 :root{--bg:#f5f4ef;--card:#fff;--ink:#1b2232;--muted:#5b6476;--line:#e2dfd6;--brand:#173f63;--brand2:#2a6aa3;--ok:#1d7448;--okbg:#e5f3eb;--mid:#9a6200;--midbg:#fcf1db;--bad:#ad2a20;--badbg:#fbe8e5}
@@ -459,6 +459,26 @@ body.focus .catfaces,body.focus .peeker,body.focus .paws,body.focus .bgcats{disp
 @media(prefers-reduced-motion:reduce){.pw-flow{animation:none;stroke-dasharray:none}.pw-cap.in,.pw-line.new,.pw-ans{animation:none}}
 @media(max-width:560px){.pw-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pw-tab{font-size:12px;padding:7px 9px;border-radius:10px;line-height:1.25}}
 @media(max-width:480px){.pw-cap{font-size:14px}.pw-b{width:30px}.pw-play{width:38px}}
+.lvtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.lvscroll{overflow-x:auto;margin:10px -6px;-webkit-overflow-scrolling:touch}
+.lvgrid{border-collapse:collapse;font-size:13px;min-width:100%}
+.lvgrid th,.lvgrid td{border-bottom:1px solid var(--line);padding:6px 5px;text-align:center;white-space:nowrap;vertical-align:top}
+.lvgrid th{font-size:12px;color:var(--muted);position:sticky;top:0;background:var(--card)}
+.lvgrid .lvname{text-align:left;position:sticky;left:0;background:var(--card);white-space:normal;min-width:150px;max-width:190px;z-index:1}
+.lvgrid a,.lvq a,.lvcard a[data-st]{color:var(--brand2);text-decoration:none;font-weight:600}
+.lok{color:var(--ok);font-weight:700}.lmid{color:var(--mid);font-weight:700}.lbad{color:var(--bad);font-weight:700}
+.lvchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}.lvchip{font-size:13px;background:#f0efe9;border-radius:999px;padding:4px 10px}
+.lvatt{border-top:1px solid var(--line);padding:10px 0}.lvatt summary{cursor:pointer;font-size:14px}
+.lvpre{white-space:pre-wrap;font:inherit;font-size:13px;color:var(--muted);margin:6px 0}
+.lvmis{background:var(--badbg);border-radius:8px;padding:6px 10px;margin:6px 0;font-size:13px}
+.lvans{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.lvans th{text-align:left;color:var(--muted);font-size:12px}
+.lvans td,.lvans th{border-bottom:1px solid var(--line);padding:5px 4px;vertical-align:top}.lvans tr.lvx td:first-child{color:var(--bad);font-weight:700}.lvans td:first-child{color:var(--ok);font-weight:700}
+.lvkn{font-size:12px;color:var(--mid)}.lvsure{font-size:11px;background:var(--badbg);color:var(--bad);border-radius:6px;padding:1px 5px}
+.lvq{border-top:1px solid var(--line);padding:10px 0}.lvqh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lvwr{margin-top:4px}.lvsure2{color:var(--bad);font-size:12px;margin-top:2px}
+.lvcard .tvch{margin-top:8px}
+body.staff .catfaces,body.staff .peeker,body.staff .paws,body.staff .bgcats,body.staff .cattoast,body.staff #constbtn{display:none!important}
+body.staff main.wrap,body.staff .wrap#app{max-width:1100px}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" onload="window.renderTex&&renderTex()"></script>
@@ -3132,6 +3152,35 @@ function gradeNumWrong(p, x, shown){
 }
 function answered(p, r){ return p.type==="mcq" ? r!=null : (r!=null && rNum(r).trim()!=="" && (UNIT_SKIP.has(p.unit||"") || rUnit(r)!=null)); }
 
+/* Each answer, sent with the attempt so the lecturer page can show it: "id|1 or 0|answer|S or G" joined by ";".
+   Option answers are recorded as the letter of the option in its original (unshuffled) order. */
+function ansLetter(orig, o){ const i = (orig||[]).indexOf(o); return i >= 0 ? String.fromCharCode(65+i) : "?"; }
+function ansClean(v){ return String(v == null ? "" : v).replace(/[;|\n\r]/g, " ").trim().slice(0, 40); }
+function ansNum(r){ const u = rUnit(r); return rNum(r).trim() + (u ? " " + plain(String(u).replace(/<sup>/gi,"^").replace(/<\/?su[pb]>/gi,"")) : ""); }
+function safeAns(f){ try{ return f(); }catch(e){ return ""; } }
+function ansLine(id, ok, val, sure){ return id + "|" + (ok?1:0) + "|" + ansClean(val) + (sure==null ? "" : "|" + (sure?"S":"G")); }
+function diagAnswers(){
+  const ch = state.chapter, out = [];
+  state.qs.forEach((q,i) => { const a = state.answers[i], oq = ch.diagnostic[i];
+    q.parts.forEach((p,pi) => { const r = a.resp[pi], g = gradePart(p, r);
+      out.push(ansLine("Q"+(i+1)+String.fromCharCode(97+pi), g.ok, p.type==="mcq" ? ansLetter(oq && oq.parts[pi].opts, p.opts[r]) : ansNum(r), a.sure)); }); });
+  return out.join(";");
+}
+function theoryAnswers(){
+  const T = state.theory, ch = state.chapter, out = [];
+  T.secs.forEach((s,si) => { const base = (THEORY[ch.id]||[]).find(x => x.sub === s.sub);
+    s.qs.forEach((q,qi) => { const o = q.opts[T.ans[si][qi]];
+      if(s.review) out.push(ansLine("SYM"+(qi+1), o && o.ok, o ? plain(o.t) : ""));
+      else out.push(ansLine(s.sub+"#"+(qi+1), o && o.ok, ansLetter(base && base.qs[qi] && base.qs[qi].opts, o))); }); });
+  return out.join(";");
+}
+function practiceAnswers(){
+  const P = state.practice, ch = state.chapter, out = [];
+  P.subs.forEach(id => P.qs[id].forEach((q,qi) => { const oq = ch.practice[q._i];
+    q.parts.forEach((p,pi) => { const r = P.ans[id][qi].resp[pi], g = gradePart(p, r);
+      out.push(ansLine("P"+(q._i+1)+String.fromCharCode(97+pi), g.ok, p.type==="mcq" ? ansLetter(oq && oq.parts[pi].opts, p.opts[r]) : ansNum(r))); }); }));
+  return out.join(";");
+}
 /* Results that fail to reach the Sheet (no signal, server busy, signed out) wait in an outbox and are re-sent automatically. */
 function outboxKey(m){ return "sp025_outbox_" + m; }
 /* Every result is saved in the outbox BEFORE it is sent, with its own id, and removed only when the Sheet confirms it.
@@ -3420,7 +3469,7 @@ function renderReport(){
   app.querySelectorAll("[data-reinf]").forEach(b => b.onclick = () => launchReinf(+b.dataset.reinf));
   app.querySelectorAll('[data-go="diag-new"]').forEach(b => b.onclick = () => { renderHome(); const t = app.querySelector(`[data-go="diag-new"][data-id="${b.dataset.id}"], [data-go="diag"][data-id="${b.dataset.id}"]`); if(t) t.click(); });
 }
-function renderHome(){
+function renderHome(){ document.body.classList.remove("staff");
   toTop(); state.screen = "home";
   const s = loadStudent() || {name:"",matric:"",group:""};
   state.student = s.matric ? s : state.student;
@@ -6335,7 +6384,7 @@ function finishTheory(review){
   send({ type:"Theory", name:st.name, matric:st.matric, group:st.group, chapter: ch.id+" "+ch.title+((state.lesson||{}).n?` (Lesson ${state.lesson.n})`:""), score, total,
          subtopics: rows.map(r => Object.assign({status:""}, r)).concat(T.secs.some(x => /data-sim="potwe"/.test(x.html||"")) ? [{id:"3.9 WE", name:"Potentiometer worked examples (watched + Your turn correct)", correct:pwDoneCount(), total:PW_N, status:""}] : []),
          skills: [{name:"C1 Remember", correct:bl.C1.c, total:bl.C1.t, status:""},{name:"C2 Understand", correct:bl.C2.c, total:bl.C2.t, status:""}],
-         weak:[], confidentWrong:"", misconceptions:[], minutes: Math.round((Date.now()-T.startedAt)/6000)/10 })
+         weak:[], confidentWrong:"", misconceptions:[], minutes: Math.round((Date.now()-T.startedAt)/6000)/10, answers: safeAns(theoryAnswers) })
     .then(m => { const el = $("#savebox"); if(el) el.innerHTML = saveBanner(m); });
 }
 
@@ -6419,7 +6468,8 @@ function finishDiagnostic(){
     weak: r.list.filter(p => p.status!=="Mastered").map(p => p.sub.id+" "+p.sub.name),
     confidentWrong: r.confidentWrong,
     misconceptions: r.mis.map(m => (m.sure?"[sure] ":"")+m.sub+": "+plain(m.text)),
-    minutes: Math.round((Date.now()-state.startedAt)/6000)/10
+    minutes: Math.round((Date.now()-state.startedAt)/6000)/10,
+    answers: safeAns(diagAnswers)
   }).then(m => { state.saveMsg = m; const el = $("#savebox"); if(el) el.innerHTML = saveBanner(m); });
 }
 
@@ -6483,7 +6533,7 @@ function startPractice(){
   const order = r.list.filter(p => p.status==="Weak").concat(r.list.filter(p => p.status==="Developing")).map(p => p.sub.id);
   const qs = {}, ans = {};
   order.forEach(id => {
-    qs[id] = ch.practice.filter(q => q.parts[0].sub===id).map(prepQ);
+    qs[id] = ch.practice.map((q,i) => Object.assign(prepQ(q), {_i:i})).filter(q => q.parts[0].sub===id);
     ans[id] = qs[id].map(q => ({resp:q.parts.map(()=>null), done:q.parts.map(()=>false)}));
   });
   state.practice = { subs:order, idx:0, qs, ans };
@@ -6548,7 +6598,7 @@ function finishPractice(){
   $("#home").onclick = renderHome;
   $("#again").onclick = () => { setProg("diag", ch.id, null); startDiagnostic(ch); };
   send({ type:"Practice", name:st.name, matric:st.matric, group:st.group, chapter: ch.id+" "+ch.title,
-         score, total, subtopics: rows.map(r => Object.assign({status:""}, r)), skills:[], weak:[], confidentWrong:"", misconceptions:[], minutes:"" })
+         score, total, subtopics: rows.map(r => Object.assign({status:""}, r)), skills:[], weak:[], confidentWrong:"", misconceptions:[], minutes:"", answers: safeAns(practiceAnswers) })
     .then(m => { const el = $("#savebox"); if(el) el.innerHTML = saveBanner(m); });
 }
 
@@ -7503,6 +7553,161 @@ try{ const _st = startTheory; startTheory = function(){ catStreak = 0; const r =
 try{ const _ft = finishTheory; finishTheory = function(review){ const r = _ft.apply(this, arguments); if(!review) celebrate("Lesson complete!", "Jeremy and Chiko are so proud of you."); return r; };
   const _rr = renderResults; renderResults = function(){ const r = _rr.apply(this, arguments); if(!(state.saveMsg && state.saveMsg.review)) celebrate("Diagnostic done!", "Jeremy and Chiko say: now let's fix the weak spots."); return r; }; }catch(e){}
 try{ loadSettings(); }catch(e){}
+/* ---------- Lecturer page: everybody's results (open with #lecturer; password in the Settings tab, cell B13) ---------- */
+const LV = { data:null, view:"grid", group:"All", student:null, qch:1, qkind:"Diagnostic", err:"", busy:false };
+function lvTok(){ try{ return localStorage.getItem("sp025_lt") || ""; }catch(e){ return ""; } }
+function lvSetTok(t){ try{ if(t) localStorage.setItem("sp025_lt", t); else localStorage.removeItem("sp025_lt"); }catch(e){} }
+async function lvLoad(password){
+  LV.busy = true; LV.err = ""; renderLecturer();
+  const r = await api(password != null ? {action:"lecturer", password} : {action:"lecturer", ltoken:lvTok()});
+  LV.busy = false;
+  if(r && r.preview){ LV.err = "The lecturer page only works on the live site (missgracehenryy.github.io/SP025/#lecturer)."; }
+  else if(r && r.ok){ lvSetTok(r.ltoken); LV.data = lvPrep(r); }
+  else if(r && r.needPassword){ lvSetTok(""); LV.data = null; }
+  else if(r && !r.v && /Unknown request/i.test(r.error||"")){ LV.err = "Your Apps Script hasn't been updated yet. Paste the new Code.gs and deploy a new version, then reload this page."; }
+  else { LV.err = (r && r.error) || "Could not reach the Sheet. Check your connection and try again."; if(password == null) lvSetTok(""); }
+  renderLecturer();
+}
+function lvChOf(label){ const m = /^(\d+)\s/.exec(label||""); return m ? +m[1] : 0; }
+function lvLessonOf(label){ const m = /\(Lesson (\d+)\)/.exec(label||""); return m ? +m[1] : 0; }
+function lvPrep(r){
+  const studs = {}, order = [];
+  (r.roster||[]).forEach(([m,name,g]) => { if(!studs[m]){ studs[m] = {m, name, g:String(g||"").toUpperCase(), inRoster:true, rows:[]}; order.push(m); } });
+  (r.resp||[]).forEach(x => { x.chn = lvChOf(x.ch); x.les = lvLessonOf(x.ch);
+    if(!studs[x.m]){ studs[x.m] = {m:x.m, name:x.name, g:String(x.g||"").toUpperCase(), inRoster:false, rows:[]}; }
+    studs[x.m].rows.push(x); });
+  (r.answers||[]).forEach(a => { const S = studs[a.m]; if(!S) return;     /* answers are kept in their own tab: attach each to its result row */
+    let best = null, bd = 6e5;
+    S.rows.forEach(x => { if(x.ans || x.ch !== a.ch || x.type !== a.type || +x.score !== +a.score || +x.total !== +a.total) return;
+      const d = Math.abs(x.t - a.t); if(d < bd){ bd = d; best = x; } });
+    if(best) best.ans = a.ans; });
+  Object.values(studs).forEach(s => { s.rows.sort((a,b) => b.t - a.t); s.last = s.rows.length ? s.rows[0].t : 0;
+    s.ch = {}; CHAPTERS.forEach(c => { const L = WEEKS.filter(w => w.ch === c.id).length;
+      const les = new Set(s.rows.filter(x => x.type==="Theory" && x.chn===c.id && x.les).map(x => x.les));
+      const dg = s.rows.filter(x => x.type==="Diagnostic" && x.chn===c.id && x.total);
+      s.ch[c.id] = { L, les:les.size, best: dg.length ? Math.max(...dg.map(x => x.score/x.total)) : null, tries: dg.length }; }); });
+  const groups = [...new Set(Object.values(studs).filter(s => s.inRoster).map(s => s.g).filter(Boolean))].sort();
+  return { studs, order, groups, starts: r.starts||{}, at: Date.now(), extra: Object.values(studs).filter(s => !s.inRoster) };
+}
+function lvPct(f){ return Math.round(f*100) + "%"; }
+function lvCls(f){ return f == null ? "" : f >= 0.8 ? "lok" : f >= 0.6 ? "lmid" : "lbad"; }
+function lvWhen(t){ return t ? fmtDate(t) : "never"; }
+function lvList(){ const D = LV.data; return D.order.map(m => D.studs[m]).filter(s => LV.group==="All" || s.g===LV.group); }
+
+/* answers: "id|1|answer|S" joined by ";" */
+function lvParseAns(s){ return String(s||"").split(";").filter(Boolean).map(t => { const [id, ok, val, sure] = t.split("|"); return {id, ok: ok==="1", val: val||"", sure: sure==="S" ? true : sure==="G" ? false : null}; }); }
+function lvPlain(h, n){ const t = plain(String(h||"").replace(/<sup>/gi,"^").replace(/<sub>/gi,"").replace(/<\/su[pb]>/gi,"")).replace(/\s+/g," ").trim(); return n && t.length > n ? t.slice(0, n-1) + "…" : t; }
+function lvOptText(opts, letter){ const o = (opts||[])[letter.charCodeAt(0)-65]; return o ? lvPlain(o.t, 90) : letter; }
+function lvQinfo(chId, id){
+  const ch = CHAPTERS.find(c => c.id === chId); if(!ch) return null;
+  let m;
+  if((m = /^([QP])(\d+)([a-z])$/.exec(id))){
+    const list = m[1]==="Q" ? ch.diagnostic : ch.practice, q = list && list[+m[2]-1], p = q && q.parts[m[3].charCodeAt(0)-97];
+    if(!p) return null;
+    return { label: (m[1]==="Q" ? "Q" : "Practice ") + m[2] + "(" + m[3] + ")", text: lvPlain(q.stem, 150) + " " + lvPlain(p.prompt, 120), p,
+      right: p.type==="mcq" ? lvPlain((p.opts.find(o => o.ok)||{}).t, 90) : lvPlain(fmt(p.ans)) + " " + lvPlain(p.unit||""),
+      theirs: v => p.type==="mcq" ? lvOptText(p.opts, v) : v,
+      known: v => { if(p.type==="mcq"){ const o = p.opts[v.charCodeAt(0)-65]; return o && o.mis ? lvPlain(o.mis, 140) : ""; }
+        const x = parseNum(v); if(isNaN(x)) return ""; if(close(x, p.ans, p.tol)) return "Right number, wrong unit."; for(const [w, msg] of (p.wrong||[])) if(close(x, w, p.tol)) return lvPlain(msg, 140); return ""; } };
+  }
+  if((m = /^(.+)#(\d+)$/.exec(id))){
+    const sec = (THEORY[chId]||[]).find(s => s.sub === m[1]), q = sec && sec.qs[+m[2]-1]; if(!q) return null;
+    return { label: m[1] + " Q" + m[2], text: lvPlain(q.prompt, 200), right: lvPlain((q.opts.find(o => o.ok)||{}).t, 90),
+      theirs: v => lvOptText(q.opts, v), known: v => { const o = q.opts[v.charCodeAt(0)-65]; return o && !o.ok && o.mis ? lvPlain(o.mis, 140) : ""; } };
+  }
+  if(/^SYM\d+$/.test(id)) return { label: "Symbols " + id.slice(3), text: "Symbols and units check", right: "", theirs: v => v, known: () => "" };
+  return null;
+}
+function lvAnsTable(x){
+  const items = lvParseAns(x.ans);
+  if(!items.length) return `<p class="muted small">Answers were not recorded for this attempt. Only attempts made after the December 2026 update have them.</p>`;
+  return `<table class="lvans"><tr><th></th><th>Question</th><th>Their answer</th><th>Correct</th></tr>${items.map(it => { const Q = lvQinfo(x.chn, it.id);
+    const theirs = Q ? Q.theirs(it.val) : it.val, kn = !it.ok && Q ? Q.known(it.val) : "";
+    return `<tr class="${it.ok?"":"lvx"}"><td>${it.ok?"✓":"✗"}</td><td><b>${esc(Q?Q.label:it.id)}</b> <span class="muted">${esc(Q?Q.text:"")}</span></td>
+      <td>${esc(theirs)}${it.sure===true&&!it.ok?` <span class="lvsure">sure</span>`:""}${it.sure===false?` <span class="muted small">(guess)</span>`:""}${kn?`<div class="lvkn">${esc(kn)}</div>`:""}</td><td>${esc(Q?Q.right:"")}</td></tr>`; }).join("")}</table>`;
+}
+
+function lvGrid(){
+  const D = LV.data, list = lvList(), chs = CHAPTERS;
+  return `<div class="lvscroll"><table class="lvgrid"><tr><th class="lvname">Student</th>${chs.map(c => `<th>Ch${c.id}</th>`).join("")}<th>Last active</th></tr>
+    ${list.map(s => `<tr><td class="lvname"><a href="#" data-st="${esc(s.m)}">${esc(s.name)}</a><div class="muted small">${esc(s.g)}</div></td>${chs.map(c => { const o = s.ch[c.id];
+      const les = o.les >= o.L ? `<span class="lok">✓</span>` : o.les ? `<span class="lmid">${o.les}/${o.L}</span>` : `<span class="muted">–</span>`;
+      const dg = c.noDiag || !c.diagnostic ? "" : o.best == null ? `<span class="muted">·</span>` : `<span class="${lvCls(o.best)}">${lvPct(o.best)}</span>`;
+      return `<td>${les}<br>${dg}</td>`; }).join("")}<td class="small">${lvWhen(s.last)}</td></tr>`).join("")}</table></div>
+    <p class="muted small">Top line: lessons (✓ all done, 1/2 partly, – none). Bottom line: best diagnostic score (· not done). Tap a name for every attempt and answer.</p>
+    ${D.extra.length ? `<p class="muted small">Not in your Roster: ${D.extra.map(s => `<a href="#" data-st="${esc(s.m)}">${esc(s.name)} (${esc(s.m)})</a>`).join(", ")}</p>` : ""}`;
+}
+function lvStudent(){
+  const s = LV.data.studs[LV.student]; if(!s) return `<p>Student not found.</p>`;
+  return `<button class="btn ghost sm" id="lvback">Back to the class</button>
+    <h2 style="margin:12px 0 2px">${esc(s.name)}</h2><p class="muted small">${esc(s.m)} · ${esc(s.g)} · last active ${lvWhen(s.last)}</p>
+    <div class="lvchips">${CHAPTERS.map(c => { const o = s.ch[c.id]; if(!o.les && o.best == null) return "";
+      return `<span class="lvchip">Ch${c.id}: lessons ${o.les}/${o.L}${o.best!=null?`, diagnostic <b class="${lvCls(o.best)}">${lvPct(o.best)}</b>${o.tries>1?` (${o.tries} tries)`:""}`:""}</span>`; }).join("")}</div>
+    ${s.rows.length ? s.rows.map((x,i) => `<details class="lvatt"${i===0?" open":""}><summary><b>${esc(x.type==="Theory"?"Lesson":x.type)}</b> · ${esc(x.ch)} · <span class="${lvCls(x.total?x.score/x.total:null)}">${x.score}/${x.total}${x.total?` (${lvPct(x.score/x.total)})`:""}</span> <span class="muted small">${lvWhen(x.t)}${x.min!==""&&x.min!=null?` · ${x.min} min`:""}</span></summary>
+      ${x.subs ? `<pre class="lvpre">${esc(x.subs)}</pre>` : ""}
+      ${x.mis ? `<div class="lvmis"><b>Misconceptions detected${x.sureWrong?` (sure but wrong: ${x.sureWrong})`:""}</b><pre class="lvpre">${esc(x.mis)}</pre></div>` : ""}
+      ${lvAnsTable(x)}</details>`).join("") : `<p class="muted">No attempts yet.</p>`}`;
+}
+function lvQuestions(){
+  const D = LV.data, ch = CHAPTERS.find(c => c.id === LV.qch), kind = LV.qkind;
+  const studs = lvList(), stats = {};
+  const firstOf = {};      // each student's first attempt with answers, per diagnostic / per lesson
+  studs.forEach(s => s.rows.slice().reverse().forEach(x => { if(x.chn !== ch.id || x.type !== kind || !x.ans) return;
+    const k = s.m + "|" + (kind==="Theory" ? x.les : ""); if(!firstOf[k]) firstOf[k] = x; }));
+  const atts = Object.values(firstOf);
+  atts.forEach(x => lvParseAns(x.ans).forEach(it => { if(/^SYM/.test(it.id)) return;
+    const S = stats[it.id] = stats[it.id] || {id:it.id, n:0, ok:0, sureWrong:0, wrong:{}};
+    S.n++; if(it.ok) S.ok++; else { if(it.sure) S.sureWrong++;
+      const Q = lvQinfo(ch.id, it.id), key = Q && Q.p && Q.p.type==="num" && !isNaN(parseNum(it.val)) ? lvPlain(fmt(parseNum(it.val))) : it.val;
+      (S.wrong[key] = S.wrong[key] || {val:it.val, key, num: !!(Q && Q.p && Q.p.type==="num"), n:0}).n++; } }));
+  const rows = Object.values(stats).sort((a,b) => a.ok/a.n - b.ok/b.n || a.id.localeCompare(b.id, undefined, {numeric:true}));
+  const kinds = [["Theory","Lessons"],["Diagnostic","Diagnostic"],["Practice","Practice"]];
+  return `<div class="tvch">${CHAPTERS.map(c => `<button class="btn sm ${c.id===LV.qch?"":"ghost"}" data-qch="${c.id}">${c.id}</button>`).join("")}</div>
+    <div class="tvch">${kinds.map(([k,t]) => `<button class="btn sm ${k===kind?"":"ghost"}" data-qk="${k}">${t}</button>`).join("")}</div>
+    <p class="muted small">Chapter ${ch.id}: ${esc(ch.title)}. Each student's <b>first</b> attempt counts (${atts.length} attempt${atts.length===1?"":"s"}${LV.group!=="All"?`, ${esc(LV.group)} only`:""}). Hardest questions first. Only attempts made after the December 2026 update have answers recorded.</p>
+    ${rows.length ? rows.map(S => { const Q = lvQinfo(ch.id, S.id), f = S.ok/S.n;
+      const wr = Object.values(S.wrong).sort((a,b) => b.n-a.n).slice(0,3);
+      return `<div class="lvq"><div class="lvqh"><b>${esc(Q?Q.label:S.id)}</b><span class="${lvCls(f)}"><b>${lvPct(f)}</b> correct (${S.ok}/${S.n})</span></div>
+        <div class="muted small">${esc(Q?Q.text:"")}</div>${Q&&Q.right?`<div class="small">Correct: <b>${esc(Q.right)}</b></div>`:""}
+        ${wr.length ? `<div class="small lvwr">Most common wrong answers: ${wr.map(w => { const kn = Q ? Q.known(w.val) : ""; return `<div>• <b>${esc(w.num ? w.key : Q ? Q.theirs(w.val) : w.val)}</b> × ${w.n}${kn?` <span class="muted">(${esc(kn)})</span>`:""}</div>`; }).join("")}${S.sureWrong?`<div class="lvsure2">${S.sureWrong} were sure of a wrong answer</div>`:""}</div>` : ""}</div>`; }).join("")
+      : `<p class="muted">No recorded answers for this yet.</p>`}`;
+}
+function lvBehind(){
+  const D = LV.data, today = today0(), soon = new Date(today.getTime() + 14*864e5);
+  const chs = CHAPTERS.filter(c => { const d = startOf(c.id); return d && d <= soon; });
+  if(!chs.length) return `<p class="muted">No chapter starts in class in the next 14 days. Add the start dates in the Settings tab of your Sheet.</p>`;
+  return chs.map(c => { const d = startOf(c.id), list = lvList().filter(s => s.ch[c.id].les < s.ch[c.id].L);
+    return `<div class="lvq"><div class="lvqh"><b>Ch${c.id} ${esc(c.title)}</b><span class="muted small">starts ${fmtDay(d)}</span></div>
+      ${list.length ? `<div class="small">${list.length} haven't finished the lessons:</div><div class="small">${list.map(s => `<a href="#" data-st="${esc(s.m)}">${esc(s.name)}</a> <span class="muted">(${esc(s.g)}, ${s.ch[c.id].les}/${s.ch[c.id].L})</span>`).join("<br>")}</div>` : `<div class="small lok">Everyone has finished the lessons.</div>`}</div>`; }).join("");
+}
+function renderLecturer(){
+  state.screen = "teacher"; document.body.classList.add("staff");
+  const D = LV.data;
+  if(!D){
+    app.innerHTML = `<section class="card"><h1>Lecturer page</h1><p class="muted small">Everybody's lessons, diagnostics and answers. The password is in your Sheet: Settings tab, cell B13.</p>
+      ${LV.busy ? `<p>Loading…</p>` : `<label>Password<input type="password" id="lvpw" autocomplete="current-password"></label>
+      <div class="nav"><button class="btn" id="lvgo">Open</button></div>`}<p class="err">${esc(LV.err)}</p></section>`;
+    const go = () => { const v = ($("#lvpw")||{}).value; if(v) lvLoad(v); };
+    if($("#lvgo")){ $("#lvgo").onclick = go; $("#lvpw").onkeydown = e => { if(e.key==="Enter") go(); }; }
+    return;
+  }
+  const tabs = [["grid","Class"],["questions","Questions"],["behind","Behind"]];
+  const body = LV.student ? lvStudent() : LV.view==="questions" ? lvQuestions() : LV.view==="behind" ? lvBehind() : lvGrid();
+  app.innerHTML = `<section class="card lvcard"><div class="lvtop"><h1 style="margin:0">Lecturer page</h1>
+      <span class="muted small">Loaded ${fmtDate(D.at)} <button class="btn ghost sm" id="lvref">Refresh</button> <button class="btn ghost sm" id="lvout">Sign out</button></span></div>
+    ${LV.student ? "" : `<div class="tvch">${tabs.map(([k,t]) => `<button class="btn sm ${k===LV.view?"":"ghost"}" data-lv="${k}">${t}</button>`).join("")}</div>
+    <div class="tvch">${["All"].concat(D.groups).map(g => `<button class="pill ${g===LV.group?"sel":""}" data-g="${esc(g)}">${esc(g)}</button>`).join("")}</div>`}
+    <p class="err">${esc(LV.err)}</p>${body}</section>`;
+  app.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { LV.view = b.dataset.lv; renderLecturer(); });
+  app.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { LV.group = b.dataset.g; renderLecturer(); });
+  app.querySelectorAll("[data-st]").forEach(a => a.onclick = e => { e.preventDefault(); LV.student = a.dataset.st; toTop(); renderLecturer(); });
+  app.querySelectorAll("[data-qch]").forEach(b => b.onclick = () => { LV.qch = +b.dataset.qch; renderLecturer(); });
+  app.querySelectorAll("[data-qk]").forEach(b => b.onclick = () => { LV.qkind = b.dataset.qk; renderLecturer(); });
+  if($("#lvback")) $("#lvback").onclick = () => { LV.student = null; renderLecturer(); };
+  $("#lvref").onclick = () => lvLoad();
+  $("#lvout").onclick = () => { lvSetTok(""); LV.data = null; LV.student = null; renderLecturer(); };
+}
+function openLecturer(){ toTop(); if(LV.data) renderLecturer(); else if(lvTok()) lvLoad(); else renderLecturer(); }
 /* ---------- Teacher view: every question with its answer, no answering needed (open with #teacher) ---------- */
 let TV_CH = 1;
 function tvOpts(opts){ return `<ul class="tvopts">${opts.map(o => `<li class="${o.ok?"tvok":""}">${o.ok?"&#10003; ":""}${o.t}${!o.ok && o.mis ? `<div class="tvmis">${o.mis}</div>` : ""}</li>`).join("")}</ul>`; }
@@ -7531,12 +7736,12 @@ function renderTeacher(){
   app.innerHTML = `<section class="card"><h1>Teacher view</h1><p class="muted small">Every lesson question, diagnostic and practice question with its answer, explanation and the wrong answers the site recognises. Nothing here is saved or sent to the Sheet. Students only see this page if they open the #teacher link.</p>
     <div class="tvch">${CHAPTERS.map(c => `<button class="btn sm ${c.id===TV_CH?"":"ghost"}" data-tv="${c.id}">${c.id}</button>`).join("")}</div>
     <h2 style="margin:10px 0 0">Chapter ${ch.id}: ${esc(ch.title)}</h2></section>${body}
-    <section class="card"><button class="btn" id="tvpv">See it as a student (preview mode)</button> <button class="btn ghost" id="tvexit">Back to the student site</button></section>`;
+    <section class="card"><button class="btn" id="tvpv">See it as a student (preview mode)</button> <a class="btn ghost" href="#lecturer">Students' results</a> <button class="btn ghost" id="tvexit">Back to the student site</button></section>`;
   document.getElementById("tvpv").onclick = () => { try{ sessionStorage.setItem(PV_KEY, "1"); }catch(e){} location.href = location.pathname + "#preview"; location.reload(); };
   app.querySelectorAll("[data-tv]").forEach(b => b.onclick = () => { TV_CH = +b.dataset.tv; renderTeacher(); });
   document.getElementById("tvexit").onclick = () => { history.replaceState(null, "", location.pathname); renderHome(); };
 }
-window.addEventListener("hashchange", () => { if(location.hash === "#teacher") renderTeacher(); });
+window.addEventListener("hashchange", () => { if(location.hash === "#teacher") renderTeacher(); else if(location.hash === "#lecturer") openLecturer(); });
 
 function pvPart(p, ok){
   if(p.type === "mcq"){ const i = ok ? p.opts.findIndex(o => o.ok) : p.opts.findIndex(o => !o.ok && o.mis); return i >= 0 ? i : p.opts.findIndex(o => !o.ok); }
@@ -7580,7 +7785,7 @@ function syncFocus(){ document.body.classList.toggle("focus", FOCUS_SCREENS.incl
   if(document.body.classList.contains("focus")){ const t = document.getElementById("cattoast"); if(t) t.classList.remove("show"); } }
 new MutationObserver(syncFocus).observe(app, {childList:true});
 
-if(location.hash === "#teacher") renderTeacher(); else renderHome();
+if(location.hash === "#teacher") renderTeacher(); else if(location.hash === "#lecturer") openLecturer(); else renderHome();
 pvBar(); syncFocus();
 
 /* ---------- "New version available" banner ----------
